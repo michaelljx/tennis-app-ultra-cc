@@ -1,0 +1,9 @@
+{
+  "name": "Tennis-app-dev-version",
+  "description": "AI-native tennis lifestyle app with computer vision, LLM, and social networking.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
