@@ -50,21 +50,21 @@ export function AICompanion({ hideFloatingButton = false }: { hideFloatingButton
         isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       )}>
         <div className={cn(
-          "bg-white w-full h-[80vh] rounded-t-[24px] flex flex-col transition-transform duration-300",
+          "bg-surface w-full h-[80vh] rounded-t-[24px] flex flex-col transition-transform duration-300 border-t border-contrast/5",
           isOpen ? "translate-y-0" : "translate-y-full"
         )}>
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-black/10">
+          <div className="flex items-center justify-between p-4 border-b border-contrast/5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-display font-bold text-xl">
+              <div className="w-10 h-10 bg-premium rounded-full flex items-center justify-center text-base font-display font-bold text-xl">
                 A
               </div>
               <div>
                 <h3 className="font-bold text-sm">ACE Coach</h3>
-                <p className="text-[10px] font-mono text-text-secondary uppercase">Online</p>
+                <p className="text-[10px] font-mono text-secondary uppercase">Online</p>
               </div>
             </div>
-            <button onClick={() => setIsOpen(false)} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+            <button onClick={() => setIsOpen(false)} className="w-8 h-8 rounded-full bg-contrast/5 flex items-center justify-center hover:bg-contrast/10 transition-colors">
               <X size={20} />
             </button>
           </div>
@@ -75,8 +75,8 @@ export function AICompanion({ hideFloatingButton = false }: { hideFloatingButton
               <div key={i} className={cn(
                 "max-w-[80%] rounded-[14px] p-3 text-sm",
                 msg.role === 'ai' 
-                  ? "bg-gray-100 text-black self-start rounded-tl-sm" 
-                  : "bg-primary text-white self-end rounded-tr-sm"
+                  ? "bg-contrast/5 text-contrast self-start rounded-tl-sm" 
+                  : "bg-accent text-base self-end rounded-tr-sm"
               )}>
                 {msg.content}
               </div>
@@ -84,19 +84,19 @@ export function AICompanion({ hideFloatingButton = false }: { hideFloatingButton
           </div>
 
           {/* Input */}
-          <div className="p-4 border-t border-black/10 pb-safe">
-            <div className="flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2">
+          <div className="p-4 border-t border-contrast/5 pb-safe">
+            <div className="flex items-center gap-2 bg-contrast/5 rounded-full px-4 py-2">
               <input 
                 type="text" 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 placeholder="Ask ACE Coach..."
-                className="flex-1 bg-transparent outline-none text-sm"
+                className="flex-1 bg-transparent outline-none text-sm text-contrast placeholder:text-secondary"
               />
               <button 
                 onClick={handleSend}
-                className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-primary transition-colors shrink-0"
+                className="w-8 h-8 rounded-full bg-accent text-base flex items-center justify-center hover:bg-accent/90 transition-colors shrink-0"
               >
                 <Send size={16} className="ml-0.5" />
               </button>

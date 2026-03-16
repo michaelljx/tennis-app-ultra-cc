@@ -40,10 +40,10 @@ const mediaFeed = [
 
 export default function MediaCenterPage() {
   return (
-    <PageTransition className="flex flex-col min-h-screen bg-bg-color pb-24">
+    <PageTransition className="flex flex-col min-h-screen pb-24">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-bg-color/80 backdrop-blur-md border-b border-black/5 px-4 py-4 flex items-center gap-4">
-        <Link href="/profile" className="w-10 h-10 rounded-full bg-white border border-black/10 flex items-center justify-center hover:bg-gray-50 transition-colors">
+      <header className="sticky top-0 z-50 bg-base/80 backdrop-blur-md border-b border-contrast/5 px-4 py-4 flex items-center gap-4">
+        <Link href="/profile" className="w-10 h-10 rounded-full bg-surface border border-contrast/5 flex items-center justify-center hover:bg-contrast/5 transition-colors">
           <ArrowLeft size={20} />
         </Link>
         <h1 className="text-xl font-bold uppercase tracking-tight">Media Center</h1>
@@ -54,15 +54,15 @@ export default function MediaCenterPage() {
           <StaggerItem key={session.id}>
             <div className="flex flex-col gap-4">
               {/* Main Session Card */}
-              <div className="bg-white border border-black/10 rounded-[20px] p-5 shadow-sm">
+              <div className="bg-surface border border-contrast/5 rounded-[20px] p-5 shadow-sm">
                 {/* Header Info */}
-                <div className="flex items-center gap-2 text-text-secondary text-sm mb-1">
+                <div className="flex items-center gap-2 text-secondary text-[10px] uppercase tracking-[0.15em] font-bold mb-1">
                   <span>{session.date}</span>
-                  <span className="text-black/20">|</span>
+                  <span className="text-contrast/20">|</span>
                   <Clock size={14} />
                   <span>{session.duration}</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-text-secondary text-sm mb-6">
+                <div className="flex items-center gap-1.5 text-secondary text-[10px] uppercase tracking-[0.15em] font-bold mb-6">
                   <Activity size={14} />
                   <span>{session.type}</span>
                 </div>
@@ -71,25 +71,25 @@ export default function MediaCenterPage() {
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-4">
                     <div className="relative">
-                      <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-xl font-bold text-gray-600">
+                      <div className="w-14 h-14 rounded-full bg-contrast/5 flex items-center justify-center text-xl font-bold text-accent">
                         {session.player1.initials}
                       </div>
                       {session.player1.isPro && (
-                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
+                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-accent text-base text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-surface">
                           PRO
                         </div>
                       )}
                     </div>
                     <div>
                       <h3 className="text-lg font-bold mb-1">{session.player1.name}</h3>
-                      <div className="flex items-center gap-3 text-sm text-text-secondary">
+                      <div className="flex items-center gap-3 text-sm text-secondary">
                         <div className="flex items-center gap-1">
-                          <Footprints size={14} className="text-green-600" />
+                          <Footprints size={14} className="text-accent" />
                           <span>{session.player1.distance}</span>
                         </div>
-                        <span className="text-black/20">|</span>
+                        <span className="text-contrast/20">|</span>
                         <div className="flex items-center gap-1">
-                          <Flame size={14} className="text-orange-500" />
+                          <Flame size={14} className="text-accent" />
                           <span>{session.player1.calories}</span>
                         </div>
                       </div>
@@ -97,7 +97,7 @@ export default function MediaCenterPage() {
                   </div>
                   <div className="text-right">
                     <div className="text-3xl font-display font-bold leading-none">{session.player1.shots}</div>
-                    <div className="text-[10px] text-text-secondary mt-1">shots hit</div>
+                    <div className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary mt-1">shots hit</div>
                   </div>
                 </div>
 
@@ -105,11 +105,11 @@ export default function MediaCenterPage() {
                 <div className="flex overflow-x-auto pb-4 -mx-5 px-5 gap-4 scrollbar-hide mt-6">
                   {session.clips.map((clip) => (
                     <div key={clip.id} className="flex-none w-[280px] group cursor-pointer">
-                      <div className="relative aspect-video rounded-[16px] overflow-hidden bg-gray-100 mb-3">
+                      <div className="relative aspect-video rounded-[16px] overflow-hidden bg-surface mb-3">
                         <Image src={clip.thumbnail} alt={clip.title} fill className="object-cover" />
                         
                         {clip.isMain && (
-                          <div className="absolute top-2 left-2 bg-white/80 backdrop-blur-md rounded-lg px-2 py-1 flex flex-col gap-0.5">
+                          <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-md rounded-lg px-2 py-1 flex flex-col gap-0.5">
                             <span className="text-[10px] font-bold">{clip.subtitle}</span>
                             <div className="flex items-center gap-1 text-[10px]">
                               <Video size={10} />
@@ -118,9 +118,9 @@ export default function MediaCenterPage() {
                           </div>
                         )}
 
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors">
-                          <div className="w-14 h-14 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
-                            <Play size={28} className="ml-1 fill-white" />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/50 transition-colors">
+                          <div className="w-14 h-14 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-accent shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                            <Play size={28} className="ml-1 fill-accent" />
                           </div>
                         </div>
                       </div>
@@ -132,17 +132,17 @@ export default function MediaCenterPage() {
                         </h4>
                         {!clip.isMain && (
                           <>
-                            <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">{clip.subtitle}</span>
-                            <span className="text-xs text-text-secondary uppercase">{clip.count}</span>
+                            <span className="text-[10px] font-bold text-secondary uppercase tracking-[0.15em]">{clip.subtitle}</span>
+                            <span className="text-[10px] font-bold text-secondary uppercase tracking-[0.15em]">{clip.count}</span>
                           </>
                         )}
                         {clip.isMain && (
-                          <div className="flex items-center gap-4 text-text-secondary mt-1">
-                            <div className="flex items-center gap-1.5 hover:text-primary transition-colors">
+                          <div className="flex items-center gap-4 text-secondary mt-1">
+                            <div className="flex items-center gap-1.5 hover:text-accent transition-colors">
                               <Heart size={16} />
                               <span className="text-xs">{clip.likes}</span>
                             </div>
-                            <div className="flex items-center gap-1.5 hover:text-primary transition-colors">
+                            <div className="flex items-center gap-1.5 hover:text-accent transition-colors">
                               <MessageCircle size={16} />
                               <span className="text-xs">{clip.comments}</span>
                             </div>

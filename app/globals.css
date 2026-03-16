@@ -2,32 +2,64 @@
 @import "tw-animate-css";
 
 @theme {
-  --color-base: #FFFFFF;
-  --color-accent-bg: #C4603A;
-  --color-primary: #C4603A;
-  --color-secondary: #1A1A18;
-  --color-black: #1A1A18;
-  --color-tennis-yellow: #E8C547;
-  --color-text-primary: #1A1A18;
-  --color-text-secondary: #6A6A65;
+  --color-base: var(--base);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-premium: var(--premium);
+  --color-secondary: var(--secondary);
+  --color-contrast: var(--contrast);
+
+  --color-accent-bg: var(--surface);
+  --color-black: var(--black);
+  --color-tennis-yellow: var(--premium);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
   --color-success: #2D7A4F;
   --color-error: #C0392B;
 
-  --font-display: var(--font-playfair), serif;
-  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-display: var(--font-cormorant), serif;
+  --font-sans: var(--font-outfit), sans-serif;
   --font-mono: var(--font-ibm-plex-mono), monospace;
 }
 
 @layer base {
+  :root {
+    --base: #F2EDE4;
+    --surface: #FFFFFF;
+    --primary: #0F0D0B;
+    --accent: #C4785A;
+    --premium: #C9A86C;
+    --secondary: #A09488;
+    --black: #0F0D0B;
+    --text-primary: #0F0D0B;
+    --text-secondary: #A09488;
+    --contrast: #0F0D0B;
+  }
+
+  .dark {
+    --base: #0F0D0B;
+    --surface: #201C18;
+    --primary: #F2EDE4;
+    --accent: #C4785A;
+    --premium: #C9A86C;
+    --secondary: #A09488;
+    --black: #0F0D0B;
+    --text-primary: #F2EDE4;
+    --text-secondary: #A09488;
+    --contrast: #FFFFFF;
+  }
+
   body {
-    background-color: var(--color-base);
-    color: var(--color-text-primary);
+    background-color: var(--base);
+    color: var(--text-primary);
     font-family: var(--font-sans);
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sans);
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.05em;
   }
 }
 

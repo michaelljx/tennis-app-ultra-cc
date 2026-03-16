@@ -22,9 +22,9 @@ const dataByRange = {
       { day: 'Sun', swings: 145, perfectPercentage: 50, shotStability: 80, footworkStability: 75 },
     ],
     summary: [
-      { name: 'Serve', value: 350, color: '#F27D26' },
-      { name: 'Forehand', value: 540, color: '#141414' },
-      { name: 'Backhand', value: 350, color: '#E4E3E0' },
+      { name: 'Serve', value: 350, color: '#C4785A' },
+      { name: 'Forehand', value: 540, color: '#F2EDE4' },
+      { name: 'Backhand', value: 350, color: '#A09488' },
     ],
     totalSwings: 1240,
     totalDuration: '12h 30m',
@@ -56,9 +56,9 @@ const dataByRange = {
       { day: 'W4', swings: 1240, perfectPercentage: 62, shotStability: 88, footworkStability: 85 },
     ],
     summary: [
-      { name: 'Serve', value: 1200, color: '#F27D26' },
-      { name: 'Forehand', value: 2100, color: '#141414' },
-      { name: 'Backhand', value: 1440, color: '#E4E3E0' },
+      { name: 'Serve', value: 1200, color: '#C4785A' },
+      { name: 'Forehand', value: 2100, color: '#F2EDE4' },
+      { name: 'Backhand', value: 1440, color: '#A09488' },
     ],
     totalSwings: 4740,
     totalDuration: '45h 15m',
@@ -98,9 +98,9 @@ const dataByRange = {
       { day: 'Dec', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
     ],
     summary: [
-      { name: 'Serve', value: 3800, color: '#F27D26' },
-      { name: 'Forehand', value: 6500, color: '#141414' },
-      { name: 'Backhand', value: 4140, color: '#E4E3E0' },
+      { name: 'Serve', value: 3800, color: '#C4785A' },
+      { name: 'Forehand', value: 6500, color: '#F2EDE4' },
+      { name: 'Backhand', value: 4140, color: '#A09488' },
     ],
     totalSwings: 14440,
     totalDuration: '120h 45m',
@@ -134,7 +134,7 @@ export default function ThisWeekDetailsPage() {
       <StaggerItem>
         <header className="flex items-center justify-between py-2">
           <div className="flex items-center gap-4">
-            <Link href="/data" className="w-10 h-10 rounded-full bg-black/5 flex items-center justify-center hover:bg-black/10 transition-colors">
+            <Link href="/data" className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center hover:bg-contrast/10 transition-colors">
               <ArrowLeft size={20} />
             </Link>
             <h1 className="text-xl font-bold uppercase tracking-tight">{currentData.title}</h1>
@@ -142,7 +142,7 @@ export default function ThisWeekDetailsPage() {
           <select 
             value={range}
             onChange={(e) => setRange(e.target.value as DataRange)}
-            className="bg-black/5 border-none rounded-lg px-3 py-1.5 text-sm font-medium outline-none focus:ring-2 focus:ring-primary/50"
+            className="bg-contrast/5 border-none rounded-lg px-3 py-1.5 text-sm font-medium outline-none focus:ring-2 focus:ring-accent/50 text-contrast"
           >
             <option value="week">Week</option>
             <option value="month">Month</option>
@@ -154,23 +154,23 @@ export default function ThisWeekDetailsPage() {
       {/* Top Summary Stats */}
       <StaggerItem>
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-white border border-black/10 rounded-[14px] p-4 flex flex-col gap-1">
-            <span className="text-[10px] text-text-secondary uppercase font-bold tracking-wider">Duration</span>
+          <div className="bg-surface border border-contrast/5 rounded-[14px] p-4 flex flex-col gap-1">
+            <span className="text-[10px] text-secondary uppercase font-bold tracking-wider">Duration</span>
             <span className="font-display text-lg font-bold">{currentData.totalDuration}</span>
           </div>
-          <div className="bg-white border border-black/10 rounded-[14px] p-4 flex flex-col gap-1">
-            <span className="text-[10px] text-text-secondary uppercase font-bold tracking-wider">Swings</span>
+          <div className="bg-surface border border-contrast/5 rounded-[14px] p-4 flex flex-col gap-1">
+            <span className="text-[10px] text-secondary uppercase font-bold tracking-wider">Swings</span>
             <span className="font-display text-lg font-bold">{currentData.totalSwings.toLocaleString()}</span>
           </div>
-          <div className="bg-white border border-black/10 rounded-[14px] p-4 flex flex-col gap-1">
-            <span className="text-[10px] text-text-secondary uppercase font-bold tracking-wider">Calories</span>
+          <div className="bg-surface border border-contrast/5 rounded-[14px] p-4 flex flex-col gap-1">
+            <span className="text-[10px] text-secondary uppercase font-bold tracking-wider">Calories</span>
             <span className="font-display text-lg font-bold">{currentData.totalCalories}</span>
           </div>
-          <div className="bg-white border border-black/10 rounded-[14px] p-4 flex flex-col gap-1">
-            <span className="text-[10px] text-text-secondary uppercase font-bold tracking-wider">Avg Heart Rate</span>
+          <div className="bg-surface border border-contrast/5 rounded-[14px] p-4 flex flex-col gap-1">
+            <span className="text-[10px] text-secondary uppercase font-bold tracking-wider">Avg Heart Rate</span>
             <div className="flex flex-col">
               <span className="font-display text-lg font-bold">{currentData.avgHeartRate}</span>
-              <span className="text-[10px] text-text-secondary">Max: {currentData.maxHeartRate}</span>
+              <span className="text-[10px] text-secondary">Max: {currentData.maxHeartRate}</span>
             </div>
           </div>
         </div>
@@ -178,20 +178,20 @@ export default function ThisWeekDetailsPage() {
 
       {/* Calendar Duration Distribution */}
       <StaggerItem>
-        <section className="bg-white border border-black/10 rounded-[14px] p-5">
+        <section className="bg-surface border border-contrast/5 rounded-[14px] p-5">
           <div className="flex items-center gap-2 mb-6">
-            <Calendar size={18} className="text-primary" />
+            <Calendar size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">Swing Distribution</h2>
           </div>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={currentData.chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} />
-                <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} />
-                <YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} tickFormatter={(val) => `${val}%`} />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
+                <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
+                <YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} tickFormatter={(val) => `${val}%`} />
                 <Tooltip 
-                  cursor={{ fill: '#f5f5f5' }}
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  cursor={{ fill: '#ffffff10' }}
+                  contentStyle={{ borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', backgroundColor: '#201C18', color: '#F2EDE4', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
                   formatter={(value: any, name: any) => {
                     if (name === 'swings') return [`${value} swings`, 'Swings'];
                     if (name === 'perfectPercentage') return [`${value}%`, 'Perfect Swings'];
@@ -200,10 +200,10 @@ export default function ThisWeekDetailsPage() {
                 />
                 <Bar yAxisId="left" dataKey="swings" radius={[4, 4, 0, 0]}>
                   {currentData.chartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.swings > 0 ? '#F27D26' : '#eee'} />
+                    <Cell key={`cell-${index}`} fill={entry.swings > 0 ? '#C4785A' : '#ffffff10'} />
                   ))}
                 </Bar>
-                <Line yAxisId="right" type="monotone" dataKey="perfectPercentage" stroke="#141414" strokeWidth={2} dot={{ r: 3, fill: '#141414' }} activeDot={{ r: 5 }} />
+                <Line yAxisId="right" type="monotone" dataKey="perfectPercentage" stroke="#F2EDE4" strokeWidth={2} dot={{ r: 3, fill: '#F2EDE4' }} activeDot={{ r: 5 }} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -212,9 +212,9 @@ export default function ThisWeekDetailsPage() {
 
       {/* Personal Record */}
       <StaggerItem>
-        <section className="bg-white border border-black/10 rounded-[14px] p-5">
+        <section className="bg-surface border border-contrast/5 rounded-[14px] p-5">
           <div className="flex items-center gap-2 mb-6">
-            <Repeat size={18} className="text-primary" />
+            <Repeat size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">Personal Record</h2>
           </div>
           
@@ -222,7 +222,7 @@ export default function ThisWeekDetailsPage() {
             <div className="flex items-center justify-between">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">Longest Rally (Shots)</span>
-                <div className="flex items-center gap-1 text-xs text-text-secondary">
+                <div className="flex items-center gap-1 text-xs text-secondary">
                   <MapPin size={12} />
                   <span className="truncate max-w-[140px]">{currentData.location}</span>
                   <span>·</span>
@@ -231,7 +231,7 @@ export default function ThisWeekDetailsPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-mono font-bold">{currentData.rallyData.longestRally}</span>
-                <button className="text-primary hover:text-primary/80 transition-colors">
+                <button className="text-accent hover:text-accent/80 transition-colors">
                   <PlayCircle size={18} />
                 </button>
               </div>
@@ -239,7 +239,7 @@ export default function ThisWeekDetailsPage() {
             <div className="flex items-center justify-between">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">Longest Running Distance</span>
-                <div className="flex items-center gap-1 text-xs text-text-secondary">
+                <div className="flex items-center gap-1 text-xs text-secondary">
                   <MapPin size={12} />
                   <span className="truncate max-w-[140px]">{currentData.location}</span>
                   <span>·</span>
@@ -248,7 +248,7 @@ export default function ThisWeekDetailsPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-mono font-bold">{currentData.rallyData.longestRunningDistance}</span>
-                <button className="text-primary hover:text-primary/80 transition-colors">
+                <button className="text-accent hover:text-accent/80 transition-colors">
                   <PlayCircle size={18} />
                 </button>
               </div>
@@ -256,7 +256,7 @@ export default function ThisWeekDetailsPage() {
             <div className="flex items-center justify-between">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">Rallies over 5 shots</span>
-                <div className="flex items-center gap-1 text-xs text-text-secondary">
+                <div className="flex items-center gap-1 text-xs text-secondary">
                   <MapPin size={12} />
                   <span className="truncate max-w-[140px]">{currentData.location}</span>
                   <span>·</span>
@@ -265,7 +265,7 @@ export default function ThisWeekDetailsPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-mono font-bold">{currentData.rallyData.over5Shots}</span>
-                <button className="text-primary hover:text-primary/80 transition-colors">
+                <button className="text-accent hover:text-accent/80 transition-colors">
                   <PlayCircle size={18} />
                 </button>
               </div>
@@ -276,18 +276,18 @@ export default function ThisWeekDetailsPage() {
 
       {/* Stability Trends */}
       <StaggerItem>
-        <section className="bg-white border border-black/10 rounded-[14px] p-5">
+        <section className="bg-surface border border-contrast/5 rounded-[14px] p-5">
           <div className="flex items-center gap-2 mb-6">
-            <TrendingUp size={18} className="text-primary" />
+            <TrendingUp size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">Stability Trends</h2>
           </div>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={currentData.chartData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} domain={[0, 100]} tickFormatter={(val) => `${val}%`} />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} domain={[0, 100]} tickFormatter={(val) => `${val}%`} />
                 <Tooltip 
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  contentStyle={{ borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', backgroundColor: '#201C18', color: '#F2EDE4', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
                   formatter={(value: any, name: any) => {
                     if (name === 'shotStability') return [`${value}%`, 'Shot Stability'];
                     if (name === 'footworkStability') return [`${value}%`, 'Footwork Stability'];
@@ -295,8 +295,8 @@ export default function ThisWeekDetailsPage() {
                   }}
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} formatter={(value) => value === 'shotStability' ? 'Shot Stability' : 'Footwork Stability'} />
-                <Line connectNulls type="monotone" dataKey="shotStability" name="shotStability" stroke="#F27D26" strokeWidth={2} dot={{ r: 3, fill: '#F27D26' }} activeDot={{ r: 5 }} />
-                <Line connectNulls type="monotone" dataKey="footworkStability" name="footworkStability" stroke="#141414" strokeWidth={2} dot={{ r: 3, fill: '#141414' }} activeDot={{ r: 5 }} />
+                <Line connectNulls type="monotone" dataKey="shotStability" name="shotStability" stroke="#C4785A" strokeWidth={2} dot={{ r: 3, fill: '#C4785A' }} activeDot={{ r: 5 }} />
+                <Line connectNulls type="monotone" dataKey="footworkStability" name="footworkStability" stroke="#F2EDE4" strokeWidth={2} dot={{ r: 3, fill: '#F2EDE4' }} activeDot={{ r: 5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -305,9 +305,9 @@ export default function ThisWeekDetailsPage() {
 
       {/* Summary Data */}
       <StaggerItem>
-        <section className="bg-white border border-black/10 rounded-[14px] p-5">
+        <section className="bg-surface border border-contrast/5 rounded-[14px] p-5">
           <div className="flex items-center gap-2 mb-6">
-            <PieChart size={18} className="text-primary" />
+            <PieChart size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">击球详情</h2>
           </div>
           
@@ -333,15 +333,15 @@ export default function ThisWeekDetailsPage() {
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="font-mono font-bold">{item.value}</span>
-                  <span className="text-xs text-text-secondary w-12 text-right">
+                  <span className="text-xs text-secondary w-12 text-right">
                     {Math.round((item.value / currentData.totalSwings) * 100)}%
                   </span>
                 </div>
               </div>
             ))}
             
-            <div className="mt-2 pt-4 border-t border-black/10 flex justify-between items-center">
-              <span className="text-sm font-bold uppercase text-text-secondary">Total Swings</span>
+            <div className="mt-2 pt-4 border-t border-contrast/5 flex justify-between items-center">
+              <span className="text-sm font-bold uppercase text-secondary">Total Swings</span>
               <span className="font-display text-2xl font-bold">{currentData.totalSwings.toLocaleString()}</span>
             </div>
           </div>

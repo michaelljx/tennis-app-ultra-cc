@@ -9,7 +9,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-base border-t-2 border-black pb-safe">
+    <div className="fixed bottom-0 left-0 right-0 bg-base border-t border-contrast/5 pb-safe z-50">
       <div className="flex justify-around items-center h-16 px-4 max-w-md mx-auto">
         <NavItem href="/" icon={<Home size={24} />} isActive={pathname === '/'} label="Home" />
         <NavItem href="/activity" icon={<Calendar size={24} />} isActive={pathname === '/activity'} label="Events" />
@@ -17,7 +17,7 @@ export function BottomNav() {
         {/* Record Button */}
         <div className="relative -top-5">
           <Link href="/analysis" className="block">
-            <div className="w-[60px] h-[60px] bg-black rounded-[14px] flex items-center justify-center text-white transition-colors duration-200 hover:bg-primary hover:text-tennis-yellow shadow-sm">
+            <div className="w-[60px] h-[60px] bg-accent rounded-full flex items-center justify-center text-base transition-colors duration-200 hover:bg-accent/90 shadow-lg shadow-accent/20">
               <Plus size={32} strokeWidth={2.5} />
             </div>
           </Link>
@@ -35,13 +35,13 @@ function NavItem({ href, icon, isActive, label }: { href: string; icon: React.Re
     <Link href={href} className="flex flex-col items-center justify-center w-16 h-full">
       <div className={cn(
         "transition-colors duration-200",
-        isActive ? "text-primary" : "text-text-secondary hover:text-black"
+        isActive ? "text-accent" : "text-secondary hover:text-contrast"
       )}>
         {icon}
       </div>
       <span className={cn(
         "text-[10px] mt-1 font-bold tracking-wider uppercase",
-        isActive ? "text-primary" : "text-text-secondary"
+        isActive ? "text-accent" : "text-secondary"
       )}>
         {label}
       </span>

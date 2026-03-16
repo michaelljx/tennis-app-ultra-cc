@@ -131,21 +131,21 @@ function ActivityContent() {
         <header className="flex justify-between items-center py-2">
           <button 
             onClick={() => setIsMyEventsModalOpen(true)}
-            className="text-2xl font-bold uppercase tracking-tight hover:text-primary transition-colors flex items-center gap-2 group"
+            className="text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center gap-2 group"
           >
             MY Events
-            <ChevronRight size={20} className="text-text-secondary group-hover:text-primary group-hover:translate-x-1 transition-all" />
+            <ChevronRight size={20} className="text-secondary group-hover:text-accent group-hover:translate-x-1 transition-all" />
           </button>
           <div className="flex items-center gap-2">
-            <button onClick={() => setModalType('search')} className="w-10 h-10 rounded-[10px] bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+            <button onClick={() => setModalType('search')} className="w-10 h-10 rounded-[10px] bg-surface flex items-center justify-center hover:bg-contrast/10 transition-colors">
               <Search size={20} />
             </button>
-            <button onClick={() => setModalType('messages')} className="relative w-10 h-10 rounded-[10px] bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+            <button onClick={() => setModalType('messages')} className="relative w-10 h-10 rounded-[10px] bg-surface flex items-center justify-center hover:bg-contrast/10 transition-colors">
               <Bell size={20} />
-              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-base"></span>
             </button>
             <Link href="/activity/create">
-              <button className="w-10 h-10 bg-black text-white flex items-center justify-center rounded-[10px] hover:bg-primary transition-colors">
+              <button className="w-10 h-10 bg-surface text-accent flex items-center justify-center rounded-[10px] hover:bg-accent hover:text-base transition-colors">
                 <Plus size={20} />
               </button>
             </Link>
@@ -155,9 +155,9 @@ function ActivityContent() {
 
       {/* Map / Discovery Area */}
       <StaggerItem>
-        <div className="bg-gray-100 rounded-[14px] h-48 relative overflow-hidden flex items-center justify-center border border-black/10">
+        <div className="bg-surface rounded-[14px] h-48 relative overflow-hidden flex items-center justify-center border border-contrast/5">
           <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/map/800/400')] bg-cover bg-center opacity-50 grayscale" />
-          <button className="relative z-10 bg-white text-black font-bold uppercase text-xs px-6 py-3 rounded-[10px] shadow-md hover:bg-tennis-yellow transition-colors">
+          <button className="relative z-10 bg-surface text-accent font-bold uppercase text-[10px] tracking-[0.15em] px-6 py-3 rounded-[10px] shadow-md hover:bg-premium hover:text-base transition-colors">
             Explore Map
           </button>
         </div>
@@ -170,8 +170,8 @@ function ActivityContent() {
           <div className="relative shrink-0">
             <button 
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-bold uppercase border transition-colors ${
-                activeType !== 'ALL' ? 'bg-black text-white border-black' : 'bg-white text-black border-black/10'
+              className={`flex items-center gap-2 px-4 py-2 rounded-[10px] text-[10px] tracking-[0.15em] font-bold uppercase border transition-colors ${
+                activeType !== 'ALL' ? 'bg-surface text-accent border-surface' : 'bg-surface text-accent border-contrast/5'
               }`}
             >
               <Filter size={14} />
@@ -185,7 +185,7 @@ function ActivityContent() {
                   className="fixed inset-0 z-40" 
                   onClick={() => setIsDropdownOpen(false)}
                 />
-                <div className="absolute top-full left-0 mt-2 w-40 bg-white border border-black/10 rounded-[12px] shadow-xl z-50 overflow-hidden">
+                <div className="absolute top-full left-0 mt-2 w-40 bg-surface border border-contrast/5 rounded-[12px] shadow-xl z-50 overflow-hidden">
                   {typeOptions.map((type) => (
                     <button
                       key={type}
@@ -193,8 +193,8 @@ function ActivityContent() {
                         setActiveType(type);
                         setIsDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-3 text-xs font-bold uppercase transition-colors hover:bg-gray-50 ${
-                        activeType === type ? 'text-primary' : 'text-text-secondary'
+                      className={`w-full text-left px-4 py-3 text-[10px] tracking-[0.15em] font-bold uppercase transition-colors hover:bg-contrast/5 ${
+                        activeType === type ? 'text-accent' : 'text-secondary'
                       }`}
                     >
                       {type}
@@ -206,17 +206,17 @@ function ActivityContent() {
           </div>
 
           {/* Vertical Divider */}
-          <div className="w-[1px] h-6 bg-black/10 shrink-0 mx-1" />
+          <div className="w-[1px] h-6 bg-contrast/5 shrink-0 mx-1" />
 
           {/* Sorting Buttons */}
           {sortOptions.map((option) => (
             <button 
               key={option.id}
               onClick={() => setSortBy(option.id)}
-              className={`whitespace-nowrap px-4 py-2 rounded-[10px] text-xs font-bold uppercase border transition-colors ${
+              className={`whitespace-nowrap px-4 py-2 rounded-[10px] text-[10px] tracking-[0.15em] font-bold uppercase border transition-colors ${
                 sortBy === option.id 
-                  ? 'bg-black text-white border-black' 
-                  : 'bg-white text-text-secondary border-black/10 hover:border-black'
+                  ? 'bg-surface text-accent border-surface' 
+                  : 'bg-surface text-secondary border-contrast/5 hover:border-contrast/20'
               }`}
             >
               {option.label}
@@ -238,7 +238,7 @@ function ActivityContent() {
         ) : (
           <StaggerItem>
             <div className="py-12 text-center">
-              <p className="text-text-secondary text-sm">No events found for this filter.</p>
+              <p className="text-secondary text-sm">No events found for this filter.</p>
             </div>
           </StaggerItem>
         )}
@@ -248,15 +248,15 @@ function ActivityContent() {
       {isMyEventsModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div 
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
             onClick={() => setIsMyEventsModalOpen(false)}
           />
-          <div className="relative w-full max-w-lg bg-white rounded-t-[24px] sm:rounded-[24px] max-h-[90vh] overflow-hidden flex flex-col animate-in slide-in-from-bottom duration-300">
-            <div className="flex justify-between items-center p-6 border-b border-black/5">
+          <div className="relative w-full max-w-lg bg-surface rounded-t-[24px] sm:rounded-[24px] max-h-[90vh] overflow-hidden flex flex-col animate-in slide-in-from-bottom duration-300">
+            <div className="flex justify-between items-center p-6 border-b border-contrast/5">
               <h2 className="text-xl font-bold uppercase tracking-tight">My Events</h2>
               <button 
                 onClick={() => setIsMyEventsModalOpen(false)}
-                className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+                className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center hover:bg-contrast/10 transition-colors"
               >
                 <X size={20} />
               </button>
@@ -265,8 +265,8 @@ function ActivityContent() {
             <div className="flex-1 overflow-y-auto p-6 space-y-8">
               {/* Initiated Section */}
               <section>
-                <h3 className="text-xs font-bold uppercase tracking-widest text-text-secondary mb-4 flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary mb-4 flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-accent" />
                   Events I Initiated
                 </h3>
                 <div className="space-y-3">
@@ -278,8 +278,8 @@ function ActivityContent() {
 
               {/* Joined Section */}
               <section>
-                <h3 className="text-xs font-bold uppercase tracking-widest text-text-secondary mb-4 flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-tennis-yellow" />
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary mb-4 flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-premium" />
                   Events I Joined
                 </h3>
                 <div className="space-y-3">
@@ -296,19 +296,19 @@ function ActivityContent() {
       {/* Search & Messages Modal */}
       {modalType && (
         <div 
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity" 
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity" 
           onClick={() => setModalType(null)}
         >
           <div 
-            className="w-full sm:w-[400px] h-[70vh] sm:h-[600px] bg-white rounded-t-[24px] sm:rounded-[24px] flex flex-col overflow-hidden animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
+            className="w-full sm:w-[400px] h-[70vh] sm:h-[600px] bg-surface rounded-t-[24px] sm:rounded-[24px] flex flex-col overflow-hidden animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-4 border-b border-black/5 bg-white sticky top-0 z-10">
+            <div className="flex items-center justify-between p-4 border-b border-contrast/5 bg-surface sticky top-0 z-10">
               <h3 className="text-lg font-bold">
                 {modalType === 'search' && '搜索 (Search)'}
                 {modalType === 'messages' && '消息 (Messages)'}
               </h3>
-              <button onClick={() => setModalType(null)} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
+              <button onClick={() => setModalType(null)} className="p-2 bg-contrast/5 rounded-full hover:bg-contrast/10 transition-colors">
                 <X size={20} />
               </button>
             </div>
@@ -316,37 +316,37 @@ function ActivityContent() {
               {modalType === 'search' && (
                 <div className="flex flex-col gap-4">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                    <input type="text" placeholder="搜索活动或球友..." className="w-full bg-gray-100 rounded-full py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-contrast/40" size={18} />
+                    <input type="text" placeholder="搜索活动或球友..." className="w-full bg-contrast/5 rounded-full py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-accent/20 transition-all text-contrast placeholder:text-secondary" />
                   </div>
-                  <div className="flex gap-2 border-b border-black/5 pb-2">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-black text-white rounded-full">活动 (Events)</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-text-secondary hover:bg-gray-100 rounded-full transition-colors">球友 (Players)</button>
+                  <div className="flex gap-2 border-b border-contrast/5 pb-2">
+                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full">活动 (Events)</button>
+                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors">球友 (Players)</button>
                   </div>
-                  <div className="text-center text-sm text-text-secondary py-8">
+                  <div className="text-center text-sm text-secondary py-8">
                     输入关键字开始搜索
                   </div>
                 </div>
               )}
               {modalType === 'messages' && (
                 <div className="flex flex-col gap-4">
-                  <div className="flex gap-2 border-b border-black/5 pb-2 overflow-x-auto scrollbar-hide">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-black text-white rounded-full whitespace-nowrap">系统消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-text-secondary hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">活动消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-text-secondary hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">个人私信</button>
+                  <div className="flex gap-2 border-b border-contrast/5 pb-2 overflow-x-auto scrollbar-hide">
+                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full whitespace-nowrap">系统消息</button>
+                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors whitespace-nowrap">活动消息</button>
+                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors whitespace-nowrap">个人私信</button>
                   </div>
                   <div className="flex flex-col gap-3">
                     {[1, 2, 3].map(i => (
-                      <div key={i} className="flex gap-3 p-3 rounded-2xl bg-gray-50">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
+                      <div key={i} className="flex gap-3 p-3 rounded-2xl bg-contrast/5">
+                        <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 text-accent">
                           <Bell size={18} />
                         </div>
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-sm">系统通知</span>
-                            <span className="text-[10px] text-text-secondary">2小时前</span>
+                            <span className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary">2小时前</span>
                           </div>
-                          <p className="text-xs text-text-secondary line-clamp-2">
+                          <p className="text-xs text-secondary line-clamp-2">
                             您的会员订阅即将在 3 天后到期，请及时续费以继续享受 Pro 特权。
                           </p>
                         </div>
@@ -390,29 +390,29 @@ function MyEventItem({ event, type }: { event: any, type: 'initiated' | 'joined'
   };
 
   return (
-    <div className="p-4 border border-black/5 rounded-[16px] bg-gray-50/50 hover:bg-gray-50 transition-colors cursor-pointer group">
+    <div className="p-4 border border-contrast/5 rounded-[16px] bg-contrast/5 hover:bg-contrast/10 transition-colors cursor-pointer group">
       <div className="flex justify-between items-start mb-2">
-        <h4 className="font-bold text-sm group-hover:text-primary transition-colors">{event.title}</h4>
+        <h4 className="font-bold text-sm group-hover:text-accent transition-colors">{event.title}</h4>
         <div className="flex items-center gap-2">
           {type === 'initiated' && (
             <button 
               onClick={handleShare}
-              className="p-1.5 text-text-secondary hover:text-primary hover:bg-primary/10 rounded-full transition-colors"
+              className="p-1.5 text-secondary hover:text-accent hover:bg-accent/10 rounded-full transition-colors"
               title="Share Event"
             >
               <Share2 size={14} />
             </button>
           )}
           <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full ${
-            isCompleted ? 'bg-gray-200 text-gray-600' : 
-            isPending ? 'bg-tennis-yellow/20 text-black' : 
-            'bg-primary/10 text-primary'
+            isCompleted ? 'bg-contrast/10 text-secondary' : 
+            isPending ? 'bg-accent/20 text-accent' : 
+            'bg-accent/10 text-accent'
           }`}>
             {event.status}
           </span>
         </div>
       </div>
-      <div className="flex items-center gap-4 text-[11px] font-mono text-text-secondary">
+      <div className="flex items-center gap-4 text-[11px] font-mono text-secondary">
         <div className="flex items-center gap-1">
           <Clock size={12} />
           <span>{event.time}</span>
@@ -435,40 +435,40 @@ function MyEventItem({ event, type }: { event: any, type: 'initiated' | 'joined'
 
 function EventCard({ title, location, time, level, spots, organizer, matchScore, distance }: any) {
   return (
-    <div className="border border-black/10 rounded-[14px] p-4 bg-white hover:-translate-y-[2px] transition-transform duration-200 cursor-pointer group">
+    <div className="border border-contrast/10 rounded-[14px] p-4 bg-surface hover:-translate-y-[2px] transition-transform duration-200 cursor-pointer group">
       <div className="flex justify-between items-start mb-3">
         <div>
           <h3 className="font-bold text-lg leading-tight mb-1">{title}</h3>
-          <div className="flex items-center gap-1 text-text-secondary text-xs">
+          <div className="flex items-center gap-1 text-secondary text-xs">
             <MapPin size={12} />
             <span>{location} • {distance}km away</span>
           </div>
         </div>
         <div className="flex flex-col items-end">
-          <span className="text-[10px] font-bold uppercase text-primary bg-primary/10 px-2 py-1 rounded-sm mb-1">
+          <span className="text-[10px] font-bold uppercase text-accent bg-accent/10 px-2 py-1 rounded-sm mb-1">
             {matchScore}% Match
           </span>
-          <span className="text-[10px] font-mono font-bold text-text-secondary">{level}</span>
+          <span className="text-[10px] font-mono font-bold text-secondary">{level}</span>
         </div>
       </div>
 
       <div className="flex items-center gap-4 text-sm font-mono mb-4">
-        <div className="flex items-center gap-1.5 text-black">
-          <Clock size={16} className="text-primary" />
+        <div className="flex items-center gap-1.5 text-contrast">
+          <Clock size={16} className="text-accent" />
           <span>{time}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-black">
-          <Users size={16} className="text-primary" />
+        <div className="flex items-center gap-1.5 text-contrast">
+          <Users size={16} className="text-accent" />
           <span>{spots} Spots</span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-3 border-t border-black/5">
+      <div className="flex items-center justify-between pt-3 border-t border-contrast/5">
         <div className="flex items-center gap-2">
           <Image src={organizer.avatar} alt={organizer.name} width={24} height={24} className="rounded-full" />
-          <span className="text-xs text-text-secondary">by <span className="font-bold text-black">{organizer.name}</span></span>
+          <span className="text-xs text-secondary">by <span className="font-bold text-contrast">{organizer.name}</span></span>
         </div>
-        <button className="bg-primary text-white text-xs font-bold uppercase px-4 py-2 rounded-[10px] hover:bg-black transition-colors">
+        <button className="bg-accent text-base text-xs font-bold uppercase px-4 py-2 rounded-[10px] hover:bg-accent/80 transition-colors">
           Join
         </button>
       </div>
