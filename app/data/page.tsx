@@ -108,7 +108,8 @@ export default function DataPage() {
         </StaggerItem>
         <StaggerItem>
           <SessionCard 
-            date="Posture"
+            id="posture"
+            date="Today"
             type="Posture Analysis"
             duration="45m"
             score={92}
@@ -129,9 +130,9 @@ export default function DataPage() {
   );
 }
 
-function SessionCard({ date, type, duration, score, image }: any) {
+function SessionCard({ id, date, type, duration, score, image }: any) {
   return (
-    <Link href={`/data/report/${date.toLowerCase()}`} className="block">
+    <Link href={`/data/report/${id || date.toLowerCase()}`} className="block">
       <div className="border border-contrast/5 rounded-[14px] p-3 bg-surface flex items-center gap-4 hover:bg-contrast/5 transition-colors cursor-pointer group">
         <div className="w-16 h-16 rounded-[10px] overflow-hidden relative shrink-0">
           <Image src={image} alt="Session thumbnail" fill className="object-cover" />
