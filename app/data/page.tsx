@@ -12,7 +12,7 @@ export default function DataPage() {
       <StaggerItem>
         <header className="flex justify-between items-center py-2">
           <h1 className="text-2xl font-bold uppercase tracking-tight">Data Center</h1>
-          <button className="bg-accent text-base text-xs font-bold uppercase px-4 py-2 rounded-full hover:bg-accent/80 transition-colors">
+          <button className="bg-black text-white text-xs font-bold uppercase px-4 py-2 rounded-full hover:bg-primary transition-colors">
             Export
           </button>
         </header>
@@ -20,7 +20,7 @@ export default function DataPage() {
 
       {/* Main Stats Hero */}
       <StaggerItem>
-        <div className="bg-surface rounded-[14px] p-6 text-white relative overflow-hidden border border-white/5">
+        <div className="bg-accent-bg rounded-[14px] p-6 text-white relative overflow-hidden">
           <div className="absolute inset-0 opacity-10 bg-[url('https://picsum.photos/seed/stats/800/400')] bg-cover mix-blend-overlay" />
           <div className="relative z-10">
             <div className="flex justify-between items-center mb-4">
@@ -34,12 +34,12 @@ export default function DataPage() {
                 <span className="font-display text-6xl font-bold leading-none">1,240</span>
                 <span className="text-lg font-mono opacity-80 mb-1">swings</span>
               </div>
-              <div className="text-xs font-medium opacity-80 mb-2 bg-white/10 px-2 py-1 rounded-full">
+              <div className="text-xs font-medium opacity-80 mb-2 bg-white/20 px-2 py-1 rounded-full">
                 Beats 85%
               </div>
             </div>
             
-            <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-4">
+            <div className="grid grid-cols-3 gap-4 border-t border-white/20 pt-4">
               <div>
                 <p className="text-[10px] font-bold uppercase opacity-70 mb-1">Duration</p>
                 <p className="font-mono text-xl font-bold">8.5h</p>
@@ -60,29 +60,29 @@ export default function DataPage() {
       {/* AI Insights */}
       <div className="flex flex-col gap-4">
         <StaggerItem>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-secondary">AI Insights</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-text-secondary">AI Insights</h3>
         </StaggerItem>
         
         <StaggerItem>
-          <div className="border border-white/5 rounded-[14px] p-4 bg-surface flex gap-4 items-start">
-            <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0">
+          <div className="border border-black/10 rounded-[14px] p-4 bg-white flex gap-4 items-start">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
               <TrendingUp size={20} />
             </div>
             <div>
               <h4 className="font-bold text-sm mb-1">Forehand Topspin Improved</h4>
-              <p className="text-xs text-secondary leading-relaxed">Your average RPM increased by 12% compared to last month. Keep focusing on the low-to-high racket path.</p>
+              <p className="text-xs text-text-secondary leading-relaxed">Your average RPM increased by 12% compared to last month. Keep focusing on the low-to-high racket path.</p>
             </div>
           </div>
         </StaggerItem>
 
         <StaggerItem>
-          <div className="border border-white/5 rounded-[14px] p-4 bg-surface flex gap-4 items-start">
-            <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center text-accent shrink-0">
+          <div className="border border-black/10 rounded-[14px] p-4 bg-white flex gap-4 items-start">
+            <div className="w-10 h-10 rounded-full bg-tennis-yellow/20 flex items-center justify-center text-black shrink-0">
               <Zap size={20} />
             </div>
             <div>
               <h4 className="font-bold text-sm mb-1">Serve Toss Inconsistency</h4>
-              <p className="text-xs text-secondary leading-relaxed">Detected varying toss heights in your last session. Try the &quot;wall toss&quot; drill to build muscle memory.</p>
+              <p className="text-xs text-text-secondary leading-relaxed">Detected varying toss heights in your last session. Try the &quot;wall toss&quot; drill to build muscle memory.</p>
             </div>
           </div>
         </StaggerItem>
@@ -92,8 +92,8 @@ export default function DataPage() {
       <div className="flex flex-col gap-4">
         <StaggerItem>
           <div className="flex justify-between items-center">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-secondary">Recent Sessions</h3>
-            <button className="text-xs font-bold text-accent hover:underline">View All</button>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-text-secondary">Recent Sessions</h3>
+            <button className="text-xs font-bold text-primary hover:underline">View All</button>
           </div>
         </StaggerItem>
 
@@ -132,7 +132,7 @@ export default function DataPage() {
 function SessionCard({ date, type, duration, score, image }: any) {
   return (
     <Link href={`/data/report/${date.toLowerCase()}`} className="block">
-      <div className="border border-white/5 rounded-[14px] p-3 bg-surface flex items-center gap-4 hover:bg-white/5 transition-colors cursor-pointer group">
+      <div className="border border-black/10 rounded-[14px] p-3 bg-white flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer group">
         <div className="w-16 h-16 rounded-[10px] overflow-hidden relative shrink-0">
           <Image src={image} alt="Session thumbnail" fill className="object-cover" />
           <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
@@ -143,15 +143,15 @@ function SessionCard({ date, type, duration, score, image }: any) {
         <div className="flex-1">
           <div className="flex justify-between items-start mb-1">
             <h4 className="font-bold text-sm">{type}</h4>
-            <span className="text-[10px] font-mono font-bold text-secondary">{date}</span>
+            <span className="text-[10px] font-mono font-bold text-text-secondary">{date}</span>
           </div>
           <div className="flex items-center gap-3 text-xs font-mono">
-            <span className="text-white">{duration}</span>
-            <span className="text-accent font-bold">Score: {score}</span>
+            <span className="text-black">{duration}</span>
+            <span className="text-primary font-bold">Score: {score}</span>
           </div>
         </div>
 
-        <div className="w-8 h-8 rounded-full flex items-center justify-center text-secondary group-hover:text-white transition-colors">
+        <div className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary group-hover:text-black transition-colors">
           <ChevronRight size={20} />
         </div>
       </div>

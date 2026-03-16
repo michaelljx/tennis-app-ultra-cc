@@ -50,14 +50,14 @@ export default function ProfilePage() {
         <header className="flex justify-between items-center py-2">
           <h1 className="text-2xl font-bold uppercase tracking-tight">Profile</h1>
           <div className="flex items-center gap-2">
-            <button onClick={() => setModalType('search')} className="w-10 h-10 rounded-[10px] bg-surface flex items-center justify-center hover:bg-white/10 transition-colors">
+            <button onClick={() => setModalType('search')} className="w-10 h-10 rounded-[10px] bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
               <Search size={20} />
             </button>
-            <button onClick={() => setModalType('messages')} className="relative w-10 h-10 rounded-[10px] bg-surface flex items-center justify-center hover:bg-white/10 transition-colors">
+            <button onClick={() => setModalType('messages')} className="relative w-10 h-10 rounded-[10px] bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
               <Bell size={20} />
-              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-base"></span>
+              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
             </button>
-            <button className="w-10 h-10 rounded-[10px] bg-surface flex items-center justify-center hover:bg-white/10 transition-colors">
+            <button className="w-10 h-10 rounded-[10px] bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
               <Settings size={20} />
             </button>
           </div>
@@ -66,23 +66,23 @@ export default function ProfilePage() {
 
       {/* User Info & Stats Overview */}
       <StaggerItem>
-        <div className="bg-surface rounded-[24px] p-6 shadow-sm border border-white/5 flex flex-col gap-6 mb-2">
+        <div className="bg-white rounded-[24px] p-6 shadow-sm border border-black/5 flex flex-col gap-6 mb-2">
           {/* User Info */}
           <div className="flex items-center gap-6">
-            <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-base shadow-md shrink-0">
+            <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-md shrink-0">
               <Image src="https://picsum.photos/seed/user/200/200" alt="User Avatar" fill className="object-cover" />
             </div>
             <div>
               <h2 className="text-2xl font-bold leading-tight mb-1">Michael Liu</h2>
-              <div className="flex items-center gap-2 text-secondary text-[10px] font-mono uppercase tracking-[0.15em] mb-3">
+              <div className="flex items-center gap-2 text-text-secondary text-sm font-mono uppercase tracking-wider mb-3">
                 <span>Beijing</span>
                 <span>•</span>
-                <span className="text-accent font-bold">NTRP 4.0</span>
+                <span className="text-primary font-bold">NTRP 4.0</span>
               </div>
               <div className="flex items-center gap-4">
                 <button 
                   onClick={() => setModalType('following')} 
-                  className="flex items-center gap-1.5 text-secondary hover:text-white transition-colors"
+                  className="flex items-center gap-1.5 text-text-secondary hover:text-black transition-colors"
                   title="关注 (Following)"
                 >
                   <UserCheck size={16} />
@@ -90,7 +90,7 @@ export default function ProfilePage() {
                 </button>
                 <button 
                   onClick={() => setModalType('followers')} 
-                  className="flex items-center gap-1.5 text-secondary hover:text-white transition-colors"
+                  className="flex items-center gap-1.5 text-text-secondary hover:text-black transition-colors"
                   title="粉丝 (Followers)"
                 >
                   <Users size={16} />
@@ -98,7 +98,7 @@ export default function ProfilePage() {
                 </button>
                 <button 
                   onClick={() => setModalType('friends')} 
-                  className="flex items-center gap-1.5 text-secondary hover:text-white transition-colors"
+                  className="flex items-center gap-1.5 text-text-secondary hover:text-black transition-colors"
                   title="好友 (Friends)"
                 >
                   <UserPlus size={16} />
@@ -110,17 +110,17 @@ export default function ProfilePage() {
 
           {/* Stats Row */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="flex flex-col items-center justify-center p-4 border border-white/5 rounded-[14px] bg-white/5">
-              <span className="font-display text-2xl font-bold mb-1">128</span>
-              <span className="text-[10px] font-bold uppercase text-secondary">运动记录</span>
+            <div className="flex flex-col items-center justify-center p-4 border border-black/10 rounded-[14px] bg-gray-50/50">
+              <span className="font-mono text-xl font-bold mb-1">128</span>
+              <span className="text-[10px] font-bold uppercase text-text-secondary">运动记录</span>
             </div>
-            <div className="flex flex-col items-center justify-center p-4 border border-white/5 rounded-[14px] bg-white/5">
-              <span className="font-display text-2xl font-bold mb-1">45</span>
-              <span className="text-[10px] font-bold uppercase text-secondary">运动天数</span>
+            <div className="flex flex-col items-center justify-center p-4 border border-black/10 rounded-[14px] bg-gray-50/50">
+              <span className="font-mono text-xl font-bold mb-1">45</span>
+              <span className="text-[10px] font-bold uppercase text-text-secondary">运动天数</span>
             </div>
-            <div className="flex flex-col items-center justify-center p-4 border border-white/5 rounded-[14px] bg-white/5">
-              <span className="font-display text-2xl font-bold mb-1">68%</span>
-              <span className="text-[10px] font-bold uppercase text-secondary">总胜率</span>
+            <div className="flex flex-col items-center justify-center p-4 border border-black/10 rounded-[14px] bg-gray-50/50">
+              <span className="font-mono text-xl font-bold mb-1">68%</span>
+              <span className="text-[10px] font-bold uppercase text-text-secondary">总胜率</span>
             </div>
           </div>
         </div>
@@ -128,19 +128,19 @@ export default function ProfilePage() {
 
       {/* Activity Calendar */}
       <StaggerItem>
-        <div className="bg-surface rounded-[20px] p-5 shadow-sm border border-white/5 flex items-center justify-between mb-2">
+        <div className="bg-white rounded-[20px] p-5 shadow-sm border border-black/5 flex items-center justify-between mb-2">
           <div className="flex flex-col">
-            <span className="font-display text-5xl font-bold leading-none mb-1">0</span>
-            <span className="text-lg text-secondary">week streak</span>
+            <span className="text-5xl font-bold leading-none mb-1">0</span>
+            <span className="text-lg text-text-secondary">week streak</span>
           </div>
           
           <div className="flex items-center gap-4">
             <div className="flex flex-col">
               {/* Month labels */}
               <div className="relative h-4 mb-1 w-full">
-                <span className="absolute left-[25%] text-[10px] text-secondary">Jun</span>
-                <span className="absolute left-[55%] text-[10px] text-secondary">Sep</span>
-                <span className="absolute right-0 text-[10px] text-secondary">Mar</span>
+                <span className="absolute left-[25%] text-[10px] text-black/80">Jun</span>
+                <span className="absolute left-[55%] text-[10px] text-black/80">Sep</span>
+                <span className="absolute right-0 text-[10px] text-black/80">Mar</span>
               </div>
               {/* Grid */}
               <div className="grid grid-rows-4 grid-flow-col gap-1.5">
@@ -149,13 +149,13 @@ export default function ProfilePage() {
                   return (
                     <div 
                       key={i} 
-                      className={`w-3 h-3 rounded-full ${isActive ? 'bg-accent' : 'bg-white/5'}`}
+                      className={`w-3 h-3 rounded-full ${isActive ? 'bg-[#82CA9D]' : 'bg-gray-100'}`}
                     />
                   );
                 })}
               </div>
             </div>
-            <ChevronRight size={24} className="text-white/20" />
+            <ChevronRight size={24} className="text-gray-300" />
           </div>
         </div>
       </StaggerItem>
@@ -163,20 +163,20 @@ export default function ProfilePage() {
       {/* Subscription Card */}
       <div className="flex flex-col gap-2">
         <StaggerItem>
-          <div className="relative bg-surface rounded-[20px] p-5 shadow-sm border border-white/5 overflow-hidden flex items-center justify-between">
+          <div className="relative bg-white rounded-[20px] p-5 shadow-sm border border-black/5 overflow-hidden flex items-center justify-between">
             {/* Left colored border */}
-            <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-accent" />
+            <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#C25E3B]" />
             
             <div className="flex flex-col gap-1.5 pl-2">
               <div className="flex items-center gap-2">
-                <ShieldCheck size={20} className="text-accent" />
+                <ShieldCheck size={20} className="text-[#C25E3B]" />
                 <span className="text-lg font-bold">TennisAI Pro</span>
               </div>
-              <span className="text-sm text-secondary">已解锁无限次 AI 姿态分析</span>
+              <span className="text-sm text-text-secondary">已解锁无限次 AI 姿态分析</span>
             </div>
 
             <Link href="/profile/subscription">
-              <button className="bg-accent hover:bg-accent/80 transition-colors text-base text-sm font-bold px-4 py-2 rounded-full">
+              <button className="bg-[#C25E3B] hover:bg-[#A84F30] transition-colors text-white text-sm font-bold px-4 py-2 rounded-full">
                 管理订阅
               </button>
             </Link>
@@ -187,23 +187,23 @@ export default function ProfilePage() {
       {/* Tabs & Content */}
       <div className="mt-6">
         <StaggerItem>
-          <div className="flex items-center gap-6 border-b border-white/5 mb-4">
+          <div className="flex items-center gap-6 border-b border-black/10 mb-4">
             <button 
-              className={`pb-2 text-[10px] font-bold uppercase tracking-[0.15em] transition-colors relative ${activeTab === 'posts' ? 'text-accent' : 'text-secondary hover:text-accent'}`}
+              className={`pb-2 text-sm font-bold uppercase tracking-wider transition-colors relative ${activeTab === 'posts' ? 'text-primary' : 'text-text-secondary hover:text-black'}`}
               onClick={() => setActiveTab('posts')}
             >
               Posts
               {activeTab === 'posts' && (
-                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-accent" />
+                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary" />
               )}
             </button>
             <button 
-              className={`pb-2 text-[10px] font-bold uppercase tracking-[0.15em] transition-colors relative ${activeTab === 'records' ? 'text-accent' : 'text-secondary hover:text-accent'}`}
+              className={`pb-2 text-sm font-bold uppercase tracking-wider transition-colors relative ${activeTab === 'records' ? 'text-primary' : 'text-text-secondary hover:text-black'}`}
               onClick={() => setActiveTab('records')}
             >
               Records
               {activeTab === 'records' && (
-                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-accent" />
+                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary" />
               )}
             </button>
           </div>
@@ -213,7 +213,7 @@ export default function ProfilePage() {
           <div className="grid grid-cols-3 gap-2">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <StaggerItem key={i}>
-                <div className="aspect-square relative rounded-[10px] overflow-hidden bg-surface cursor-pointer hover:opacity-80 transition-opacity">
+                <div className="aspect-square relative rounded-[10px] overflow-hidden bg-gray-100 cursor-pointer hover:opacity-80 transition-opacity">
                   <Image src={`https://picsum.photos/seed/post${i}/200/200`} alt="Post thumbnail" fill className="object-cover" />
                 </div>
               </StaggerItem>
@@ -225,15 +225,15 @@ export default function ProfilePage() {
               <StaggerItem key={session.id}>
                 <div className="flex flex-col gap-4">
                   {/* Main Session Card */}
-                  <div className="bg-surface border border-white/5 rounded-[20px] p-5 shadow-sm">
+                  <div className="bg-white border border-black/10 rounded-[20px] p-5 shadow-sm">
                     {/* Header Info */}
-                    <div className="flex items-center gap-2 text-secondary text-[10px] uppercase tracking-[0.15em] font-bold mb-1">
+                    <div className="flex items-center gap-2 text-text-secondary text-sm mb-1">
                       <span>{session.date}</span>
-                      <span className="text-white/20">|</span>
+                      <span className="text-black/20">|</span>
                       <Clock size={14} />
                       <span>{session.duration}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-secondary text-[10px] uppercase tracking-[0.15em] font-bold mb-6">
+                    <div className="flex items-center gap-1.5 text-text-secondary text-sm mb-6">
                       <Activity size={14} />
                       <span>{session.type}</span>
                     </div>
@@ -242,25 +242,25 @@ export default function ProfilePage() {
                     <div className="flex items-center justify-between mb-6">
                       <div className="flex items-center gap-4">
                         <div className="relative">
-                          <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center text-xl font-bold text-accent">
+                          <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-xl font-bold text-gray-600">
                             {session.player1.initials}
                           </div>
                           {session.player1.isPro && (
-                            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-accent text-base text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-surface">
+                            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
                               PRO
                             </div>
                           )}
                         </div>
                         <div>
                           <h3 className="text-lg font-bold mb-1">{session.player1.name}</h3>
-                          <div className="flex items-center gap-3 text-sm text-secondary">
+                          <div className="flex items-center gap-3 text-sm text-text-secondary">
                             <div className="flex items-center gap-1">
-                              <Footprints size={14} className="text-accent" />
+                              <Footprints size={14} className="text-green-600" />
                               <span>{session.player1.distance}</span>
                             </div>
-                            <span className="text-white/20">|</span>
+                            <span className="text-black/20">|</span>
                             <div className="flex items-center gap-1">
-                              <Flame size={14} className="text-accent" />
+                              <Flame size={14} className="text-orange-500" />
                               <span>{session.player1.calories}</span>
                             </div>
                           </div>
@@ -268,7 +268,7 @@ export default function ProfilePage() {
                       </div>
                       <div className="text-right">
                         <div className="text-3xl font-display font-bold leading-none">{session.player1.shots}</div>
-                        <div className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary mt-1">shots hit</div>
+                        <div className="text-[10px] text-text-secondary mt-1">shots hit</div>
                       </div>
                     </div>
 
@@ -276,14 +276,14 @@ export default function ProfilePage() {
                     <div className="flex overflow-x-auto pb-4 -mx-5 px-5 gap-4 scrollbar-hide mt-6">
                       {session.clips.map((clip) => (
                         <div key={clip.id} className="flex-none w-[280px] group cursor-pointer">
-                          <div className="relative aspect-video rounded-[16px] overflow-hidden bg-surface mb-3">
+                          <div className="relative aspect-video rounded-[16px] overflow-hidden bg-gray-100 mb-3">
                             <Image src={clip.thumbnail} alt={clip.title} fill className="object-cover" />
                             
                             {/* Removed HD 60 fps and Swing Stick text */}
 
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/50 transition-colors">
-                              <div className="w-14 h-14 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-accent shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
-                                <Play size={28} className="ml-1 fill-accent" />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors">
+                              <div className="w-14 h-14 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                                <Play size={28} className="ml-1 fill-white" />
                               </div>
                             </div>
                           </div>
@@ -295,17 +295,17 @@ export default function ProfilePage() {
                             </h4>
                             {!clip.isMain && (
                               <>
-                                <span className="text-[10px] font-bold text-secondary uppercase tracking-[0.15em]">{clip.subtitle}</span>
-                                <span className="text-[10px] font-bold text-secondary uppercase tracking-[0.15em]">{clip.count}</span>
+                                <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">{clip.subtitle}</span>
+                                <span className="text-xs text-text-secondary uppercase">{clip.count}</span>
                               </>
                             )}
                             {clip.isMain && (
-                              <div className="flex items-center gap-4 text-secondary mt-1">
-                                <div className="flex items-center gap-1.5 hover:text-accent transition-colors">
+                              <div className="flex items-center gap-4 text-text-secondary mt-1">
+                                <div className="flex items-center gap-1.5 hover:text-primary transition-colors">
                                   <Heart size={16} />
                                   <span className="text-xs">{clip.likes}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5 hover:text-accent transition-colors">
+                                <div className="flex items-center gap-1.5 hover:text-primary transition-colors">
                                   <MessageCircle size={16} />
                                   <span className="text-xs">{clip.comments}</span>
                                 </div>
@@ -330,10 +330,10 @@ export default function ProfilePage() {
           onClick={() => setModalType(null)}
         >
           <div 
-            className="w-full sm:w-[400px] h-[70vh] sm:h-[600px] bg-surface rounded-t-[24px] sm:rounded-[24px] flex flex-col overflow-hidden animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
+            className="w-full sm:w-[400px] h-[70vh] sm:h-[600px] bg-white rounded-t-[24px] sm:rounded-[24px] flex flex-col overflow-hidden animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-4 border-b border-white/5 bg-surface sticky top-0 z-10">
+            <div className="flex items-center justify-between p-4 border-b border-black/5 bg-white sticky top-0 z-10">
               <h3 className="text-lg font-bold">
                 {modalType === 'following' && '关注 (Following)'}
                 {modalType === 'followers' && '粉丝 (Followers)'}
@@ -341,7 +341,7 @@ export default function ProfilePage() {
                 {modalType === 'search' && '搜索 (Search)'}
                 {modalType === 'messages' && '消息 (Messages)'}
               </h3>
-              <button onClick={() => setModalType(null)} className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
+              <button onClick={() => setModalType(null)} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
                 <X size={20} />
               </button>
             </div>
@@ -350,15 +350,15 @@ export default function ProfilePage() {
                 [1, 2, 3, 4, 5, 6, 7, 8].map(i => (
                   <div key={i} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-white/10 overflow-hidden relative">
+                      <div className="w-12 h-12 rounded-full bg-gray-200 overflow-hidden relative">
                         <Image src={`https://picsum.photos/seed/${modalType}${i}/100/100`} alt="User" fill className="object-cover" />
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold text-sm">User {i}</span>
-                        <span className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary">NTRP {3 + (i % 3)}.0</span>
+                        <span className="text-xs text-text-secondary">NTRP {3 + (i % 3)}.0</span>
                       </div>
                     </div>
-                    <button className="px-4 py-1.5 text-xs font-bold bg-white/5 rounded-full hover:bg-white/10 transition-colors">
+                    <button className="px-4 py-1.5 text-xs font-bold bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
                       管理
                     </button>
                   </div>
@@ -367,37 +367,37 @@ export default function ProfilePage() {
               {modalType === 'search' && (
                 <div className="flex flex-col gap-4">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" size={18} />
-                    <input type="text" placeholder="搜索活动或球友..." className="w-full bg-white/5 rounded-full py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-accent/20 transition-all text-white placeholder:text-secondary" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                    <input type="text" placeholder="搜索活动或球友..." className="w-full bg-gray-100 rounded-full py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all" />
                   </div>
-                  <div className="flex gap-2 border-b border-white/5 pb-2">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full">活动 (Events)</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-white/10 rounded-full transition-colors">球友 (Players)</button>
+                  <div className="flex gap-2 border-b border-black/5 pb-2">
+                    <button className="px-4 py-1.5 text-xs font-bold bg-black text-white rounded-full">活动 (Events)</button>
+                    <button className="px-4 py-1.5 text-xs font-bold text-text-secondary hover:bg-gray-100 rounded-full transition-colors">球友 (Players)</button>
                   </div>
-                  <div className="text-center text-sm text-secondary py-8">
+                  <div className="text-center text-sm text-text-secondary py-8">
                     输入关键字开始搜索
                   </div>
                 </div>
               )}
               {modalType === 'messages' && (
                 <div className="flex flex-col gap-4">
-                  <div className="flex gap-2 border-b border-white/5 pb-2 overflow-x-auto scrollbar-hide">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full whitespace-nowrap">系统消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-white/10 rounded-full transition-colors whitespace-nowrap">活动消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-white/10 rounded-full transition-colors whitespace-nowrap">个人私信</button>
+                  <div className="flex gap-2 border-b border-black/5 pb-2 overflow-x-auto scrollbar-hide">
+                    <button className="px-4 py-1.5 text-xs font-bold bg-black text-white rounded-full whitespace-nowrap">系统消息</button>
+                    <button className="px-4 py-1.5 text-xs font-bold text-text-secondary hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">活动消息</button>
+                    <button className="px-4 py-1.5 text-xs font-bold text-text-secondary hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">个人私信</button>
                   </div>
                   <div className="flex flex-col gap-3">
                     {[1, 2, 3].map(i => (
-                      <div key={i} className="flex gap-3 p-3 rounded-2xl bg-white/5">
-                        <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 text-accent">
+                      <div key={i} className="flex gap-3 p-3 rounded-2xl bg-gray-50">
+                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
                           <Bell size={18} />
                         </div>
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-sm">系统通知</span>
-                            <span className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary">2小时前</span>
+                            <span className="text-[10px] text-text-secondary">2小时前</span>
                           </div>
-                          <p className="text-xs text-secondary line-clamp-2">
+                          <p className="text-xs text-text-secondary line-clamp-2">
                             您的会员订阅即将在 3 天后到期，请及时续费以继续享受 Pro 特权。
                           </p>
                         </div>
@@ -416,20 +416,20 @@ export default function ProfilePage() {
 
 function ActionItem({ icon, label, badge }: any) {
   return (
-    <button className="flex items-center justify-between p-4 border border-white/5 rounded-[14px] bg-surface hover:bg-white/5 transition-colors group">
+    <button className="flex items-center justify-between p-4 border border-black/10 rounded-[14px] bg-white hover:bg-gray-50 transition-colors group">
       <div className="flex items-center gap-4">
-        <div className="text-secondary group-hover:text-accent transition-colors">
+        <div className="text-text-secondary group-hover:text-primary transition-colors">
           {icon}
         </div>
         <span className="font-bold text-sm">{label}</span>
       </div>
       <div className="flex items-center gap-3">
         {badge && (
-          <span className="text-[10px] font-bold uppercase tracking-[0.15em] bg-premium/20 text-premium px-2 py-1 rounded-sm">
+          <span className="text-[10px] font-bold uppercase bg-tennis-yellow/20 text-black px-2 py-1 rounded-sm">
             {badge}
           </span>
         )}
-        <ChevronRight size={20} className="text-secondary group-hover:text-white transition-colors" />
+        <ChevronRight size={20} className="text-text-secondary group-hover:text-black transition-colors" />
       </div>
     </button>
   );

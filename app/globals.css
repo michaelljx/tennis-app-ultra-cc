@@ -2,23 +2,19 @@
 @import "tw-animate-css";
 
 @theme {
-  --color-base: #0F0D0B;
-  --color-surface: #201C18;
-  --color-primary: #C4785A;
-  --color-accent: #C4785A;
-  --color-premium: #C9A86C;
-  --color-secondary: #A09488;
-
-  --color-accent-bg: #201C18;
-  --color-black: #0F0D0B;
-  --color-tennis-yellow: #C9A86C;
-  --color-text-primary: #F2EDE4;
-  --color-text-secondary: #A09488;
+  --color-base: #FFFFFF;
+  --color-accent-bg: #C4603A;
+  --color-primary: #C4603A;
+  --color-secondary: #1A1A18;
+  --color-black: #1A1A18;
+  --color-tennis-yellow: #E8C547;
+  --color-text-primary: #1A1A18;
+  --color-text-secondary: #6A6A65;
   --color-success: #2D7A4F;
   --color-error: #C0392B;
 
-  --font-display: var(--font-cormorant), serif;
-  --font-sans: var(--font-outfit), sans-serif;
+  --font-display: var(--font-playfair), serif;
+  --font-sans: var(--font-dm-sans), sans-serif;
   --font-mono: var(--font-ibm-plex-mono), monospace;
 }
 
@@ -30,9 +26,8 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.05em;
+    font-family: var(--font-sans);
+    font-weight: 700;
   }
 }
 
