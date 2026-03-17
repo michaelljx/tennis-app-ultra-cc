@@ -2,7 +2,7 @@
 
 ## Project Status
 
-- **Current Phase**: Phase 2 — Mock Contracts & UI State
+- **Current Phase**: Phase 4 — Web Responsive Architecture (complete)
 - **Active Branch**: `develop`
 - **Phase Tracker**: `task.md` (check before any work)
 - **Full Roadmap**: `implementation_plan.md` (7 phases)
@@ -18,6 +18,7 @@ Next.js 15 (App Router) · TypeScript 5.9 (strict) · React 19 · Tailwind CSS v
 2. **All data access through `lib/services/`** — Mock Service Layer now, Supabase later. Page components never contain inline mock arrays.
 3. **RSC migration path** — Pages start as `'use client'` (Phase 2). Convert to Server Components in Phase 3 when Supabase is integrated.
 4. **`types/index.ts` is the single source of truth** — 45+ exported interfaces. All services and components import from here.
+5. **CSS-first responsive layout** — All responsive breakpoints via Tailwind `md:` prefix (768px). Zero JS conditional rendering for layout changes. Desktop sidebar (`w-60`) is `hidden md:flex`, BottomNav is `md:hidden`. Main content offsets with `md:ml-60`.
 
 ## Coding Conventions
 
@@ -50,6 +51,7 @@ app/<route>/loading.tsx       # Suspense loading states
 app/<route>/error.tsx         # Error boundaries
 components/<Name>.tsx         # Shared components
 types/index.ts                # All type contracts (single file)
+lib/constants/<name>.ts       # Shared constants (nav items, etc.)
 lib/services/<domain>.ts      # Data access layer (Phase 2+)
 lib/stores/<name>.ts          # Zustand stores — UI only (Phase 2+)
 hooks/use-<name>.ts           # Custom hooks
