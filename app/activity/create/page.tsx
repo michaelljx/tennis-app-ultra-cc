@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, MapPin, Calendar, Clock, Users, Trophy, AlignLeft } from 'lucide-react';
+import { ChevronLeft, MapPin, Calendar, Clock, Users, AlignLeft } from 'lucide-react';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
+import { createEvent } from '@/lib/services/events';
 
 export default function CreateEventPage() {
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     type: 'SINGLE',
@@ -18,27 +20,32 @@ export default function CreateEventPage() {
     description: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, we would save this to a database
-    console.log('Event Created:', formData);
-    
-    // Pass query parameters to trigger the My Events modal and add the new event
-    const params = new URLSearchParams({
-      showMyEvents: 'true',
-      newTitle: formData.title,
-      newTime: formData.date && formData.time ? `${formData.date} ${formData.time}` : 'Just now',
-      newSpots: formData.spots
-    });
-    
-    router.push(`/activity?${params.toString()}`);
+    setIsSubmitting(true);
+
+    try {
+      await createEvent(formData);
+
+      const params = new URLSearchParams({
+        showMyEvents: 'true',
+        newTitle: formData.title,
+        newTime: formData.date && formData.time ? `${formData.date} ${formData.time}` : 'Just now',
+        newSpots: formData.spots
+      });
+
+      router.push(`/activity?${params.toString()}`);
+    } catch (err) {
+      console.error('Failed to create event:', err);
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="flex flex-col min-h-screen pb-24">
       {/* Header */}
       <header className="sticky top-0 z-50 flex items-center gap-4 p-4 border-b border-contrast/5 bg-base/80 backdrop-blur-md">
-        <button 
+        <button
           onClick={() => router.back()}
           className="p-2 hover:bg-contrast/5 rounded-full transition-colors"
         >
@@ -54,8 +61,8 @@ export default function CreateEventPage() {
             <section className="space-y-4">
               <div className="space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-secondary">Event Title</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   placeholder="e.g. Weekend Friendly Match"
                   className="w-full p-4 bg-surface border border-contrast/5 rounded-[16px] focus:outline-none focus:border-accent transition-colors font-medium text-contrast"
@@ -67,7 +74,7 @@ export default function CreateEventPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-secondary">Match Type</label>
-                  <select 
+                  <select
                     className="w-full p-4 bg-surface border border-contrast/5 rounded-[16px] focus:outline-none focus:border-accent transition-colors font-medium appearance-none text-contrast"
                     value={formData.type}
                     onChange={(e) => setFormData({...formData, type: e.target.value})}
@@ -79,7 +86,7 @@ export default function CreateEventPage() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-secondary">NTRP Level</label>
-                  <select 
+                  <select
                     className="w-full p-4 bg-surface border border-contrast/5 rounded-[16px] focus:outline-none focus:border-accent transition-colors font-medium appearance-none text-contrast"
                     value={formData.level}
                     onChange={(e) => setFormData({...formData, level: e.target.value})}
@@ -103,8 +110,8 @@ export default function CreateEventPage() {
                 <label className="text-[10px] font-bold uppercase tracking-widest text-secondary flex items-center gap-1">
                   <MapPin size={12} /> Location
                 </label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   placeholder="Search court or enter address"
                   className="w-full p-4 bg-surface border border-contrast/5 rounded-[16px] focus:outline-none focus:border-accent transition-colors font-medium text-contrast"
@@ -118,8 +125,8 @@ export default function CreateEventPage() {
                   <label className="text-[10px] font-bold uppercase tracking-widest text-secondary flex items-center gap-1">
                     <Calendar size={12} /> Date
                   </label>
-                  <input 
-                    type="date" 
+                  <input
+                    type="date"
                     required
                     className="w-full p-4 bg-surface border border-contrast/5 rounded-[16px] focus:outline-none focus:border-accent transition-colors font-medium text-contrast"
                     value={formData.date}
@@ -130,8 +137,8 @@ export default function CreateEventPage() {
                   <label className="text-[10px] font-bold uppercase tracking-widest text-secondary flex items-center gap-1">
                     <Clock size={12} /> Time
                   </label>
-                  <input 
-                    type="time" 
+                  <input
+                    type="time"
                     required
                     className="w-full p-4 bg-surface border border-contrast/5 rounded-[16px] focus:outline-none focus:border-accent transition-colors font-medium text-contrast"
                     value={formData.time}
@@ -150,10 +157,10 @@ export default function CreateEventPage() {
                   <Users size={12} /> Total Spots
                 </label>
                 <div className="flex items-center gap-4">
-                  <input 
-                    type="range" 
-                    min="1" 
-                    max="8" 
+                  <input
+                    type="range"
+                    min="1"
+                    max="8"
                     className="flex-1 accent-accent"
                     value={formData.spots}
                     onChange={(e) => setFormData({...formData, spots: e.target.value})}
@@ -166,7 +173,7 @@ export default function CreateEventPage() {
                 <label className="text-[10px] font-bold uppercase tracking-widest text-secondary flex items-center gap-1">
                   <AlignLeft size={12} /> Description
                 </label>
-                <textarea 
+                <textarea
                   rows={4}
                   placeholder="Tell others about the match rules, court fees, etc."
                   className="w-full p-4 bg-surface border border-contrast/5 rounded-[16px] focus:outline-none focus:border-accent transition-colors font-medium resize-none text-contrast"
@@ -180,11 +187,12 @@ export default function CreateEventPage() {
           {/* Submit Button */}
           <StaggerItem>
             <div className="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-md p-6 bg-base/80 backdrop-blur-md border-t border-contrast/5 z-40">
-              <button 
+              <button
                 type="submit"
-                className="w-full bg-accent text-base font-bold uppercase tracking-widest py-4 rounded-[20px] hover:bg-accent/80 transition-colors shadow-lg shadow-accent/10"
+                disabled={isSubmitting}
+                className="w-full bg-accent text-base font-bold uppercase tracking-widest py-4 rounded-[20px] hover:bg-accent/80 transition-colors shadow-lg shadow-accent/10 disabled:opacity-50"
               >
-                Publish Event
+                {isSubmitting ? 'Creating...' : 'Publish Event'}
               </button>
             </div>
           </StaggerItem>

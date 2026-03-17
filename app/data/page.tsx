@@ -1,12 +1,23 @@
 'use client';
 
+import { useCallback } from 'react';
 import { Activity, TrendingUp, Zap, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
+import { useAsync } from '@/hooks/use-async';
+import { getWeeklyOverview, getRecentSessions, getAIInsights } from '@/lib/services/sessions';
 import type { SessionCardData } from '@/types';
 
 export default function DataPage() {
+  const fetchOverview = useCallback(() => getWeeklyOverview(), []);
+  const fetchSessions = useCallback(() => getRecentSessions(), []);
+  const fetchInsights = useCallback(() => getAIInsights(), []);
+
+  const { data: overview, loading: overviewLoading } = useAsync(fetchOverview);
+  const { data: sessions, loading: sessionsLoading } = useAsync(fetchSessions);
+  const { data: insights, loading: insightsLoading } = useAsync(fetchInsights);
+
   return (
     <PageTransition className="flex flex-col gap-6 p-4 pb-24">
       {/* Header */}
@@ -30,30 +41,41 @@ export default function DataPage() {
                 Details
               </Link>
             </div>
-            <div className="flex items-end justify-between mb-6">
-              <div className="flex items-end gap-2">
-                <span className="font-display text-6xl font-bold leading-none">1,240</span>
-                <span className="text-lg font-mono opacity-80 mb-1">swings</span>
+            {overviewLoading ? (
+              <div className="animate-pulse">
+                <div className="h-16 bg-contrast/10 rounded w-2/3 mb-6" />
+                <div className="grid grid-cols-3 gap-4 border-t border-contrast/10 pt-4">
+                  {[1, 2, 3].map((i) => <div key={i} className="h-10 bg-contrast/10 rounded" />)}
+                </div>
               </div>
-              <div className="text-xs font-medium opacity-80 mb-2 bg-contrast/10 px-2 py-1 rounded-full">
-                Beats 85%
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-3 gap-4 border-t border-contrast/10 pt-4">
-              <div>
-                <p className="text-[10px] font-bold uppercase opacity-70 mb-1">Duration</p>
-                <p className="font-mono text-xl font-bold">8.5h</p>
-              </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase opacity-70 mb-1">Distance</p>
-                <p className="font-mono text-xl font-bold">4.2km</p>
-              </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase opacity-70 mb-1">Calories</p>
-                <p className="font-mono text-xl font-bold">2,450<span className="text-xs">kcal</span></p>
-              </div>
-            </div>
+            ) : overview && (
+              <>
+                <div className="flex items-end justify-between mb-6">
+                  <div className="flex items-end gap-2">
+                    <span className="font-display text-6xl font-bold leading-none">{overview.totalSwings.toLocaleString()}</span>
+                    <span className="text-lg font-mono opacity-80 mb-1">swings</span>
+                  </div>
+                  <div className="text-xs font-medium opacity-80 mb-2 bg-contrast/10 px-2 py-1 rounded-full">
+                    Beats {overview.percentileBeat}%
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 border-t border-contrast/10 pt-4">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase opacity-70 mb-1">Duration</p>
+                    <p className="font-mono text-xl font-bold">{overview.duration}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase opacity-70 mb-1">Distance</p>
+                    <p className="font-mono text-xl font-bold">{overview.distance}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase opacity-70 mb-1">Calories</p>
+                    <p className="font-mono text-xl font-bold">{overview.calories}<span className="text-xs">kcal</span></p>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </StaggerItem>
@@ -63,30 +85,34 @@ export default function DataPage() {
         <StaggerItem>
           <h3 className="text-sm font-bold uppercase tracking-wider text-secondary">AI Insights</h3>
         </StaggerItem>
-        
-        <StaggerItem>
-          <div className="border border-contrast/5 rounded-[14px] p-4 bg-surface flex gap-4 items-start">
-            <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0">
-              <TrendingUp size={20} />
-            </div>
-            <div>
-              <h4 className="font-bold text-sm mb-1">Forehand Topspin Improved</h4>
-              <p className="text-xs text-secondary leading-relaxed">Your average RPM increased by 12% compared to last month. Keep focusing on the low-to-high racket path.</p>
-            </div>
-          </div>
-        </StaggerItem>
 
-        <StaggerItem>
-          <div className="border border-contrast/5 rounded-[14px] p-4 bg-surface flex gap-4 items-start">
-            <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center text-accent shrink-0">
-              <Zap size={20} />
-            </div>
-            <div>
-              <h4 className="font-bold text-sm mb-1">Serve Toss Inconsistency</h4>
-              <p className="text-xs text-secondary leading-relaxed">Detected varying toss heights in your last session. Try the &quot;wall toss&quot; drill to build muscle memory.</p>
-            </div>
-          </div>
-        </StaggerItem>
+        {insightsLoading ? (
+          [1, 2].map((i) => (
+            <StaggerItem key={i}>
+              <div className="border border-contrast/5 rounded-[14px] p-4 bg-surface flex gap-4 items-start animate-pulse">
+                <div className="w-10 h-10 rounded-full bg-contrast/10 shrink-0" />
+                <div className="flex-1">
+                  <div className="h-4 bg-contrast/10 rounded w-1/2 mb-2" />
+                  <div className="h-3 bg-contrast/10 rounded w-full" />
+                </div>
+              </div>
+            </StaggerItem>
+          ))
+        ) : (
+          insights?.map((insight) => (
+            <StaggerItem key={insight.id}>
+              <div className="border border-contrast/5 rounded-[14px] p-4 bg-surface flex gap-4 items-start">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${insight.improvementPercent > 0 ? 'bg-accent/10 text-accent' : 'bg-accent/20 text-accent'}`}>
+                  {insight.improvementPercent > 0 ? <TrendingUp size={20} /> : <Zap size={20} />}
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm mb-1">{insight.title}</h4>
+                  <p className="text-xs text-secondary leading-relaxed">{insight.description}</p>
+                </div>
+              </div>
+            </StaggerItem>
+          ))
+        )}
       </div>
 
       {/* Recent Sessions */}
@@ -98,34 +124,25 @@ export default function DataPage() {
           </div>
         </StaggerItem>
 
-        <StaggerItem>
-          <SessionCard 
-            date="Today"
-            type="Training"
-            duration="1h 30m"
-            score={85}
-            image="https://picsum.photos/seed/session1/200/200"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <SessionCard 
-            id="posture"
-            date="Today"
-            type="Posture Analysis"
-            duration="45m"
-            score={92}
-            image="https://picsum.photos/seed/posture/200/200"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <SessionCard 
-            date="Yesterday"
-            type="Match"
-            duration="2h 15m"
-            score={78}
-            image="https://picsum.photos/seed/session2/200/200"
-          />
-        </StaggerItem>
+        {sessionsLoading ? (
+          [1, 2, 3].map((i) => (
+            <StaggerItem key={i}>
+              <div className="border border-contrast/5 rounded-[14px] p-3 bg-surface flex items-center gap-4 animate-pulse">
+                <div className="w-16 h-16 rounded-[10px] bg-contrast/10 shrink-0" />
+                <div className="flex-1">
+                  <div className="h-4 bg-contrast/10 rounded w-1/2 mb-2" />
+                  <div className="h-3 bg-contrast/10 rounded w-1/3" />
+                </div>
+              </div>
+            </StaggerItem>
+          ))
+        ) : (
+          sessions?.map((session, index) => (
+            <StaggerItem key={index}>
+              <SessionCard {...session} />
+            </StaggerItem>
+          ))
+        )}
       </div>
     </PageTransition>
   );
@@ -141,7 +158,7 @@ function SessionCard({ id, date, type, duration, score, image }: SessionCardData
             <Activity size={16} className="text-contrast" />
           </div>
         </div>
-        
+
         <div className="flex-1">
           <div className="flex justify-between items-start mb-1">
             <h4 className="font-bold text-sm">{type}</h4>

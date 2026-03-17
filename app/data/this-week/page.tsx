@@ -1,136 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { ArrowLeft, Calendar, PieChart, Activity, Repeat, PlayCircle, TrendingUp, MapPin, X, Share2, Download, Upload, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
 import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LineChart, Legend } from 'recharts';
-
-type DataRange = 'week' | 'month' | 'year';
-
-const dataByRange = {
-  week: {
-    title: 'This Week Details',
-    location: 'Central Park Tennis Club',
-    chartData: [
-      { day: 'Mon', swings: 215, perfectPercentage: 45, shotStability: 78, footworkStability: 82 },
-      { day: 'Tue', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Wed', swings: 320, perfectPercentage: 55, shotStability: 85, footworkStability: 79 },
-      { day: 'Thu', swings: 150, perfectPercentage: 60, shotStability: 88, footworkStability: 85 },
-      { day: 'Fri', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Sat', swings: 410, perfectPercentage: 70, shotStability: 92, footworkStability: 88 },
-      { day: 'Sun', swings: 145, perfectPercentage: 50, shotStability: 80, footworkStability: 75 },
-    ],
-    summary: [
-      { name: 'Serve', value: 350, color: '#C4785A' },
-      { name: 'Forehand', value: 540, color: '#F2EDE4' },
-      { name: 'Backhand', value: 350, color: '#A09488' },
-    ],
-    totalSwings: 1240,
-    totalDuration: '12h 30m',
-    totalCalories: '1,240 kcal',
-    avgHeartRate: '135 bpm',
-    maxHeartRate: '172 bpm',
-    serveDetails: [
-      { label: '1st Serve Success', value: 68, color: 'bg-green-500' },
-      { label: '2nd Serve Success', value: 85, color: 'bg-blue-500' },
-      { label: 'Net Rate', value: 12, color: 'bg-yellow-500' },
-      { label: 'Out Rate', value: 20, color: 'bg-red-500' },
-    ],
-    rallyData: {
-      longestRally: 24,
-      longestRallyDate: 'Oct 12',
-      longestRunningDistance: '150m',
-      longestRunningDistanceDate: 'Oct 12',
-      over5Shots: 15,
-      over5ShotsDate: 'Oct 12'
-    }
-  },
-  month: {
-    title: 'This Month Details',
-    location: 'Multiple Locations',
-    chartData: [
-      { day: 'W1', swings: 1200, perfectPercentage: 50, shotStability: 80, footworkStability: 78 },
-      { day: 'W2', swings: 1500, perfectPercentage: 55, shotStability: 85, footworkStability: 82 },
-      { day: 'W3', swings: 800, perfectPercentage: 48, shotStability: 75, footworkStability: 70 },
-      { day: 'W4', swings: 1240, perfectPercentage: 62, shotStability: 88, footworkStability: 85 },
-    ],
-    summary: [
-      { name: 'Serve', value: 1200, color: '#C4785A' },
-      { name: 'Forehand', value: 2100, color: '#F2EDE4' },
-      { name: 'Backhand', value: 1440, color: '#A09488' },
-    ],
-    totalSwings: 4740,
-    totalDuration: '45h 15m',
-    totalCalories: '4,740 kcal',
-    avgHeartRate: '132 bpm',
-    maxHeartRate: '178 bpm',
-    serveDetails: [
-      { label: '1st Serve Success', value: 70, color: 'bg-green-500' },
-      { label: '2nd Serve Success', value: 82, color: 'bg-blue-500' },
-      { label: 'Net Rate', value: 15, color: 'bg-yellow-500' },
-      { label: 'Out Rate', value: 18, color: 'bg-red-500' },
-    ],
-    rallyData: {
-      longestRally: 32,
-      longestRallyDate: 'Oct 18',
-      longestRunningDistance: '210m',
-      longestRunningDistanceDate: 'Oct 18',
-      over5Shots: 68,
-      over5ShotsDate: 'Oct 18'
-    }
-  },
-  year: {
-    title: 'This Year Details',
-    location: 'Multiple Locations',
-    chartData: [
-      { day: 'Jan', swings: 4500, perfectPercentage: 45, shotStability: 75, footworkStability: 72 },
-      { day: 'Feb', swings: 5200, perfectPercentage: 50, shotStability: 80, footworkStability: 78 },
-      { day: 'Mar', swings: 4740, perfectPercentage: 55, shotStability: 85, footworkStability: 82 },
-      { day: 'Apr', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'May', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Jun', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Jul', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Aug', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Sep', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Oct', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Nov', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-      { day: 'Dec', swings: 0, perfectPercentage: 0, shotStability: null, footworkStability: null },
-    ],
-    summary: [
-      { name: 'Serve', value: 3800, color: '#C4785A' },
-      { name: 'Forehand', value: 6500, color: '#F2EDE4' },
-      { name: 'Backhand', value: 4140, color: '#A09488' },
-    ],
-    totalSwings: 14440,
-    totalDuration: '120h 45m',
-    totalCalories: '14,440 kcal',
-    avgHeartRate: '130 bpm',
-    maxHeartRate: '182 bpm',
-    serveDetails: [
-      { label: '1st Serve Success', value: 65, color: 'bg-green-500' },
-      { label: '2nd Serve Success', value: 80, color: 'bg-blue-500' },
-      { label: 'Net Rate', value: 18, color: 'bg-yellow-500' },
-      { label: 'Out Rate', value: 22, color: 'bg-red-500' },
-    ],
-    rallyData: {
-      longestRally: 45,
-      longestRallyDate: 'Mar 05',
-      longestRunningDistance: '320m',
-      longestRunningDistanceDate: 'Mar 05',
-      over5Shots: 340,
-      over5ShotsDate: 'Mar 05'
-    }
-  }
-};
+import { useAsync } from '@/hooks/use-async';
+import { getDataByRange } from '@/lib/services/sessions';
+import type { DataRange } from '@/types';
 
 export default function ThisWeekDetailsPage() {
   const [range, setRange] = useState<DataRange>('week');
   const [activeVideo, setActiveVideo] = useState<{ url: string, title: string } | null>(null);
   const [showPoster, setShowPoster] = useState(false);
   const [posterBg, setPosterBg] = useState<string | null>(null);
-  const currentData = dataByRange[range];
+
+  const fetcher = useCallback(() => getDataByRange(range), [range]);
+  const { data: currentData, loading } = useAsync(fetcher);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -156,16 +43,33 @@ export default function ThisWeekDetailsPage() {
   };
 
   const handlePlayVideo = async (date: string, clipType: string, title: string) => {
-    // TODO: Fetch video URL from database using date and clipType
-    // Example API call:
-    // const response = await fetch(`/api/media?date=${date}&type=${clipType}`);
-    // const data = await response.json();
-    // const videoUrl = data.url;
-
-    // Placeholder video URL for now
     const mockVideoUrl = "https://www.w3schools.com/html/mov_bbb.mp4";
     setActiveVideo({ url: mockVideoUrl, title });
   };
+
+  if (loading || !currentData) {
+    return (
+      <PageTransition className="flex flex-col gap-6 p-4 pb-24">
+        <StaggerItem>
+          <header className="flex items-center justify-between py-2">
+            <div className="flex items-center gap-4">
+              <Link href="/data" className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center hover:bg-contrast/10 transition-colors">
+                <ArrowLeft size={20} />
+              </Link>
+              <div className="h-6 bg-contrast/10 rounded w-40 animate-pulse" />
+            </div>
+          </header>
+        </StaggerItem>
+        <div className="animate-pulse flex flex-col gap-4">
+          <div className="h-12 bg-contrast/10 rounded-xl" />
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map(i => <div key={i} className="h-20 bg-contrast/10 rounded-[14px]" />)}
+          </div>
+          <div className="h-[200px] bg-contrast/10 rounded-[14px]" />
+        </div>
+      </PageTransition>
+    );
+  }
 
   return (
     <PageTransition className="flex flex-col gap-6 p-4 pb-24">
@@ -178,7 +82,7 @@ export default function ThisWeekDetailsPage() {
             </Link>
             <h1 className="text-xl font-bold uppercase tracking-tight">{currentData.title}</h1>
           </div>
-          <button 
+          <button
             onClick={() => setShowPoster(true)}
             className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center hover:bg-accent/20 transition-colors"
             title="Generate Poster"
@@ -196,8 +100,8 @@ export default function ThisWeekDetailsPage() {
               key={r}
               onClick={() => setRange(r)}
               className={`flex-1 py-2 text-sm font-bold uppercase tracking-wider rounded-lg transition-all ${
-                range === r 
-                  ? 'bg-surface text-contrast shadow-sm' 
+                range === r
+                  ? 'bg-surface text-contrast shadow-sm'
                   : 'text-secondary hover:text-contrast'
               }`}
             >
@@ -245,7 +149,7 @@ export default function ThisWeekDetailsPage() {
                 <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
                 <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
                 <YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} tickFormatter={(val) => `${val}%`} />
-                <Tooltip 
+                <Tooltip
                   cursor={{ fill: '#ffffff10' }}
                   contentStyle={{ borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', backgroundColor: '#201C18', color: '#F2EDE4', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
                   formatter={(value, name) => {
@@ -273,7 +177,7 @@ export default function ThisWeekDetailsPage() {
             <Repeat size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">Personal Record</h2>
           </div>
-          
+
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className="flex flex-col gap-0.5">
@@ -342,7 +246,7 @@ export default function ThisWeekDetailsPage() {
               <LineChart data={currentData.chartData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
                 <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} domain={[0, 100]} tickFormatter={(val) => `${val}%`} />
-                <Tooltip 
+                <Tooltip
                   contentStyle={{ borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', backgroundColor: '#201C18', color: '#F2EDE4', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
                   formatter={(value, name) => {
                     if (name === 'shotStability') return [`${value}%`, 'Shot Stability'];
@@ -366,20 +270,20 @@ export default function ThisWeekDetailsPage() {
             <PieChart size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">击球详情</h2>
           </div>
-          
+
           <div className="w-full h-2 rounded-full overflow-hidden flex mb-6">
             {currentData.summary.map((item, index) => (
-              <div 
+              <div
                 key={index}
-                style={{ 
+                style={{
                   width: `${(item.value / currentData.totalSwings) * 100}%`,
-                  backgroundColor: item.color 
+                  backgroundColor: item.color
                 }}
                 className="h-full"
               />
             ))}
           </div>
-          
+
           <div className="flex flex-col gap-4">
             {currentData.summary.map((item, index) => (
               <div key={index} className="flex items-center justify-between">
@@ -395,7 +299,7 @@ export default function ThisWeekDetailsPage() {
                 </div>
               </div>
             ))}
-            
+
             <div className="mt-2 pt-4 border-t border-contrast/5 flex justify-between items-center">
               <span className="text-sm font-bold uppercase text-secondary">Total Swings</span>
               <span className="font-display text-2xl font-bold">{currentData.totalSwings.toLocaleString()}</span>
@@ -415,11 +319,11 @@ export default function ThisWeekDetailsPage() {
               </button>
             </div>
             <div className="aspect-video bg-black relative">
-              <video 
-                src={activeVideo.url} 
-                controls 
-                autoPlay 
-                className="w-full h-full object-contain" 
+              <video
+                src={activeVideo.url}
+                controls
+                autoPlay
+                className="w-full h-full object-contain"
               />
             </div>
           </div>
@@ -435,17 +339,17 @@ export default function ThisWeekDetailsPage() {
               <ArrowLeft size={24} />
             </button>
             <span className="font-bold uppercase tracking-wider text-sm">Share Poster</span>
-            <div className="w-10" /> {/* Spacer */}
+            <div className="w-10" />
           </div>
 
           {/* Poster Preview Area */}
           <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-6 bg-contrast/[0.02]">
             <div id="poster-node" className="w-full max-w-sm aspect-[9/16] relative rounded-3xl overflow-hidden shadow-2xl bg-surface border border-contrast/10 flex flex-col">
               {posterBg && (
-                <Image 
-                  src={posterBg} 
-                  alt="Poster Background" 
-                  fill 
+                <Image
+                  src={posterBg}
+                  alt="Poster Background"
+                  fill
                   className="object-cover opacity-40 mix-blend-luminosity"
                 />
               )}
@@ -456,7 +360,7 @@ export default function ThisWeekDetailsPage() {
                   </h2>
                   <p className="text-lg font-mono opacity-60">{currentData.location}</p>
                 </div>
-                
+
                 <div className="flex items-end justify-between mb-8">
                   <div>
                     <p className="text-sm uppercase tracking-wider opacity-60 mb-1">Swings</p>
@@ -484,7 +388,6 @@ export default function ThisWeekDetailsPage() {
 
           {/* Bottom Toolbar */}
           <div className="p-4 bg-surface border-t border-contrast/5 flex flex-col gap-4 pb-safe">
-            {/* Background Selectors */}
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
               <button onClick={() => setPosterBg(null)} className={`flex-none flex flex-col items-center gap-1.5 p-2 rounded-xl border ${!posterBg ? 'border-accent bg-accent/5 text-accent' : 'border-contrast/10 text-secondary'}`}>
                 <div className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center"><X size={18} /></div>
@@ -501,16 +404,15 @@ export default function ThisWeekDetailsPage() {
               <input type="file" id="bg-upload" className="hidden" accept="image/*" onChange={handleImageUpload} />
             </div>
 
-            {/* Action Buttons */}
             <div className="flex gap-3">
-              <button 
+              <button
                 onClick={() => { alert('Poster saved to camera roll!'); setShowPoster(false); }}
                 className="flex-1 flex items-center justify-center gap-2 h-12 rounded-full bg-contrast/5 text-contrast font-bold hover:bg-contrast/10 transition-colors"
               >
                 <Download size={20} />
                 Save
               </button>
-              <button 
+              <button
                 onClick={handleShare}
                 className="flex-1 flex items-center justify-center gap-2 h-12 rounded-full bg-accent text-white font-bold hover:bg-accent/90 transition-colors"
               >
