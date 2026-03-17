@@ -4,6 +4,7 @@ import { Activity, TrendingUp, Zap, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
+import type { SessionCardData } from '@/types';
 
 export default function DataPage() {
   return (
@@ -130,7 +131,7 @@ export default function DataPage() {
   );
 }
 
-function SessionCard({ id, date, type, duration, score, image }: any) {
+function SessionCard({ id, date, type, duration, score, image }: SessionCardData) {
   return (
     <Link href={`/data/report/${id || date.toLowerCase()}`} className="block">
       <div className="border border-contrast/5 rounded-[14px] p-3 bg-surface flex items-center gap-4 hover:bg-contrast/5 transition-colors cursor-pointer group">

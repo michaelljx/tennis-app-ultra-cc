@@ -6,6 +6,10 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { MapPin, Clock, Users, ChevronRight, ChevronDown, Filter, X, CheckCircle2, Timer, Share2, Plus, Search, Bell } from 'lucide-react';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
+import { Modal } from '@/components/Modal';
+import { SearchPanel } from '@/components/SearchPanel';
+import { NotificationList } from '@/components/NotificationList';
+import type { TennisEvent, MyEvent, MapModalData, ActivityModalType, EventOrganizer } from '@/types';
 
 function ActivityContent() {
   const searchParams = useSearchParams();
@@ -15,12 +19,12 @@ function ActivityContent() {
   const [sortBy, setSortBy] = useState('FOR_YOU');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMyEventsModalOpen, setIsMyEventsModalOpen] = useState(false);
-  const [modalType, setModalType] = useState<'search' | 'messages' | null>(null);
-  const [mapModalData, setMapModalData] = useState<{ type: 'explore' } | { type: 'route', event: any } | null>(null);
+  const [modalType, setModalType] = useState<ActivityModalType>(null);
+  const [mapModalData, setMapModalData] = useState<MapModalData | null>(null);
 
-  const [myInitiatedEvents, setMyInitiatedEvents] = useState([
-    { id: 101, title: "Sunday Morning Rally", status: "Active", time: "Sun, 9:00 AM", participants: "3/4" },
-    { id: 102, title: "Advanced Drill Session", status: "Completed", time: "Last Wed", participants: "2/2" }
+  const [myInitiatedEvents, setMyInitiatedEvents] = useState<MyEvent[]>([
+    { id: 101, title: "Sunday Morning Rally", status: "Active" as const, time: "Sun, 9:00 AM", participants: "3/4" },
+    { id: 102, title: "Advanced Drill Session", status: "Completed" as const, time: "Last Wed", participants: "2/2" }
   ]);
 
   useEffect(() => {
@@ -37,7 +41,7 @@ function ActivityContent() {
           {
             id: Date.now(),
             title: newTitle,
-            status: "Active",
+            status: "Active" as const,
             time: newTime || "Just now",
             participants: `1/${newSpots || '2'}`
           },
@@ -60,7 +64,7 @@ function ActivityContent() {
       spots: "2/4",
       organizer: { name: "David W.", avatar: "https://picsum.photos/seed/david/100/100" },
       matchScore: 95,
-      type: 'DOUBLES',
+      type: 'DOUBLES' as const,
       distance: 2.5, // km
       timestamp: new Date().getTime() + 86400000 // Tomorrow
     },
@@ -73,7 +77,7 @@ function ActivityContent() {
       spots: "1/2",
       organizer: { name: "Coach Li", avatar: "https://picsum.photos/seed/li/100/100" },
       matchScore: 88,
-      type: 'SINGLE',
+      type: 'SINGLE' as const,
       distance: 5.2, // km
       timestamp: new Date().getTime() + 172800000 // In 2 days
     },
@@ -86,7 +90,7 @@ function ActivityContent() {
       spots: "0/2",
       organizer: { name: "Sarah J.", avatar: "https://picsum.photos/seed/sarah/100/100" },
       matchScore: 92,
-      type: 'SINGLE',
+      type: 'SINGLE' as const,
       distance: 1.2, // km
       timestamp: new Date().getTime() + 3600000 // In 1 hour
     }
@@ -121,8 +125,8 @@ function ActivityContent() {
   const typeOptions = ['ALL', 'SINGLE', 'DOUBLES'];
 
   const myJoinedEvents = [
-    { id: 201, title: "Weekend Mixed Doubles", status: "Confirmed", time: "Sat, 3:00 PM", organizer: "David W." },
-    { id: 202, title: "Evening Singles Match", status: "Pending", time: "Mon, 7:00 PM", organizer: "Mike R." }
+    { id: 201, title: "Weekend Mixed Doubles", status: "Confirmed" as const, time: "Sat, 3:00 PM", organizer: "David W." },
+    { id: 202, title: "Evening Singles Match", status: "Pending" as const, time: "Mon, 7:00 PM", organizer: "Mike R." }
   ];
 
   return (
@@ -306,71 +310,14 @@ function ActivityContent() {
       )}
 
       {/* Search & Messages Modal */}
-      {modalType && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity" 
-          onClick={() => setModalType(null)}
-        >
-          <div 
-            className="w-full sm:w-[400px] h-[70vh] sm:h-[600px] bg-surface rounded-t-[24px] sm:rounded-[24px] flex flex-col overflow-hidden animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between p-4 border-b border-contrast/5 bg-surface sticky top-0 z-10">
-              <h3 className="text-lg font-bold">
-                {modalType === 'search' && '搜索 (Search)'}
-                {modalType === 'messages' && '消息 (Messages)'}
-              </h3>
-              <button onClick={() => setModalType(null)} className="p-2 bg-contrast/5 rounded-full hover:bg-contrast/10 transition-colors">
-                <X size={20} />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
-              {modalType === 'search' && (
-                <div className="flex flex-col gap-4">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-contrast/40" size={18} />
-                    <input type="text" placeholder="搜索活动或球友..." className="w-full bg-contrast/5 rounded-full py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-accent/20 transition-all text-contrast placeholder:text-secondary" />
-                  </div>
-                  <div className="flex gap-2 border-b border-contrast/5 pb-2">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full">活动 (Events)</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors">球友 (Players)</button>
-                  </div>
-                  <div className="text-center text-sm text-secondary py-8">
-                    输入关键字开始搜索
-                  </div>
-                </div>
-              )}
-              {modalType === 'messages' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex gap-2 border-b border-contrast/5 pb-2 overflow-x-auto scrollbar-hide">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full whitespace-nowrap">系统消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors whitespace-nowrap">活动消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors whitespace-nowrap">个人私信</button>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    {[1, 2, 3].map(i => (
-                      <div key={i} className="flex gap-3 p-3 rounded-2xl bg-contrast/5">
-                        <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 text-accent">
-                          <Bell size={18} />
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-sm">系统通知</span>
-                            <span className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary">2小时前</span>
-                          </div>
-                          <p className="text-xs text-secondary line-clamp-2">
-                            您的会员订阅即将在 3 天后到期，请及时续费以继续享受 Pro 特权。
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal 
+        isOpen={modalType !== null} 
+        onClose={() => setModalType(null)} 
+        title={modalType === 'search' ? '搜索 (Search)' : '消息 (Messages)'}
+      >
+        {modalType === 'search' && <SearchPanel />}
+        {modalType === 'messages' && <NotificationList />}
+      </Modal>
       {/* Map Modal */}
       {mapModalData && (
         <div className="fixed inset-0 z-[100] flex flex-col bg-base animate-in fade-in duration-200">
@@ -475,7 +422,7 @@ export default function ActivityPage() {
   );
 }
 
-function MyEventItem({ event, type }: { event: any, type: 'initiated' | 'joined' }) {
+function MyEventItem({ event, type }: { event: MyEvent, type: 'initiated' | 'joined' }) {
   const isCompleted = event.status === 'Completed';
   const isPending = event.status === 'Pending';
 
@@ -537,7 +484,7 @@ function MyEventItem({ event, type }: { event: any, type: 'initiated' | 'joined'
   );
 }
 
-function EventCard({ title, location, time, level, spots, organizer, matchScore, distance, onClick }: any) {
+function EventCard({ title, location, time, level, spots, organizer, matchScore, distance, onClick }: TennisEvent & { onClick: () => void }) {
   return (
     <div onClick={onClick} className="border border-contrast/10 rounded-[14px] p-4 bg-surface hover:-translate-y-[2px] transition-transform duration-200 cursor-pointer group">
       <div className="flex justify-between items-start mb-3">

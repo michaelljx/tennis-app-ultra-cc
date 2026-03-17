@@ -9,10 +9,14 @@ import { useTheme } from 'next-themes';
 import { useEffect } from 'react';
 import { mediaFeed } from '@/lib/mockMediaFeed';
 import { MediaFeedCard } from '@/components/MediaFeedCard';
+import { Modal } from '@/components/Modal';
+import { SearchPanel } from '@/components/SearchPanel';
+import { NotificationList } from '@/components/NotificationList';
+import type { ActionItemProps, ProfileModalType } from '@/types';
 
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<'posts' | 'records'>('posts');
-  const [modalType, setModalType] = useState<'following' | 'followers' | 'friends' | 'search' | 'messages' | 'settings' | null>(null);
+  const [modalType, setModalType] = useState<ProfileModalType>(null);
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -209,135 +213,81 @@ export default function ProfilePage() {
       </div>
 
       {/* Modal */}
-      {modalType && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity" 
-          onClick={() => setModalType(null)}
-        >
-          <div 
-            className="w-full sm:w-[400px] h-[70vh] sm:h-[600px] bg-surface rounded-t-[24px] sm:rounded-[24px] flex flex-col overflow-hidden animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between p-4 border-b border-contrast/5 bg-surface sticky top-0 z-10">
-              <h3 className="text-lg font-bold">
-                {modalType === 'following' && '关注 (Following)'}
-                {modalType === 'followers' && '粉丝 (Followers)'}
-                {modalType === 'friends' && '好友 (Friends)'}
-                {modalType === 'search' && '搜索 (Search)'}
-                {modalType === 'messages' && '消息 (Messages)'}
-                {modalType === 'settings' && '设置 (Settings)'}
-              </h3>
-              <button onClick={() => setModalType(null)} className="p-2 bg-contrast/5 rounded-full hover:bg-contrast/10 transition-colors">
-                <X size={20} />
+      <Modal
+        isOpen={modalType !== null}
+        onClose={() => setModalType(null)}
+        title={
+          modalType === 'following' ? '关注 (Following)' :
+          modalType === 'followers' ? '粉丝 (Followers)' :
+          modalType === 'friends' ? '好友 (Friends)' :
+          modalType === 'search' ? '搜索 (Search)' :
+          modalType === 'messages' ? '消息 (Messages)' :
+          modalType === 'settings' ? '设置 (Settings)' : ''
+        }
+      >
+        {(modalType === 'following' || modalType === 'followers' || modalType === 'friends') && (
+          [1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+            <div key={i} className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-contrast/10 overflow-hidden relative">
+                  <Image src={`https://picsum.photos/seed/${modalType}${i}/100/100`} alt="User" fill className="object-cover" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-bold text-sm">User {i}</span>
+                  <span className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary">NTRP {3 + (i % 3)}.0</span>
+                </div>
+              </div>
+              <button className="px-4 py-1.5 text-xs font-bold bg-contrast/5 rounded-full hover:bg-contrast/10 transition-colors">
+                管理
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
-              {(modalType === 'following' || modalType === 'followers' || modalType === 'friends') && (
-                [1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-                  <div key={i} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-contrast/10 overflow-hidden relative">
-                        <Image src={`https://picsum.photos/seed/${modalType}${i}/100/100`} alt="User" fill className="object-cover" />
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-bold text-sm">User {i}</span>
-                        <span className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary">NTRP {3 + (i % 3)}.0</span>
-                      </div>
-                    </div>
-                    <button className="px-4 py-1.5 text-xs font-bold bg-contrast/5 rounded-full hover:bg-contrast/10 transition-colors">
-                      管理
-                    </button>
-                  </div>
-                ))
-              )}
-              {modalType === 'search' && (
-                <div className="flex flex-col gap-4">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-contrast/40" size={18} />
-                    <input type="text" placeholder="搜索活动或球友..." className="w-full bg-contrast/5 rounded-full py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-accent/20 transition-all text-contrast placeholder:text-secondary" />
-                  </div>
-                  <div className="flex gap-2 border-b border-contrast/5 pb-2">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full">活动 (Events)</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors">球友 (Players)</button>
-                  </div>
-                  <div className="text-center text-sm text-secondary py-8">
-                    输入关键字开始搜索
-                  </div>
+          ))
+        )}
+        {modalType === 'search' && <SearchPanel />}
+        {modalType === 'messages' && <NotificationList />}
+        {modalType === 'settings' && (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between p-4 bg-contrast/5 rounded-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+                  {mounted && theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
                 </div>
-              )}
-              {modalType === 'messages' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex gap-2 border-b border-contrast/5 pb-2 overflow-x-auto scrollbar-hide">
-                    <button className="px-4 py-1.5 text-xs font-bold bg-accent text-base rounded-full whitespace-nowrap">系统消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors whitespace-nowrap">活动消息</button>
-                    <button className="px-4 py-1.5 text-xs font-bold text-secondary hover:bg-contrast/10 rounded-full transition-colors whitespace-nowrap">个人私信</button>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    {[1, 2, 3].map(i => (
-                      <div key={i} className="flex gap-3 p-3 rounded-2xl bg-contrast/5">
-                        <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 text-accent">
-                          <Bell size={18} />
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-sm">系统通知</span>
-                            <span className="text-[10px] uppercase tracking-[0.15em] font-bold text-secondary">2小时前</span>
-                          </div>
-                          <p className="text-xs text-secondary line-clamp-2">
-                            您的会员订阅即将在 3 天后到期，请及时续费以继续享受 Pro 特权。
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                <div className="flex flex-col">
+                  <span className="font-bold text-sm">外观 (Appearance)</span>
+                  <span className="text-[10px] text-secondary">切换深色/浅色模式</span>
                 </div>
-              )}
-              {modalType === 'settings' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between p-4 bg-contrast/5 rounded-2xl">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent">
-                        {mounted && theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-bold text-sm">外观 (Appearance)</span>
-                        <span className="text-[10px] text-secondary">切换深色/浅色模式</span>
-                      </div>
-                    </div>
-                    <div className="flex bg-surface rounded-lg p-1 border border-contrast/5">
-                      <button
-                        onClick={() => setTheme('light')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
-                          mounted && theme === 'light'
-                            ? 'bg-accent text-base shadow-sm'
-                            : 'text-secondary hover:text-accent'
-                        }`}
-                      >
-                        浅色
-                      </button>
-                      <button
-                        onClick={() => setTheme('dark')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
-                          mounted && theme === 'dark'
-                            ? 'bg-accent text-base shadow-sm'
-                            : 'text-secondary hover:text-accent'
-                        }`}
-                      >
-                        深色
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+              </div>
+              <div className="flex bg-surface rounded-lg p-1 border border-contrast/5">
+                <button
+                  onClick={() => setTheme('light')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
+                    mounted && theme === 'light'
+                      ? 'bg-accent text-base shadow-sm'
+                      : 'text-secondary hover:text-accent'
+                  }`}
+                >
+                  浅色
+                </button>
+                <button
+                  onClick={() => setTheme('dark')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
+                    mounted && theme === 'dark'
+                      ? 'bg-accent text-base shadow-sm'
+                      : 'text-secondary hover:text-accent'
+                  }`}
+                >
+                  深色
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </PageTransition>
   );
 }
 
-function ActionItem({ icon, label, badge }: any) {
+function ActionItem({ icon, label, badge }: ActionItemProps) {
   return (
     <button className="flex items-center justify-between p-4 border border-contrast/5 rounded-[14px] bg-surface hover:bg-contrast/5 transition-colors group">
       <div className="flex items-center gap-4">

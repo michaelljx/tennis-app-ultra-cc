@@ -239,8 +239,8 @@ export default function ThisWeekDetailsPage() {
             <Calendar size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">Swing Distribution</h2>
           </div>
-          <div className="h-[200px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-[200px] w-full min-h-[200px]">
+            <ResponsiveContainer width="100%" height="100%" minHeight={200} minWidth={100}>
               <ComposedChart data={currentData.chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
                 <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
@@ -248,7 +248,7 @@ export default function ThisWeekDetailsPage() {
                 <Tooltip 
                   cursor={{ fill: '#ffffff10' }}
                   contentStyle={{ borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', backgroundColor: '#201C18', color: '#F2EDE4', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
-                  formatter={(value: any, name: any) => {
+                  formatter={(value, name) => {
                     if (name === 'swings') return [`${value} swings`, 'Swings'];
                     if (name === 'perfectPercentage') return [`${value}%`, 'Perfect Swings'];
                     return [value, name];
@@ -337,14 +337,14 @@ export default function ThisWeekDetailsPage() {
             <TrendingUp size={18} className="text-accent" />
             <h2 className="text-sm font-bold uppercase tracking-wider">Stability Trends</h2>
           </div>
-          <div className="h-[200px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-[200px] w-full min-h-[200px]">
+            <ResponsiveContainer width="100%" height="100%" minHeight={200} minWidth={100}>
               <LineChart data={currentData.chartData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
                 <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#A09488' }} domain={[0, 100]} tickFormatter={(val) => `${val}%`} />
                 <Tooltip 
                   contentStyle={{ borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', backgroundColor: '#201C18', color: '#F2EDE4', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
-                  formatter={(value: any, name: any) => {
+                  formatter={(value, name) => {
                     if (name === 'shotStability') return [`${value}%`, 'Shot Stability'];
                     if (name === 'footworkStability') return [`${value}%`, 'Footwork Stability'];
                     return [value, name];

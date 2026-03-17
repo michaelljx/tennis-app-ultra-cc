@@ -1,7 +1,8 @@
 import { Play, Clock, Activity, Flame, Video, Heart, MessageCircle, Footprints, Sparkles } from 'lucide-react';
 import Image from 'next/image';
+import type { MediaSession, MediaClip, MediaPhoto } from '@/types';
 
-export function MediaFeedCard({ session }: { session: any }) {
+export function MediaFeedCard({ session }: { session: MediaSession }) {
   return (
     <div className="flex flex-col gap-4">
       {/* Main Session Card */}
@@ -54,7 +55,7 @@ export function MediaFeedCard({ session }: { session: any }) {
 
         {/* Horizontal Video List */}
         <div className="flex overflow-x-auto pb-4 -mx-5 px-5 gap-4 scrollbar-hide mt-6">
-          {session.clips.map((clip: any) => (
+          {session.clips.map((clip: MediaClip) => (
             <div key={clip.id} className="flex-none w-[280px] group cursor-pointer">
               <div className="relative aspect-video rounded-[16px] overflow-hidden bg-surface mb-3">
                 <Image src={clip.thumbnail} alt={clip.title} fill className="object-cover" />
@@ -112,7 +113,7 @@ export function MediaFeedCard({ session }: { session: any }) {
               AI Highlight Photos
             </h4>
             <div className="flex overflow-x-auto pb-4 -mx-5 px-5 gap-3 scrollbar-hide">
-              {session.photos.slice(0, 10).map((photo: any) => (
+              {session.photos.slice(0, 10).map((photo: MediaPhoto) => (
                 <div key={photo.id} className="flex-none w-[140px] aspect-[3/4] relative rounded-xl overflow-hidden bg-contrast/5 cursor-pointer group">
                   <Image src={photo.url} alt="Highlight" fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />

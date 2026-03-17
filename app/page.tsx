@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Heart, MessageCircle, Share2, Play, Plus, UserPlus, Users, MessageSquare } from 'lucide-react';
 
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
+import type { FeedPost } from '@/types';
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
@@ -138,7 +139,7 @@ export default function Home() {
   );
 }
 
-function FeedCard({ user, content, image, likes, comments, time }: any) {
+function FeedCard({ user, content, image, likes, comments, time }: FeedPost) {
   const [showOptions, setShowOptions] = useState(false);
 
   return (
