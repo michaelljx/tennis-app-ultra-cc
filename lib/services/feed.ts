@@ -125,11 +125,13 @@ export async function getAIHighlight(): Promise<{ greeting: string; insightText:
     });
   }
 
-  // In real mode, fetch from auth + latest session insight
-  const { getCurrentUser } = await import('./auth');
-  const user = await getCurrentUser();
+  // In real mode, get user info from the browser Supabase client
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const firstName = user?.user_metadata?.full_name?.split(' ')[0] ?? 'Athlete';
   return {
-    greeting: user.name.split(' ')[0],
+    greeting: firstName,
     insightText: 'Your AI analysis is ready. Check your latest session report.',
   };
 }
