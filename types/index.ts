@@ -336,3 +336,104 @@ export interface ActionItemProps {
   label: string;
   badge?: string;
 }
+
+// --- Training Report ---
+
+export interface ReportMetrics {
+  duration: string;
+  swings: number;
+  calories: string;
+  distance: string;
+}
+
+export interface ReportPerformance {
+  avgSpeed: string;
+  maxSpeed: string;
+  sweetSpot: string;
+  consistency: string;
+}
+
+export interface ShotDistributionItem {
+  name: string;
+  value: number;
+  color: string;
+}
+
+export interface TimeSeriesPoint {
+  time: string;
+  value: number;
+}
+
+export interface ReportInsight {
+  title: string;
+  description: string;
+  iconType: string;
+  bgColor: string;
+}
+
+export interface TrainingReport {
+  date: string;
+  location: string;
+  type: string;
+  score: number;
+  metrics: ReportMetrics;
+  performance: ReportPerformance;
+  shotDistribution: ShotDistributionItem[];
+  speedData: TimeSeriesPoint[];
+  insights: ReportInsight[];
+}
+
+export interface PostureMetrics {
+  swings: number;
+  percentage: string;
+  balance: string;
+  rotation: string;
+  followThrough: string;
+  kneeBend: string;
+  postureDistribution: ShotDistributionItem[];
+}
+
+export interface PostureReport {
+  date: string;
+  location: string;
+  type: string;
+  score: number;
+  metrics: ReportMetrics;
+  performance: {
+    forehand: PostureMetrics;
+    backhand: PostureMetrics;
+  };
+  stabilityData: TimeSeriesPoint[];
+  insights: ReportInsight[];
+}
+
+// --- Weekly Overview ---
+
+export interface WeeklyOverview {
+  totalSwings: number;
+  percentileBeat: number;
+  duration: string;
+  distance: string;
+  calories: string;
+}
+
+export interface AIInsight {
+  id: string;
+  title: string;
+  description: string;
+  improvementPercent: number;
+}
+
+// --- Profile Social ---
+
+export interface SocialUser {
+  id: string;
+  name: string;
+  avatar: string;
+  ntrpLevel: string;
+}
+
+export interface ActivityCalendarData {
+  weekStreak: number;
+  activeDayIndices: number[];
+}

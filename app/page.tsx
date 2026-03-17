@@ -1,16 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Heart, MessageCircle, Share2, Play, Plus, UserPlus, Users, MessageSquare } from 'lucide-react';
 
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
+import { useAsync } from '@/hooks/use-async';
+import { getFollowingFeed, getForYouFeed, getAIHighlight } from '@/lib/services/feed';
+import { useAppStore } from '@/lib/stores/app-store';
 import type { FeedPost } from '@/types';
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<'following' | 'foryou'>('following');
+  const openAICompanion = useAppStore((s) => s.openAICompanion);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -25,64 +29,35 @@ export default function Home() {
     return 'Good Evening';
   })();
 
-  const followingFeed = [
-    {
-      user: { name: "Alex Chen", level: "4.5", avatar: "https://picsum.photos/seed/alex/100/100" },
-      content: "Great session today! Working on my backhand slice. The AI coach suggested keeping the racket face slightly more open on contact.",
-      image: "https://picsum.photos/seed/tennis1/600/400",
-      likes: 124,
-      comments: 12,
-      time: "2h ago"
-    },
-    {
-      user: { name: "Sarah Lin", level: "3.0", avatar: "https://picsum.photos/seed/sarah/100/100" },
-      content: "First time trying the new drills. Legs are burning but it feels good! 🔥",
-      image: "https://picsum.photos/seed/tennis2/600/400",
-      likes: 89,
-      comments: 5,
-      time: "5h ago"
-    }
-  ];
+  const fetchFollowing = useCallback(() => getFollowingFeed(), []);
+  const fetchForYou = useCallback(() => getForYouFeed(), []);
+  const fetchHighlight = useCallback(() => getAIHighlight(), []);
 
-  const forYouFeed = [
-    {
-      user: { name: "Mike Johnson", level: "5.0", avatar: "https://picsum.photos/seed/mike/100/100" },
-      content: "Check out this serve analysis. AI detected a slight hitch in the trophy position. Fixed it and gained 5mph!",
-      image: "https://picsum.photos/seed/tennis3/600/400",
-      likes: 256,
-      comments: 18,
-      time: "1h ago"
-    },
-    {
-      user: { name: "Elena Rodriguez", level: "4.0", avatar: "https://picsum.photos/seed/elena/100/100" },
-      content: "Match day! AI predicted a 65% win probability based on my recent form. Let's see if it's right. 🎾",
-      image: "https://picsum.photos/seed/tennis4/600/400",
-      likes: 142,
-      comments: 24,
-      time: "3h ago"
-    }
-  ];
+  const { data: followingFeed, loading: followingLoading } = useAsync(fetchFollowing);
+  const { data: forYouFeed, loading: forYouLoading } = useAsync(fetchForYou);
+  const { data: highlight } = useAsync(fetchHighlight);
 
   const currentFeed = activeTab === 'following' ? followingFeed : forYouFeed;
+  const isLoading = activeTab === 'following' ? followingLoading : forYouLoading;
 
   return (
     <div className="flex flex-col gap-6">
       {/* Header - Fixed at top */}
       <header className="sticky top-0 z-50 flex justify-between items-center px-4 py-4 bg-base/80 backdrop-blur-md border-b border-contrast/5">
-        <button 
-          onClick={() => window.dispatchEvent(new CustomEvent('open-ai-companion'))}
+        <button
+          onClick={openAICompanion}
           className="w-10 h-10 bg-surface text-premium rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 shadow-sm"
         >
           <MessageSquare size={20} />
         </button>
         <div className="flex gap-4 text-[10px] tracking-[0.15em] font-bold text-secondary uppercase">
-          <button 
+          <button
             onClick={() => setActiveTab('following')}
             className={`pb-1 transition-all ${activeTab === 'following' ? 'text-contrast border-b-2 border-contrast' : 'text-secondary hover:text-contrast'}`}
           >
             Following
           </button>
-          <button 
+          <button
             onClick={() => setActiveTab('foryou')}
             className={`pb-1 transition-all ${activeTab === 'foryou' ? 'text-contrast border-b-2 border-contrast' : 'text-secondary hover:text-contrast'}`}
           >
@@ -100,15 +75,12 @@ export default function Home() {
             <div className="flex items-center gap-2 mb-4">
               <span className="bg-premium text-base text-[10px] tracking-[0.15em] font-bold px-2 py-1 uppercase rounded-sm">AI Highlight</span>
             </div>
-            {/* Dynamic greeting based on time of day */}
-            <h2 className="font-display text-3xl font-bold leading-tight mb-2">{greeting}, Michael</h2>
-            
-            {/* TODO: Call AI API here to generate dynamic analysis summary and daily quote */}
-            {/* Example: const aiSummary = await fetchAISummary(); */}
+            <h2 className="font-display text-3xl font-bold leading-tight mb-2">{greeting}, {highlight?.greeting ?? 'Michael'}</h2>
+
             <p className="text-sm opacity-90 mb-6 max-w-[80%]">
-              Your AI analysis shows a 15% improvement in toss consistency.
+              {highlight?.insightText ?? 'Your AI analysis shows a 15% improvement in toss consistency.'}
             </p>
-            
+
             <Link href="/activity" className="inline-flex items-center gap-3 bg-contrast/10 backdrop-blur-md border border-contrast/20 pl-2 pr-6 py-2 rounded-full group/btn hover:bg-premium hover:border-premium transition-all duration-300 shadow-lg">
               <div className="w-10 h-10 bg-premium rounded-full flex items-center justify-center text-base group-hover/btn:bg-surface group-hover/btn:text-premium transition-colors duration-300">
                 <Play fill="currentColor" size={18} className="ml-1" />
@@ -121,18 +93,36 @@ export default function Home() {
 
         {/* Feed List */}
         <div className="flex flex-col gap-6">
-          {currentFeed.map((post, index) => (
-            <StaggerItem key={`${activeTab}-${index}`}>
-              <FeedCard 
-                user={post.user}
-                content={post.content}
-                image={post.image}
-                likes={post.likes}
-                comments={post.comments}
-                time={post.time}
-              />
-            </StaggerItem>
-          ))}
+          {isLoading ? (
+            [1, 2].map((i) => (
+              <StaggerItem key={`loading-${i}`}>
+                <div className="border border-contrast/5 rounded-[14px] overflow-hidden bg-surface animate-pulse">
+                  <div className="p-4 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-contrast/10" />
+                    <div className="flex-1">
+                      <div className="h-4 bg-contrast/10 rounded w-1/3 mb-2" />
+                      <div className="h-3 bg-contrast/10 rounded w-1/4" />
+                    </div>
+                  </div>
+                  <div className="px-4 pb-3"><div className="h-3 bg-contrast/10 rounded w-full" /></div>
+                  <div className="aspect-[4/3] w-full bg-contrast/10" />
+                </div>
+              </StaggerItem>
+            ))
+          ) : (
+            currentFeed?.map((post, index) => (
+              <StaggerItem key={`${activeTab}-${index}`}>
+                <FeedCard
+                  user={post.user}
+                  content={post.content}
+                  image={post.image}
+                  likes={post.likes}
+                  comments={post.comments}
+                  time={post.time}
+                />
+              </StaggerItem>
+            ))
+          )}
         </div>
       </PageTransition>
     </div>
@@ -163,7 +153,7 @@ function FeedCard({ user, content, image, likes, comments, time }: FeedPost) {
           </button>
 
             {showOptions && (
-              <div 
+              <div
                 onClick={() => setShowOptions(false)}
                 className="fixed inset-0 z-10"
               />

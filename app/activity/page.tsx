@@ -1,20 +1,22 @@
 'use client';
 
-import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { MapPin, Clock, Users, ChevronRight, ChevronDown, Filter, X, CheckCircle2, Timer, Share2, Plus, Search, Bell } from 'lucide-react';
+import { MapPin, Clock, Users, ChevronRight, ChevronDown, Filter, X, Share2, Plus, Search, Bell } from 'lucide-react';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
 import { Modal } from '@/components/Modal';
 import { SearchPanel } from '@/components/SearchPanel';
 import { NotificationList } from '@/components/NotificationList';
-import type { TennisEvent, MyEvent, MapModalData, ActivityModalType, EventOrganizer } from '@/types';
+import { useAsync } from '@/hooks/use-async';
+import { getEvents, getMyInitiatedEvents, getMyJoinedEvents, getSortOptions, getTypeOptions } from '@/lib/services/events';
+import type { TennisEvent, MyEvent, MapModalData, ActivityModalType } from '@/types';
 
 function ActivityContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  
+
   const [activeType, setActiveType] = useState('ALL');
   const [sortBy, setSortBy] = useState('FOR_YOU');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -22,89 +24,62 @@ function ActivityContent() {
   const [modalType, setModalType] = useState<ActivityModalType>(null);
   const [mapModalData, setMapModalData] = useState<MapModalData | null>(null);
 
-  const [myInitiatedEvents, setMyInitiatedEvents] = useState<MyEvent[]>([
-    { id: 101, title: "Sunday Morning Rally", status: "Active" as const, time: "Sun, 9:00 AM", participants: "3/4" },
-    { id: 102, title: "Advanced Drill Session", status: "Completed" as const, time: "Last Wed", participants: "2/2" }
-  ]);
+  const fetchEvents = useCallback(() => getEvents(), []);
+  const fetchInitiated = useCallback(() => getMyInitiatedEvents(), []);
+  const fetchJoined = useCallback(() => getMyJoinedEvents(), []);
+
+  const { data: allEvents, loading: eventsLoading } = useAsync(fetchEvents);
+  const { data: fetchedInitiated } = useAsync(fetchInitiated);
+  const { data: fetchedJoined } = useAsync(fetchJoined);
+
+  const [myInitiatedEvents, setMyInitiatedEvents] = useState<MyEvent[]>([]);
+  const myJoinedEvents = fetchedJoined ?? [];
+
+  const sortOptions = getSortOptions();
+  const typeOptions = getTypeOptions();
+
+  // Sync fetched initiated events
+  useEffect(() => {
+    if (fetchedInitiated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMyInitiatedEvents(fetchedInitiated);
+    }
+  }, [fetchedInitiated]);
 
   useEffect(() => {
     if (searchParams.get('showMyEvents') === 'true') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsMyEventsModalOpen(true);
-      
+
       const newTitle = searchParams.get('newTitle');
       const newTime = searchParams.get('newTime');
       const newSpots = searchParams.get('newSpots');
-      
+
       if (newTitle) {
         setMyInitiatedEvents(prev => [
           {
             id: Date.now(),
             title: newTitle,
-            status: "Active" as const,
-            time: newTime || "Just now",
+            status: 'Active' as const,
+            time: newTime || 'Just now',
             participants: `1/${newSpots || '2'}`
           },
           ...prev
         ]);
-        
-        // Clean up URL so it doesn't keep adding on refresh
+
         router.replace('/activity');
       }
     }
   }, [searchParams, router]);
 
-  const allEvents = useMemo(() => [
-    {
-      id: 1,
-      title: "Weekend Mixed Doubles",
-      location: "Chaoyang Tennis Center",
-      time: "Sat, 3:00 PM",
-      level: "NTRP 3.0-4.0",
-      spots: "2/4",
-      organizer: { name: "David W.", avatar: "https://picsum.photos/seed/david/100/100" },
-      matchScore: 95,
-      type: 'DOUBLES' as const,
-      distance: 2.5, // km
-      timestamp: new Date().getTime() + 86400000 // Tomorrow
-    },
-    {
-      id: 2,
-      title: "Morning Drill Session",
-      location: "Olympic Forest Park",
-      time: "Sun, 8:00 AM",
-      level: "NTRP 4.0+",
-      spots: "1/2",
-      organizer: { name: "Coach Li", avatar: "https://picsum.photos/seed/li/100/100" },
-      matchScore: 88,
-      type: 'SINGLE' as const,
-      distance: 5.2, // km
-      timestamp: new Date().getTime() + 172800000 // In 2 days
-    },
-    {
-      id: 3,
-      title: "Advanced Singles Match",
-      location: "Workers Stadium",
-      time: "Today, 6:00 PM",
-      level: "NTRP 4.5+",
-      spots: "0/2",
-      organizer: { name: "Sarah J.", avatar: "https://picsum.photos/seed/sarah/100/100" },
-      matchScore: 92,
-      type: 'SINGLE' as const,
-      distance: 1.2, // km
-      timestamp: new Date().getTime() + 3600000 // In 1 hour
-    }
-  ], []);
-
   const filteredAndSortedEvents = useMemo(() => {
+    if (!allEvents) return [];
     let result = [...allEvents];
 
-    // Filter by type
     if (activeType !== 'ALL') {
       result = result.filter(event => event.type === activeType);
     }
 
-    // Sort
     if (sortBy === 'FOR_YOU') {
       result.sort((a, b) => b.matchScore - a.matchScore);
     } else if (sortBy === 'NEARBY') {
@@ -116,19 +91,6 @@ function ActivityContent() {
     return result;
   }, [allEvents, activeType, sortBy]);
 
-  const sortOptions = [
-    { id: 'FOR_YOU', label: 'For You' },
-    { id: 'NEARBY', label: 'Nearby' },
-    { id: 'THIS_WEEK', label: 'This Week' }
-  ];
-
-  const typeOptions = ['ALL', 'SINGLE', 'DOUBLES'];
-
-  const myJoinedEvents = [
-    { id: 201, title: "Weekend Mixed Doubles", status: "Confirmed" as const, time: "Sat, 3:00 PM", organizer: "David W." },
-    { id: 202, title: "Evening Singles Match", status: "Pending" as const, time: "Mon, 7:00 PM", organizer: "Mike R." }
-  ];
-
   return (
     <PageTransition className="flex flex-col pb-24">
       {/* Sticky Top Section */}
@@ -136,7 +98,7 @@ function ActivityContent() {
         {/* Header */}
         <StaggerItem>
           <header className="flex justify-between items-center py-2">
-            <button 
+            <button
               onClick={() => setIsMyEventsModalOpen(true)}
               className="text-2xl font-bold uppercase tracking-tight hover:text-accent transition-colors flex items-center gap-2 group"
             >
@@ -162,7 +124,7 @@ function ActivityContent() {
 
         {/* Map / Discovery Area */}
         <StaggerItem>
-          <button 
+          <button
             onClick={() => setMapModalData({ type: 'explore' })}
             className="w-full bg-surface rounded-[14px] h-16 relative overflow-hidden flex items-center justify-between px-4 border border-contrast/5 group shadow-sm hover:shadow-md transition-all"
           >
@@ -180,9 +142,8 @@ function ActivityContent() {
         {/* Filters & Sorting */}
         <StaggerItem>
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide relative">
-            {/* Dropdown Filter */}
             <div className="relative shrink-0">
-              <button 
+              <button
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-[10px] text-[10px] tracking-[0.15em] font-bold uppercase border transition-colors ${
                   activeType !== 'ALL' ? 'bg-surface text-accent border-surface' : 'bg-surface text-accent border-contrast/5'
@@ -195,8 +156,8 @@ function ActivityContent() {
 
               {isDropdownOpen && (
                 <>
-                  <div 
-                    className="fixed inset-0 z-40" 
+                  <div
+                    className="fixed inset-0 z-40"
                     onClick={() => setIsDropdownOpen(false)}
                   />
                   <div className="absolute top-full left-0 mt-2 w-40 bg-surface border border-contrast/5 rounded-[12px] shadow-xl z-50 overflow-hidden">
@@ -219,17 +180,15 @@ function ActivityContent() {
               )}
             </div>
 
-            {/* Vertical Divider */}
             <div className="w-[1px] h-6 bg-contrast/5 shrink-0 mx-1" />
 
-            {/* Sorting Buttons */}
             {sortOptions.map((option) => (
-              <button 
+              <button
                 key={option.id}
                 onClick={() => setSortBy(option.id)}
                 className={`whitespace-nowrap px-4 py-2 rounded-[10px] text-[10px] tracking-[0.15em] font-bold uppercase border transition-colors ${
-                  sortBy === option.id 
-                    ? 'bg-surface text-accent border-surface' 
+                  sortBy === option.id
+                    ? 'bg-surface text-accent border-surface'
                     : 'bg-surface text-secondary border-contrast/5 hover:border-contrast/20'
                 }`}
               >
@@ -242,10 +201,23 @@ function ActivityContent() {
 
       {/* Event List */}
       <div className="flex flex-col gap-4 px-4 pt-4">
-        {filteredAndSortedEvents.length > 0 ? (
+        {eventsLoading ? (
+          [1, 2, 3].map((i) => (
+            <StaggerItem key={i}>
+              <div className="border border-contrast/10 rounded-[14px] p-4 bg-surface animate-pulse">
+                <div className="h-5 bg-contrast/10 rounded w-2/3 mb-3" />
+                <div className="h-3 bg-contrast/10 rounded w-1/2 mb-4" />
+                <div className="flex gap-4 mb-4">
+                  <div className="h-4 bg-contrast/10 rounded w-1/4" />
+                  <div className="h-4 bg-contrast/10 rounded w-1/4" />
+                </div>
+              </div>
+            </StaggerItem>
+          ))
+        ) : filteredAndSortedEvents.length > 0 ? (
           filteredAndSortedEvents.map(event => (
             <StaggerItem key={event.id}>
-              <EventCard 
+              <EventCard
                 {...event}
                 onClick={() => setMapModalData({ type: 'route', event })}
               />
@@ -263,14 +235,14 @@ function ActivityContent() {
       {/* MY Events Modal */}
       {isMyEventsModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div 
+          <div
             className="absolute inset-0 bg-black/80 backdrop-blur-sm"
             onClick={() => setIsMyEventsModalOpen(false)}
           />
           <div className="relative w-full max-w-lg bg-surface rounded-t-[24px] sm:rounded-[24px] max-h-[90vh] overflow-hidden flex flex-col animate-in slide-in-from-bottom duration-300">
             <div className="flex justify-between items-center p-6 border-b border-contrast/5">
               <h2 className="text-xl font-bold uppercase tracking-tight">My Events</h2>
-              <button 
+              <button
                 onClick={() => setIsMyEventsModalOpen(false)}
                 className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center hover:bg-contrast/10 transition-colors"
               >
@@ -279,7 +251,6 @@ function ActivityContent() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-8">
-              {/* Initiated Section */}
               <section>
                 <h3 className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary mb-4 flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-accent" />
@@ -292,7 +263,6 @@ function ActivityContent() {
                 </div>
               </section>
 
-              {/* Joined Section */}
               <section>
                 <h3 className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary mb-4 flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-premium" />
@@ -310,9 +280,9 @@ function ActivityContent() {
       )}
 
       {/* Search & Messages Modal */}
-      <Modal 
-        isOpen={modalType !== null} 
-        onClose={() => setModalType(null)} 
+      <Modal
+        isOpen={modalType !== null}
+        onClose={() => setModalType(null)}
         title={modalType === 'search' ? '搜索 (Search)' : '消息 (Messages)'}
       >
         {modalType === 'search' && <SearchPanel />}
@@ -325,36 +295,31 @@ function ActivityContent() {
             <h2 className="text-lg font-bold">
               {mapModalData.type === 'explore' ? 'Nearby Courts' : 'Route to Event'}
             </h2>
-            <button 
+            <button
               onClick={() => setMapModalData(null)}
               className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center hover:bg-contrast/10 transition-colors"
             >
               <X size={20} />
             </button>
           </div>
-          
+
           <div className="flex-1 relative bg-contrast/5 overflow-hidden">
-            {/* Fake Map Background */}
             <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/map-large/800/1200')] bg-cover bg-center opacity-50 grayscale" />
-            
-            {/* Map Content Overlays */}
+
             {mapModalData.type === 'explore' ? (
-              // Show nearby courts pins
               <>
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
                   <div className="w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow-lg animate-pulse" />
                   <span className="mt-1 text-[10px] font-bold bg-surface px-2 py-0.5 rounded-full shadow-sm">You</span>
                 </div>
-                
-                {/* Court 1 */}
+
                 <div className="absolute top-[30%] left-[40%] flex flex-col items-center cursor-pointer hover:scale-110 transition-transform">
                   <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center text-base shadow-lg">
                     <MapPin size={16} />
                   </div>
                   <span className="mt-1 text-[10px] font-bold bg-surface px-2 py-0.5 rounded-full shadow-sm">Chaoyang Center</span>
                 </div>
-                
-                {/* Court 2 */}
+
                 <div className="absolute top-[60%] left-[70%] flex flex-col items-center cursor-pointer hover:scale-110 transition-transform">
                   <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center text-base shadow-lg">
                     <MapPin size={16} />
@@ -363,26 +328,22 @@ function ActivityContent() {
                 </div>
               </>
             ) : (
-              // Show route to event
               <>
-                {/* Route Line (Fake using SVG) */}
                 <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
-                  <path 
-                    d="M 50% 50% Q 60% 40% 70% 30%" 
-                    fill="none" 
-                    stroke="var(--color-accent)" 
-                    strokeWidth="4" 
+                  <path
+                    d="M 50% 50% Q 60% 40% 70% 30%"
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    strokeWidth="4"
                     strokeDasharray="8 8"
                   />
                 </svg>
 
-                {/* User Location */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
                   <div className="w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow-lg" />
                   <span className="mt-1 text-[10px] font-bold bg-surface px-2 py-0.5 rounded-full shadow-sm">You</span>
                 </div>
 
-                {/* Event Location */}
                 <div className="absolute top-[30%] left-[70%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
                   <div className="w-10 h-10 bg-accent rounded-full flex items-center justify-center text-base shadow-lg animate-bounce">
                     <MapPin size={20} />
@@ -392,7 +353,6 @@ function ActivityContent() {
                   </span>
                 </div>
 
-                {/* Event Info Card at bottom */}
                 <div className="absolute bottom-6 left-4 right-4 bg-surface rounded-2xl p-4 shadow-2xl border border-contrast/5 z-20">
                   <h3 className="font-bold text-lg mb-1">{mapModalData.event.title}</h3>
                   <div className="flex items-center gap-2 text-sm text-secondary mb-4">
@@ -435,7 +395,6 @@ function MyEventItem({ event, type }: { event: MyEvent, type: 'initiated' | 'joi
         url: window.location.href,
       }).catch(console.error);
     } else {
-      // Fallback for browsers that don't support Web Share API
       alert(`Share link copied for: ${event.title}`);
     }
   };
@@ -446,7 +405,7 @@ function MyEventItem({ event, type }: { event: MyEvent, type: 'initiated' | 'joi
         <h4 className="font-bold text-sm group-hover:text-accent transition-colors">{event.title}</h4>
         <div className="flex items-center gap-2">
           {type === 'initiated' && (
-            <button 
+            <button
               onClick={handleShare}
               className="p-1.5 text-secondary hover:text-accent hover:bg-accent/10 rounded-full transition-colors"
               title="Share Event"
@@ -455,8 +414,8 @@ function MyEventItem({ event, type }: { event: MyEvent, type: 'initiated' | 'joi
             </button>
           )}
           <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full ${
-            isCompleted ? 'bg-contrast/10 text-secondary' : 
-            isPending ? 'bg-accent/20 text-accent' : 
+            isCompleted ? 'bg-contrast/10 text-secondary' :
+            isPending ? 'bg-accent/20 text-accent' :
             'bg-accent/10 text-accent'
           }`}>
             {event.status}
@@ -519,7 +478,7 @@ function EventCard({ title, location, time, level, spots, organizer, matchScore,
           <Image src={organizer.avatar} alt={organizer.name} width={24} height={24} className="rounded-full" />
           <span className="text-xs text-secondary">by <span className="font-bold text-contrast">{organizer.name}</span></span>
         </div>
-        <button 
+        <button
           onClick={(e) => e.stopPropagation()}
           className="bg-accent text-base text-xs font-bold uppercase px-4 py-2 rounded-[10px] hover:bg-accent/80 transition-colors"
         >

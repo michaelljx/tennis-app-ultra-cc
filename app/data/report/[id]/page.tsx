@@ -5,118 +5,17 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area, CartesianGrid } from 'recharts';
+import { useAsync } from '@/hooks/use-async';
+import { getTrainingReport, getPostureReport } from '@/lib/services/sessions';
+import type { ReportInsight } from '@/types';
 
-// Mock data for the report
-const reportData = {
-  date: 'Today, 10:00 AM',
-  location: 'Central Park Tennis Club',
-  type: 'Training Session',
-  score: 85,
-  metrics: {
-    duration: '1h 30m',
-    swings: 450,
-    calories: '850 kcal',
-    distance: '2.1 km',
-  },
-  performance: {
-    avgSpeed: '110 km/h',
-    maxSpeed: '165 km/h',
-    sweetSpot: '72%',
-    consistency: '88%',
-  },
-  shotDistribution: [
-    { name: 'Forehand', value: 45, color: 'bg-accent' },
-    { name: 'Backhand', value: 35, color: 'bg-premium' },
-    { name: 'Serve', value: 20, color: 'bg-tennis-yellow' },
-  ],
-  speedData: [
-    { time: '10:00', value: 85 },
-    { time: '10:15', value: 110 },
-    { time: '10:30', value: 125 },
-    { time: '10:45', value: 115 },
-    { time: '11:00', value: 140 },
-    { time: '11:15', value: 165 },
-    { time: '11:30', value: 130 },
-  ],
-  insights: [
-    {
-      title: 'Excellent Forehand Power',
-      description: 'Your forehand speed peaked at 165 km/h today, which is 15% higher than your average.',
-      icon: <Zap size={18} className="text-accent" />,
-      bgColor: 'bg-accent/10'
-    },
-    {
-      title: 'Consistent Sweet Spot',
-      description: 'You hit the sweet spot on 72% of your shots, showing great focus and timing.',
-      icon: <Target size={18} className="text-green-400" />,
-      bgColor: 'bg-green-400/10'
-    }
-  ]
-};
-
-const postureData = {
-  date: 'Today, 14:00 PM',
-  location: 'Central Park Tennis Club',
-  type: 'Posture Analysis',
-  score: 92,
-  metrics: {
-    duration: '45m',
-    swings: 120,
-    calories: '320 kcal',
-    distance: '0.5 km',
-  },
-  performance: {
-    forehand: {
-      swings: 72,
-      percentage: '60%',
-      balance: '94%',
-      rotation: '88%',
-      followThrough: '91%',
-      kneeBend: '85%',
-      postureDistribution: [
-        { name: 'Perfect', value: 70, color: 'bg-green-400' },
-        { name: 'Good', value: 20, color: 'bg-blue-400' },
-        { name: 'Needs Work', value: 10, color: 'bg-red-400' },
-      ],
-    },
-    backhand: {
-      swings: 48,
-      percentage: '40%',
-      balance: '89%',
-      rotation: '82%',
-      followThrough: '85%',
-      kneeBend: '78%',
-      postureDistribution: [
-        { name: 'Perfect', value: 55, color: 'bg-green-400' },
-        { name: 'Good', value: 35, color: 'bg-blue-400' },
-        { name: 'Needs Work', value: 10, color: 'bg-red-400' },
-      ],
-    }
-  },
-  stabilityData: [
-    { time: '14:00', value: 85 },
-    { time: '14:10', value: 90 },
-    { time: '14:20', value: 95 },
-    { time: '14:30', value: 92 },
-    { time: '14:40', value: 88 },
-    { time: '14:45', value: 94 },
-  ],
-  insights: [
-    {
-      title: 'Great Core Rotation',
-      description: 'Your core rotation during forehands was excellent, leading to better power transfer.',
-      icon: <TrendingUp size={18} className="text-green-400" />,
-      bgColor: 'bg-green-400/10'
-    },
-    {
-      title: 'Improve Knee Bend on Serves',
-      description: 'Your knee bend on serves was slightly shallow. Focus on dropping your hips more for explosive power.',
-      icon: <Activity size={18} className="text-red-400" />,
-      bgColor: 'bg-red-400/10'
-    }
-  ]
+const iconMap: Record<string, React.ReactNode> = {
+  zap: <Zap size={18} className="text-accent" />,
+  target: <Target size={18} className="text-green-400" />,
+  'trending-up': <TrendingUp size={18} className="text-green-400" />,
+  activity: <Activity size={18} className="text-red-400" />,
 };
 
 export default function ReportPage() {
@@ -126,9 +25,17 @@ export default function ReportPage() {
   const [activeVideo, setActiveVideo] = useState<{ url: string, title: string } | null>(null);
   const [showPoster, setShowPoster] = useState(false);
   const [posterBg, setPosterBg] = useState<string | null>(null);
-  
+
   const isPosture = id === 'posture';
-  const data = isPosture ? postureData : reportData;
+
+  const fetchTraining = useCallback(() => getTrainingReport(id), [id]);
+  const fetchPosture = useCallback(() => getPostureReport(id), [id]);
+
+  const { data: trainingData, loading: trainingLoading } = useAsync(fetchTraining);
+  const { data: postureData, loading: postureLoading } = useAsync(fetchPosture);
+
+  const loading = isPosture ? postureLoading : trainingLoading;
+  const data = isPosture ? postureData : trainingData;
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -152,19 +59,35 @@ export default function ReportPage() {
       alert('Sharing is not supported on this browser.');
     }
   };
-  const displayDate = id === 'yesterday' ? 'Yesterday, 14:00 PM' : data.date;
+
+  const displayDate = id === 'yesterday' ? 'Yesterday, 14:00 PM' : (data?.date ?? '');
 
   const handlePlayVideo = async (date: string, title: string) => {
-    // TODO: Fetch video URL from database using date and report type
-    // Example API call:
-    // const response = await fetch(`/api/media?date=${date}&type=${isPosture ? 'posture' : 'session'}`);
-    // const data = await response.json();
-    // const videoUrl = data.url;
-
-    // Placeholder video URL for now
     const mockVideoUrl = "https://www.w3schools.com/html/mov_bbb.mp4";
     setActiveVideo({ url: mockVideoUrl, title });
   };
+
+  if (loading || !data) {
+    return (
+      <PageTransition className="flex flex-col gap-6 p-4 pb-24">
+        <StaggerItem>
+          <header className="flex items-center gap-4 py-2">
+            <Link href="/data" className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center">
+              <ArrowLeft size={20} />
+            </Link>
+            <div className="h-6 bg-contrast/10 rounded w-40 animate-pulse" />
+          </header>
+        </StaggerItem>
+        <div className="animate-pulse flex flex-col gap-4">
+          <div className="h-32 bg-contrast/10 rounded-[14px]" />
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map(i => <div key={i} className="h-20 bg-contrast/10 rounded-[14px]" />)}
+          </div>
+          <div className="h-[200px] bg-contrast/10 rounded-[14px]" />
+        </div>
+      </PageTransition>
+    );
+  }
 
   return (
     <PageTransition className="flex flex-col gap-6 p-4 pb-24">
@@ -177,7 +100,7 @@ export default function ReportPage() {
             </Link>
             <h1 className="text-xl font-bold uppercase tracking-tight">{isPosture ? 'Posture Report' : 'Session Report'}</h1>
           </div>
-          <button 
+          <button
             onClick={() => setShowPoster(true)}
             className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center hover:bg-accent/20 transition-colors"
             title="Generate Poster"
@@ -224,12 +147,12 @@ export default function ReportPage() {
               </Link>
             )}
           </div>
-          
+
           <button onClick={() => handlePlayVideo(data.date, isPosture ? 'Posture Analysis Video' : 'Session Video')} className="w-full block relative aspect-video rounded-[10px] overflow-hidden group text-left">
-            <Image 
-              src={isPosture ? "https://picsum.photos/seed/posture/800/450" : "https://picsum.photos/seed/tennis1/800/450"} 
-              alt={isPosture ? "Posture Analysis Video" : "Session Video"} 
-              fill 
+            <Image
+              src={isPosture ? "https://picsum.photos/seed/posture/800/450" : "https://picsum.photos/seed/tennis1/800/450"}
+              alt={isPosture ? "Posture Analysis Video" : "Session Video"}
+              fill
               referrerPolicy="no-referrer"
               className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
@@ -273,16 +196,16 @@ export default function ReportPage() {
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-sm font-bold uppercase tracking-wider">{isPosture ? 'Posture Metrics' : 'Performance'}</h3>
           </div>
-          {isPosture && (
+          {isPosture && postureData && (
             <div className="grid grid-cols-2 gap-3 mb-6">
-              <button 
+              <button
                 onClick={() => setPostureType('forehand')}
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${postureType === 'forehand' ? 'border-accent bg-accent/5' : 'border-contrast/5 hover:border-contrast/10'}`}
               >
                 <span className="font-bold text-sm">Forehand</span>
                 <span className="text-xs text-secondary mt-1">{postureData.performance.forehand.swings} swings ({postureData.performance.forehand.percentage})</span>
               </button>
-              <button 
+              <button
                 onClick={() => setPostureType('backhand')}
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${postureType === 'backhand' ? 'border-accent bg-accent/5' : 'border-contrast/5 hover:border-contrast/10'}`}
               >
@@ -292,14 +215,14 @@ export default function ReportPage() {
             </div>
           )}
           <div className="grid grid-cols-2 gap-y-6 gap-x-4">
-            {isPosture ? (
+            {isPosture && postureData ? (
               <>
                 <div className="col-span-2 mb-2">
                   <div className="w-full h-3 rounded-full overflow-hidden flex mb-4">
                     {postureData.performance[postureType].postureDistribution.map((item, index) => (
-                      <div 
-                        key={index} 
-                        className={`h-full ${item.color}`} 
+                      <div
+                        key={index}
+                        className={`h-full ${item.color}`}
                         style={{ width: `${item.value}%` }}
                       />
                     ))}
@@ -331,20 +254,20 @@ export default function ReportPage() {
                   <p className="font-mono text-lg font-bold">{postureData.performance[postureType].kneeBend}</p>
                 </div>
               </>
-            ) : (
+            ) : trainingData ? (
               <>
                 <div className="col-span-2 mb-2">
                   <div className="w-full h-3 rounded-full overflow-hidden flex mb-4">
-                    {reportData.shotDistribution.map((item, index) => (
-                      <div 
-                        key={index} 
-                        className={`h-full ${item.color}`} 
+                    {trainingData.shotDistribution.map((item, index) => (
+                      <div
+                        key={index}
+                        className={`h-full ${item.color}`}
                         style={{ width: `${item.value}%` }}
                       />
                     ))}
                   </div>
                   <div className="flex justify-between">
-                    {reportData.shotDistribution.map((item, index) => (
+                    {trainingData.shotDistribution.map((item, index) => (
                       <div key={index} className="flex items-center gap-2">
                         <div className={`w-2 h-2 rounded-full ${item.color}`} />
                         <span className="text-xs font-bold">{item.name}</span>
@@ -355,27 +278,25 @@ export default function ReportPage() {
                 </div>
                 <div>
                   <p className="text-[10px] text-secondary uppercase font-bold tracking-wider mb-1">Avg Speed</p>
-                  <p className="font-mono text-lg font-bold">{reportData.performance.avgSpeed}</p>
+                  <p className="font-mono text-lg font-bold">{trainingData.performance.avgSpeed}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-secondary uppercase font-bold tracking-wider mb-1">Max Speed</p>
-                  <p className="font-mono text-lg font-bold text-accent">{reportData.performance.maxSpeed}</p>
+                  <p className="font-mono text-lg font-bold text-accent">{trainingData.performance.maxSpeed}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-secondary uppercase font-bold tracking-wider mb-1">Sweet Spot</p>
-                  <p className="font-mono text-lg font-bold">{reportData.performance.sweetSpot}</p>
+                  <p className="font-mono text-lg font-bold">{trainingData.performance.sweetSpot}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-secondary uppercase font-bold tracking-wider mb-1">Consistency</p>
-                  <p className="font-mono text-lg font-bold">{reportData.performance.consistency}</p>
+                  <p className="font-mono text-lg font-bold">{trainingData.performance.consistency}</p>
                 </div>
               </>
-            )}
+            ) : null}
           </div>
         </div>
       </StaggerItem>
-
-
 
       {/* Speed Chart */}
       <StaggerItem>
@@ -386,7 +307,7 @@ export default function ReportPage() {
           </div>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={isPosture ? postureData.stabilityData : reportData.speedData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+              <AreaChart data={isPosture && postureData ? postureData.stabilityData : trainingData?.speedData ?? []} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorSpeed" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={isPosture ? "#4ade80" : "#C4785A"} stopOpacity={0.3}/>
@@ -396,7 +317,7 @@ export default function ReportPage() {
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ffffff10" />
                 <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#A09488' }} dy={10} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#A09488' }} />
-                <Tooltip 
+                <Tooltip
                   contentStyle={{ borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', backgroundColor: '#201C18', color: '#F2EDE4', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
                   labelStyle={{ fontWeight: 'bold', color: '#F2EDE4', marginBottom: '4px' }}
                 />
@@ -412,7 +333,7 @@ export default function ReportPage() {
         <StaggerItem>
           <div className="flex flex-col gap-3">
             <h3 className="text-sm font-bold uppercase tracking-wider text-secondary mb-1">Physical Condition</h3>
-            
+
             {/* Heart Rate */}
             <div className="bg-surface border border-contrast/5 rounded-[14px] p-5">
               <div className="flex justify-between items-end mb-6">
@@ -475,7 +396,7 @@ export default function ReportPage() {
                   <div className="text-lg font-bold text-green-400">~52 mins</div>
                 </div>
               </div>
-              
+
               <div className="bg-surface border border-contrast/5 rounded-[14px] p-5 flex flex-col justify-between">
                 <div>
                   <div className="text-[10px] text-secondary uppercase font-bold tracking-wider mb-2">Recent Volume</div>
@@ -527,10 +448,10 @@ export default function ReportPage() {
       <StaggerItem>
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-bold uppercase tracking-wider text-secondary mb-1">Session Insights</h3>
-          {data.insights.map((insight, index) => (
+          {data.insights.map((insight: ReportInsight, index: number) => (
             <div key={index} className="border border-contrast/5 rounded-[14px] p-4 bg-surface flex gap-4 items-start">
               <div className={`w-10 h-10 rounded-full ${insight.bgColor} flex items-center justify-center shrink-0`}>
-                {insight.icon}
+                {iconMap[insight.iconType] ?? <Zap size={18} className="text-accent" />}
               </div>
               <div>
                 <h4 className="font-bold text-sm mb-1">{insight.title}</h4>
@@ -552,11 +473,11 @@ export default function ReportPage() {
               </button>
             </div>
             <div className="aspect-video bg-black relative">
-              <video 
-                src={activeVideo.url} 
-                controls 
-                autoPlay 
-                className="w-full h-full object-contain" 
+              <video
+                src={activeVideo.url}
+                controls
+                autoPlay
+                className="w-full h-full object-contain"
               />
             </div>
           </div>
@@ -566,23 +487,21 @@ export default function ReportPage() {
       {/* Poster Modal */}
       {showPoster && (
         <div className="fixed inset-0 z-50 flex flex-col bg-base animate-in fade-in slide-in-from-bottom-4 duration-300">
-          {/* Top Bar */}
           <div className="flex items-center justify-between p-4 border-b border-contrast/5 bg-surface/50 backdrop-blur-md">
             <button onClick={() => setShowPoster(false)} className="p-2 -ml-2 hover:bg-contrast/5 rounded-full transition-colors">
               <ArrowLeft size={24} />
             </button>
             <span className="font-bold uppercase tracking-wider text-sm">Share Poster</span>
-            <div className="w-10" /> {/* Spacer */}
+            <div className="w-10" />
           </div>
 
-          {/* Poster Preview Area */}
           <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-6 bg-contrast/[0.02]">
             <div id="poster-node" className="w-full max-w-sm aspect-[9/16] relative rounded-3xl overflow-hidden shadow-2xl bg-surface border border-contrast/10 flex flex-col">
               {posterBg && (
-                <Image 
-                  src={posterBg} 
-                  alt="Poster Background" 
-                  fill 
+                <Image
+                  src={posterBg}
+                  alt="Poster Background"
+                  fill
                   className="object-cover opacity-40 mix-blend-luminosity"
                 />
               )}
@@ -593,7 +512,7 @@ export default function ReportPage() {
                   </h2>
                   <p className="text-lg font-mono opacity-60">{data.date}</p>
                 </div>
-                
+
                 <div className="flex items-end justify-between mb-8">
                   <div>
                     <p className="text-sm uppercase tracking-wider opacity-60 mb-1">Score</p>
@@ -624,9 +543,7 @@ export default function ReportPage() {
             </div>
           </div>
 
-          {/* Bottom Toolbar */}
           <div className="p-4 bg-surface border-t border-contrast/5 flex flex-col gap-4 pb-safe">
-            {/* Background Selectors */}
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
               <button onClick={() => setPosterBg(null)} className={`flex-none flex flex-col items-center gap-1.5 p-2 rounded-xl border ${!posterBg ? 'border-accent bg-accent/5 text-accent' : 'border-contrast/10 text-secondary'}`}>
                 <div className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center"><X size={18} /></div>
@@ -643,16 +560,15 @@ export default function ReportPage() {
               <input type="file" id="bg-upload" className="hidden" accept="image/*" onChange={handleImageUpload} />
             </div>
 
-            {/* Action Buttons */}
             <div className="flex gap-3">
-              <button 
+              <button
                 onClick={() => { alert('Poster saved to camera roll!'); setShowPoster(false); }}
                 className="flex-1 flex items-center justify-center gap-2 h-12 rounded-full bg-contrast/5 text-contrast font-bold hover:bg-contrast/10 transition-colors"
               >
                 <Download size={20} />
                 Save
               </button>
-              <button 
+              <button
                 onClick={handleShare}
                 className="flex-1 flex items-center justify-center gap-2 h-12 rounded-full bg-accent text-white font-bold hover:bg-accent/90 transition-colors"
               >
