@@ -22,9 +22,9 @@ const mockProBenefits: string[] = [
 export async function getSubscription(): Promise<SubscriptionPlan> {
   if (isMockMode()) return simulateNetwork(mockSubscription);
 
-  // Uses browser client; will switch to server client after Phase 3C RSC conversion
-  const { createClient } = await import('@/lib/supabase/client');
-  const supabase = createClient();
+  // Uses server client — called from RSC (Phase 3C)
+  const { createClient } = await import('@/lib/supabase/server');
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return mockSubscription;
 

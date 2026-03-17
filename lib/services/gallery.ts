@@ -60,7 +60,7 @@ const mockPicGallery: GalleryPicGroup[] = [
 export async function getVideoGallery(): Promise<GalleryVideoGroup[]> {
   if (isMockMode()) return simulateNetwork(mockVideoGallery);
 
-  // Uses browser client; will switch to server client after Phase 3C RSC conversion
+  // Uses browser client — analysis/page.tsx remains use client
   const { createClient } = await import('@/lib/supabase/client');
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();

@@ -1,17 +1,13 @@
-'use client';
-
-import { useCallback } from 'react';
 import { ArrowLeft, Check, ShieldCheck, CreditCard, Calendar, Zap, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { PageTransition, StaggerItem } from '@/components/PageTransition';
-import { useAsync } from '@/hooks/use-async';
 import { getSubscription, getProBenefits } from '@/lib/services/subscription';
 
-export default function SubscriptionPage() {
-  const fetchSub = useCallback(() => getSubscription(), []);
-  const fetchBenefits = useCallback(() => getProBenefits(), []);
-  const { data: subscription, loading: subLoading } = useAsync(fetchSub);
-  const { data: benefits, loading: benefitsLoading } = useAsync(fetchBenefits);
+export default async function SubscriptionPage() {
+  const [subscription, benefits] = await Promise.all([
+    getSubscription(),
+    getProBenefits(),
+  ]);
 
   return (
     <PageTransition className="flex flex-col min-h-screen pb-24">
@@ -39,42 +35,31 @@ export default function SubscriptionPage() {
               </div>
             </div>
 
-            {subLoading ? (
-              <div className="flex flex-col gap-4 mb-6 relative animate-pulse">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="flex items-center justify-between py-3 border-b border-contrast/5">
-                    <div className="h-4 bg-contrast/10 rounded w-1/3" />
-                    <div className="h-4 bg-contrast/10 rounded w-1/4" />
-                  </div>
-                ))}
+            <div className="flex flex-col gap-4 mb-6 relative">
+              <div className="flex items-center justify-between py-3 border-b border-contrast/5">
+                <div className="flex items-center gap-3 text-secondary">
+                  <Calendar size={18} />
+                  <span className="text-sm">Next billing date</span>
+                </div>
+                <span className="font-bold">{new Date(subscription.nextBillingDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
               </div>
-            ) : subscription && (
-              <div className="flex flex-col gap-4 mb-6 relative">
-                <div className="flex items-center justify-between py-3 border-b border-contrast/5">
-                  <div className="flex items-center gap-3 text-secondary">
-                    <Calendar size={18} />
-                    <span className="text-sm">Next billing date</span>
-                  </div>
-                  <span className="font-bold">{new Date(subscription.nextBillingDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              <div className="flex items-center justify-between py-3 border-b border-contrast/5">
+                <div className="flex items-center gap-3 text-secondary">
+                  <CreditCard size={18} />
+                  <span className="text-sm">Payment method</span>
                 </div>
-                <div className="flex items-center justify-between py-3 border-b border-contrast/5">
-                  <div className="flex items-center gap-3 text-secondary">
-                    <CreditCard size={18} />
-                    <span className="text-sm">Payment method</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold">&bull;&bull;&bull;&bull; {subscription.paymentMethod.last4}</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <div className="flex items-center gap-3 text-secondary">
-                    <Zap size={18} />
-                    <span className="text-sm">Billing cycle</span>
-                  </div>
-                  <span className="font-bold">{subscription.billingCycle === 'monthly' ? 'Monthly' : 'Yearly'} (${subscription.price})</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold">&bull;&bull;&bull;&bull; {subscription.paymentMethod.last4}</span>
                 </div>
               </div>
-            )}
+              <div className="flex items-center justify-between py-3">
+                <div className="flex items-center gap-3 text-secondary">
+                  <Zap size={18} />
+                  <span className="text-sm">Billing cycle</span>
+                </div>
+                <span className="font-bold">{subscription.billingCycle === 'monthly' ? 'Monthly' : 'Yearly'} (${subscription.price})</span>
+              </div>
+            </div>
 
             <div className="flex gap-3 relative">
               <button className="flex-1 bg-premium hover:bg-premium/80 transition-colors text-base font-bold py-3.5 rounded-xl">
@@ -90,23 +75,14 @@ export default function SubscriptionPage() {
         <StaggerItem>
           <h3 className="text-sm font-bold uppercase tracking-wider text-secondary mb-4 px-2">Pro Benefits</h3>
           <div className="bg-surface rounded-[20px] p-5 shadow-sm border border-contrast/5 flex flex-col gap-4">
-            {benefitsLoading ? (
-              [1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="flex items-start gap-3 animate-pulse">
-                  <div className="mt-0.5 w-5 h-5 rounded-full bg-contrast/10 shrink-0" />
-                  <div className="h-4 bg-contrast/10 rounded w-3/4" />
+            {benefits.map((benefit, i) => (
+              <div key={i} className="flex items-start gap-3">
+                <div className="mt-0.5 w-5 h-5 rounded-full bg-premium/10 flex items-center justify-center shrink-0">
+                  <Check size={12} className="text-premium" />
                 </div>
-              ))
-            ) : (
-              benefits?.map((benefit, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <div className="mt-0.5 w-5 h-5 rounded-full bg-premium/10 flex items-center justify-center shrink-0">
-                    <Check size={12} className="text-premium" />
-                  </div>
-                  <span className="text-sm font-medium leading-snug">{benefit}</span>
-                </div>
-              ))
-            )}
+                <span className="text-sm font-medium leading-snug">{benefit}</span>
+              </div>
+            ))}
           </div>
         </StaggerItem>
 

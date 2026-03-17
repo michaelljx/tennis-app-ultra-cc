@@ -50,6 +50,7 @@ export async function getMediaSessions(): Promise<MediaSession[]> {
   if (isMockMode()) return simulateNetwork(mockMediaSessions);
 
   // Uses server client — called from RSC in Phase 3C
+  // Uses browser client — profile/page.tsx (use client) also imports this module
   const { createClient } = await import('@/lib/supabase/client');
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -69,6 +70,7 @@ export async function getMediaSessions(): Promise<MediaSession[]> {
 export async function getMediaVideoUrl(sessionId: string, clipId: string): Promise<string> {
   if (isMockMode()) return simulateNetwork('https://www.w3schools.com/html/mov_bbb.mp4');
 
+  // Uses browser client — profile/page.tsx (use client) also imports this module
   const { createClient } = await import('@/lib/supabase/client');
   const supabase = createClient();
 

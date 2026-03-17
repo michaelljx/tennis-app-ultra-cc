@@ -252,7 +252,8 @@ const mockPostureReport: PostureReport = {
 export async function getWeeklyOverview(): Promise<WeeklyOverview> {
   if (isMockMode()) return simulateNetwork(mockWeeklyOverview);
 
-  // Uses browser client; will switch to server client after Phase 3C RSC conversion
+  // Uses browser client (compatible with both RSC and client components)
+  // Note: data/this-week and data/report/[id] remain use client and import this module
   const { createClient } = await import('@/lib/supabase/client');
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
