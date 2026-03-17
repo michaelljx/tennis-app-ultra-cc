@@ -1,4 +1,4 @@
-import { simulateNetwork } from './_helpers';
+import { simulateNetwork, isMockMode } from './_helpers';
 import type { Notification, NotificationCategory } from '@/types';
 
 const mockNotifications: Notification[] = [
@@ -29,8 +29,45 @@ const mockNotifications: Notification[] = [
 ];
 
 export async function getNotifications(category?: NotificationCategory): Promise<Notification[]> {
-  const filtered = category
-    ? mockNotifications.filter((n) => n.category === category)
-    : mockNotifications;
-  return simulateNetwork(filtered);
+  if (isMockMode()) {
+    const filtered = category
+      ? mockNotifications.filter((n) => n.category === category)
+      : mockNotifications;
+    return simulateNetwork(filtered);
+  }
+
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  let query = supabase
+    .from('notifications')
+    .select('id, category, title, content, is_read, created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (category) {
+    query = query.eq('category', category);
+  }
+
+  const { data } = await query;
+  if (!data) return [];
+
+  type NotifRow = {
+    id: string;
+    category: NotificationCategory;
+    title: string;
+    content: string;
+    is_read: boolean;
+    created_at: string;
+  };
+  return (data as unknown as NotifRow[]).map((n) => ({
+    id: n.id,
+    category: n.category,
+    title: n.title,
+    content: n.content,
+    isRead: n.is_read,
+    createdAt: n.created_at,
+  }));
 }
