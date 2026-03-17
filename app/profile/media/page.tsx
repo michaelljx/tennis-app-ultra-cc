@@ -8,7 +8,7 @@ export default async function MediaCenterPage() {
   const mediaSessions = await getMediaSessions();
 
   return (
-    <PageTransition className="flex flex-col min-h-screen pb-24">
+    <PageTransition className="flex flex-col min-h-screen pb-24 md:pb-8">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-base/80 backdrop-blur-md border-b border-contrast/5 px-4 py-4 flex items-center gap-4">
         <Link href="/profile" className="w-10 h-10 rounded-full bg-surface border border-contrast/5 flex items-center justify-center hover:bg-contrast/5 transition-colors">

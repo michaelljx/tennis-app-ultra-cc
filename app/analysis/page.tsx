@@ -48,7 +48,7 @@ export default function AnalysisPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
           <div>
             <Link href="/upload" className="w-full bg-surface border border-contrast/5 rounded-[24px] p-6 flex flex-col items-center justify-center gap-4 hover:bg-contrast/5 hover:scale-[1.02] transition-all duration-300 group">
               <div className="w-12 h-12 rounded-full bg-contrast/5 flex items-center justify-center group-hover:bg-accent group-hover:text-base transition-colors duration-300">
@@ -76,7 +76,7 @@ export default function AnalysisPage() {
       </div>
 
       {/* Gallery Section */}
-      <div className="p-6 pt-0 pb-24 flex flex-col gap-6">
+      <div className="p-6 pt-0 pb-24 md:pb-8 flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold uppercase tracking-tight">Gallery</h2>
 

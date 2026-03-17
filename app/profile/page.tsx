@@ -47,7 +47,7 @@ export default function ProfilePage() {
   const { data: socialUsers, loading: socialLoading } = useAsync(fetchSocial);
 
   return (
-    <PageTransition className="flex flex-col gap-6 p-4 pb-24">
+    <PageTransition className="flex flex-col gap-6 p-4 pb-24 md:pb-8">
       {/* Header */}
       <StaggerItem>
         <header className="flex justify-between items-center py-2">

@@ -9,7 +9,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-base border-t border-contrast/5 pb-safe z-50">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-base border-t border-contrast/5 pb-safe z-50">
       <div className="flex justify-around items-center h-16 px-4 max-w-md mx-auto">
         <NavItem href="/" icon={<Home size={24} />} isActive={pathname === '/'} label="Home" />
         <NavItem href="/activity" icon={<Calendar size={24} />} isActive={pathname === '/activity'} label="Events" />
