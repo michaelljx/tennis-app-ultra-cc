@@ -1,6 +1,6 @@
 # Tennis App — System Architecture Document
 
-> **Last Updated**: 2026-03-17 | **Phase**: 3 Complete ✅ | **Build Status**: ✅ Passing
+> **Last Updated**: 2026-03-18 | **Phase**: 5 Complete ✅ | **Build Status**: ✅ Passing
 
 ---
 
@@ -32,10 +32,24 @@
 |-------|-----------|-------|
 | **Database + Auth** | @supabase/supabase-js + @supabase/ssr | ✅ Phase 3 完成 |
 
-**Planned (Phase 4+):**
+**Phase 4 新增:**
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| **iOS Frontend** | SwiftUI | Phase 5 |
+| **Responsive Layout** | CSS-first Sidebar + BottomNav | ✅ Phase 4 完成 |
+
+**Phase 5 新增 (iOS):**
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| **iOS Framework** | SwiftUI (iOS 17+) | ✅ Phase 5 完成 |
+| **iOS Backend** | supabase-swift | Mock/Real 双模式 |
+| **iOS Charts** | Swift Charts | 训练数据可视化 |
+| **iOS Cache** | SwiftData (@Model) | 离线缓存（已定义，待集成） |
+| **iOS Health** | HealthKit | 运动数据同步 |
+| **iOS Notifications** | APNs (UserNotifications) | 推送通知 |
+
+**Planned (Phase 6+):**
+| Layer | Technology | Notes |
+|-------|-----------|-------|
 | **CV Algorithm** | MediaPipe (Web) / CoreML (iOS)| Phase 6 / Phase 7 |
 
 ---
@@ -112,7 +126,43 @@ tennis-app-redesign/
 ├── tsconfig.json               # TypeScript 配置
 ├── postcss.config.mjs          # PostCSS 配置
 ├── eslint.config.mjs           # ESLint 9 flat config
-└── package.json                # 依赖管理
+├── package.json                # 依赖管理
+└── ios/                        # SwiftUI iOS 原生应用 ⬅ Phase 5 新增
+    ├── project.yml             # XcodeGen 项目配置
+    └── ACE/
+        ├── ACEApp.swift        # App 入口 + AppDelegate
+        ├── ContentView.swift   # 根视图（Auth 路由）
+        ├── Info.plist          # 隐私描述（Camera/HealthKit/Notifications）
+        ├── ACE.entitlements    # HealthKit + APNs entitlements
+        ├── Models/
+        │   └── Types.swift     # 40+ Codable 类型（对齐 types/index.ts）
+        ├── Services/
+        │   ├── DataService.swift      # 数据访问层（Mock/Supabase 双模式）
+        │   ├── MockData.swift         # Mock 数据
+        │   ├── SupabaseManager.swift  # Supabase 客户端封装
+        │   ├── CacheManager.swift     # SwiftData 离线缓存（已定义，待集成）
+        │   ├── CameraManager.swift    # AVFoundation 相机管理
+        │   ├── HealthKitManager.swift # HealthKit 数据同步
+        │   └── NotificationManager.swift # APNs 推送管理
+        ├── Utils/
+        │   ├── Config.swift    # 环境配置（Mock/Prod 切换）
+        │   ├── Navigation.swift# 导航路由定义
+        │   └── Theme.swift     # 设计令牌（对齐 Web 端 @theme）
+        ├── ViewModels/         # MVVM ViewModel 层
+        │   ├── AuthViewModel.swift
+        │   ├── FeedViewModel.swift
+        │   ├── EventsViewModel.swift
+        │   ├── DataViewModel.swift
+        │   └── ProfileViewModel.swift
+        └── Views/              # SwiftUI 视图层
+            ├── MainTabView.swift      # 5-Tab 主导航
+            ├── Auth/LoginView.swift
+            ├── Home/HomeFeedView.swift
+            ├── Activity/ActivityListView.swift
+            ├── Activity/CreateActivityView.swift
+            ├── Data/DataCenterView.swift
+            ├── AI/AICompanionView.swift
+            └── Profile/ProfileView.swift
 ```
 
 ---
@@ -312,7 +362,7 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
 | **Phase 1** | Code Quality Foundation | ✅ 完成 | TypeScript 契约、组件复用、错误边界、Build 验证通过 |
 | **Phase 2** | Mock Contracts & UI State | ✅ 完成 | 11 个 Service 文件, useAsync Hook, Zustand store, 所有页面异步化, window event 反模式消除 |
 | **Phase 3** | Supabase & RSC (真数据切流) | ✅ 完成 | Supabase SSR 客户端封装, Auth Middleware, Google OAuth, 11 个 Service Mock→Supabase 切换, 3 个 RSC 页面, Server Actions |
-| **Phase 4** | Web 自适应架构完善 | 🔲 待开始 | 解限宽响应式布局与断点支持，桌面端功能闭环 |
-| **Phase 5** | SwiftUI iOS 原生开发 | 🔲 待开始 | 独立 Xcode 项目，全新 SwiftUI UI 开发，复用同源 Supabase DB |
+| **Phase 4** | Web 自适应架构完善 | ✅ 完成 | CSS-first 响应式布局，Sidebar + BottomNav 双模式，md: 断点全覆盖 |
+| **Phase 5** | SwiftUI iOS 原生开发 | ✅ 完成 | 26 个 Swift 文件, MVVM 架构, 40+ Codable 类型, HealthKit + APNs + Camera 集成 |
 | **Phase 6** | 面向 Web 的 CV 分析 | 🔲 待开始 | 独立线程 Web Worker, 隔离跑 MediaPipe 姿态引擎 |
 | **Phase 7** | 面向 iOS 的本地分析 | 🔲 待开始 | iOS Device 高性能原生 CV 算法端点 (Vision / CoreML) |

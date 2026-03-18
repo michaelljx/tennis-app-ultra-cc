@@ -2,7 +2,7 @@
 
 ## Project Status
 
-- **Current Phase**: Phase 4 — Web Responsive Architecture (complete)
+- **Current Phase**: Phase 5 — Native SwiftUI iOS App (complete)
 - **Active Branch**: `develop`
 - **Phase Tracker**: `task.md` (check before any work)
 - **Full Roadmap**: `implementation_plan.md` (7 phases)
