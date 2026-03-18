@@ -1,0 +1,212 @@
+import SwiftUI
+import Charts
+
+struct DataCenterView: View {
+    @StateObject private var viewModel = DataViewModel()
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 20) {
+                    // Header
+                    HStack {
+                        Text("Data Center")
+                            .font(.aceDisplay(28))
+                            .foregroundColor(.acePrimary)
+                        Spacer()
+                    }
+                    .padding(.horizontal)
+
+                    // Weekly Overview Card
+                    if let overview = viewModel.weeklyOverview {
+                        WeeklyOverviewCard(overview: overview)
+                            .padding(.horizontal)
+                    }
+
+                    // Range Selector
+                    HStack(spacing: 8) {
+                        ForEach([DataRange.week, .month, .year], id: \.self) { range in
+                            SortChip(
+                                label: range.rawValue.capitalized,
+                                isSelected: viewModel.selectedRange == range
+                            ) {
+                                viewModel.selectedRange = range
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
+
+                    // Swing Chart
+                    if !viewModel.chartData.isEmpty {
+                        SwingChart(data: viewModel.chartData)
+                            .padding(.horizontal)
+                    }
+
+                    // Recent Sessions
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Recent Sessions")
+                            .font(.aceDisplay(20))
+                            .foregroundColor(.acePrimary)
+                            .padding(.horizontal)
+
+                        ForEach(viewModel.sessions, id: \.id) { session in
+                            SessionRow(session: session)
+                                .padding(.horizontal)
+                        }
+                    }
+                }
+                .padding(.bottom, 100)
+            }
+            .background(Color.aceBase)
+        }
+        .task {
+            await viewModel.loadData()
+        }
+    }
+}
+
+// MARK: - Weekly Overview Card
+
+struct WeeklyOverviewCard: View {
+    let overview: WeeklyOverview
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("This Week")
+                        .font(.aceBody(14))
+                        .foregroundColor(.aceSecondary)
+                    Text("\(overview.totalSwings)")
+                        .font(.aceMono(32, weight: .bold))
+                        .foregroundColor(.acePrimary)
+                    Text("total swings")
+                        .font(.aceBody(13))
+                        .foregroundColor(.aceSecondary)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("Beat")
+                        .font(.aceBody(12))
+                        .foregroundColor(.aceSecondary)
+                    Text("\(overview.percentileBeat)%")
+                        .font(.aceMono(24, weight: .bold))
+                        .foregroundColor(.acePremium)
+                    Text("of players")
+                        .font(.aceBody(12))
+                        .foregroundColor(.aceSecondary)
+                }
+            }
+
+            HStack(spacing: 0) {
+                StatPill(label: "Duration", value: overview.duration, icon: "clock")
+                StatPill(label: "Distance", value: overview.distance, icon: "figure.run")
+                StatPill(label: "Calories", value: overview.calories, icon: "flame")
+            }
+        }
+        .padding(16)
+        .aceCard()
+    }
+}
+
+struct StatPill: View {
+    let label: String
+    let value: String
+    let icon: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.system(size: 14))
+                .foregroundColor(.aceAccent)
+            Text(value)
+                .font(.aceMono(14, weight: .semibold))
+                .foregroundColor(.acePrimary)
+            Text(label)
+                .font(.aceBody(11))
+                .foregroundColor(.aceSecondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Swing Chart (Swift Charts)
+
+struct SwingChart: View {
+    let data: [WeeklyChartDataPoint]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Swing Activity")
+                .font(.aceBody(16, weight: .semibold))
+                .foregroundColor(.acePrimary)
+
+            Chart(data) { point in
+                BarMark(
+                    x: .value("Day", point.day),
+                    y: .value("Swings", point.swings)
+                )
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [.acePremium, .aceAccent],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .cornerRadius(4)
+            }
+            .frame(height: 180)
+            .chartXAxis {
+                AxisMarks(values: .automatic) { _ in
+                    AxisValueLabel()
+                        .foregroundStyle(Color.aceSecondary)
+                }
+            }
+            .chartYAxis {
+                AxisMarks(values: .automatic) { _ in
+                    AxisValueLabel()
+                        .foregroundStyle(Color.aceSecondary)
+                    AxisGridLine()
+                        .foregroundStyle(Color.aceSurface)
+                }
+            }
+        }
+        .padding(16)
+        .aceCard()
+    }
+}
+
+// MARK: - Session Row
+
+struct SessionRow: View {
+    let session: SessionCardData
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: URL(string: session.image)) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                RoundedRectangle(cornerRadius: 10).fill(Color.aceSurface)
+            }
+            .frame(width: 56, height: 56)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(session.type)
+                    .font(.aceBody(15, weight: .medium))
+                    .foregroundColor(.acePrimary)
+                Text("\(session.date) · \(session.duration)")
+                    .font(.aceBody(13))
+                    .foregroundColor(.aceSecondary)
+            }
+
+            Spacer()
+
+            Text("\(session.score)")
+                .font(.aceMono(20, weight: .bold))
+                .foregroundColor(.acePremium)
+        }
+        .padding(14)
+        .aceCard()
+    }
+}

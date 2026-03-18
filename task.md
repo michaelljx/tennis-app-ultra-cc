@@ -57,10 +57,30 @@
 - [x] R4: 移动端布局零回归——`max-w-md mx-auto` 在 mobile 断点完整保留
 
 ## Phase 5: Native SwiftUI iOS App
-- [ ] 5.1 Initialize isolated Xcode workspace & MVVM folders
-- [ ] 5.2 Supabase Swift SDK linkage
-- [ ] 5.3 iOS Native UI Components development replicating Web layout designs
-- [ ] 5.4 Native Integrations: Sign In with Apple, APNs, HealthKit
+
+### Phase 5a: Foundation ✅ completed
+- [x] 5a.1 初始化 SwiftUI 项目 + SPM 配置 (`ios/ACE.xcodeproj` via XcodeGen)
+- [x] 5a.2 MVVM 目录结构搭建 (`Models/Views/ViewModels/Services/Utils/`)
+- [x] 5a.3 Supabase Swift SDK 集成 + 环境配置 (`SupabaseManager.swift`, `Config.swift`)
+- [x] 5a.4 Auth: Sign In with Apple + Supabase Auth (`LoginView.swift`, `AuthViewModel.swift`)
+- [x] 5a.5 Swift 类型契约对齐 `types/index.ts` (`Models/Types.swift` — 40+ Codable structs)
+- [x] 5a.6 DataService 基础封装 Mock/Real 双模 (`DataService.swift`, `MockData.swift`)
+
+### Phase 5b: UI Parity
+- [x] 5b.1 设计系统：暗色金棕 SwiftUI 主题 (`Utils/Theme.swift` — Color/Font extensions)
+- [x] 5b.2 TabView 5-tab 导航架构 (`MainTabView.swift`, `Utils/Navigation.swift`)
+- [x] 5b.3 首页 Social Feed (`HomeFeedView.swift` — 列表/点赞/下拉刷新)
+- [x] 5b.4 活动列表 + 创建活动 (`ActivityListView.swift`, `CreateActivityView.swift`)
+- [x] 5b.5 数据中心 Swift Charts (`DataCenterView.swift` — 周数据图表 + 训练报告)
+- [x] 5b.6 个人中心 (`ProfileView.swift` — 个人信息/统计/订阅管理)
+- [x] 5b.7 AI Companion 聊天面板 Mock (`AICompanionView.swift` — 聊天 UI + Mock 回复)
+
+### Phase 5c: Native Integration
+- [ ] 5c.1 APNs 推送配置 + 远程通知
+- [ ] 5c.2 HealthKit 心率/卡路里读取
+- [ ] 5c.3 相册/相机权限 + 原生拍摄入口
+- [ ] 5c.4 离线缓存策略 (SwiftData)
+- [ ] 5c.5 App Store 审核准备
 
 ## Phase 6: Web Computer Vision (MediaPipe)
 - [ ] 6.1 Set up Web Workers for computation offloading
