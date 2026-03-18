@@ -8,20 +8,36 @@ struct DataCenterView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    // Header
+                    // Header with Export
                     HStack {
                         Text("Data Center")
                             .font(.aceDisplay(28))
                             .foregroundColor(.acePrimary)
                         Spacer()
+                        ShareLink(item: "ACE Tennis Data Export") {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.system(size: 16))
+                                .foregroundColor(.aceSecondary)
+                                .frame(width: 36, height: 36)
+                                .background(Color.aceSurface)
+                                .clipShape(Circle())
+                        }
                     }
                     .padding(.horizontal)
 
-                    // Weekly Overview Card
+                    // Weekly Overview Card — tappable → DataDetailView
                     if let overview = viewModel.weeklyOverview {
-                        WeeklyOverviewCard(overview: overview)
-                            .padding(.horizontal)
+                        NavigationLink {
+                            DataDetailView()
+                        } label: {
+                            WeeklyOverviewCard(overview: overview)
+                        }
+                        .padding(.horizontal)
                     }
+
+                    // AI Insights Section
+                    AIInsightsSection()
+                        .padding(.horizontal)
 
                     // Range Selector
                     HStack(spacing: 8) {
@@ -46,7 +62,7 @@ struct DataCenterView: View {
                     HealthKitCard()
                         .padding(.horizontal)
 
-                    // Recent Sessions
+                    // Recent Sessions — tappable → TrainingReportView
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Recent Sessions")
                             .font(.aceDisplay(20))
@@ -54,8 +70,12 @@ struct DataCenterView: View {
                             .padding(.horizontal)
 
                         ForEach(viewModel.sessions, id: \.id) { session in
-                            SessionRow(session: session)
-                                .padding(.horizontal)
+                            NavigationLink {
+                                TrainingReportView(session: session)
+                            } label: {
+                                SessionRow(session: session)
+                            }
+                            .padding(.horizontal)
                         }
                     }
                 }
@@ -66,6 +86,55 @@ struct DataCenterView: View {
         .task {
             await viewModel.loadData()
         }
+    }
+}
+
+// MARK: - AI Insights Section
+
+struct AIInsightsSection: View {
+    private let insights: [(id: String, title: String, description: String, icon: String, improvement: Int)] = [
+        ("1", "Forehand Power", "Your average forehand speed increased this week", "arrow.up.right", 12),
+        ("2", "Serve Accuracy", "First serve placement trending upward", "bolt.fill", 8),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Image(systemName: "sparkles")
+                    .foregroundColor(.acePremium)
+                Text("AI Insights")
+                    .font(.aceBody(16, weight: .semibold))
+                    .foregroundColor(.acePrimary)
+            }
+
+            ForEach(insights, id: \.id) { insight in
+                HStack(spacing: 12) {
+                    Image(systemName: insight.icon)
+                        .font(.system(size: 16))
+                        .foregroundColor(.acePremium)
+                        .frame(width: 36, height: 36)
+                        .background(Color.acePremium.opacity(0.15))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(insight.title)
+                            .font(.aceBody(14, weight: .semibold))
+                            .foregroundColor(.acePrimary)
+                        Text(insight.description)
+                            .font(.aceBody(12))
+                            .foregroundColor(.aceSecondary)
+                    }
+
+                    Spacer()
+
+                    Text("+\(insight.improvement)%")
+                        .font(.aceMono(14, weight: .bold))
+                        .foregroundColor(.aceSuccess)
+                }
+            }
+        }
+        .padding(16)
+        .aceCard()
     }
 }
 
@@ -106,6 +175,17 @@ struct WeeklyOverviewCard: View {
                 StatPill(label: "Duration", value: overview.duration, icon: "clock")
                 StatPill(label: "Distance", value: overview.distance, icon: "figure.run")
                 StatPill(label: "Calories", value: overview.calories, icon: "flame")
+            }
+
+            // Chevron hint for navigation
+            HStack {
+                Spacer()
+                Text("View Details")
+                    .font(.aceBody(12))
+                    .foregroundColor(.aceSecondary)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10))
+                    .foregroundColor(.aceSecondary)
             }
         }
         .padding(16)
@@ -261,9 +341,14 @@ struct SessionRow: View {
 
             Spacer()
 
-            Text("\(session.score)")
-                .font(.aceMono(20, weight: .bold))
-                .foregroundColor(.acePremium)
+            HStack(spacing: 4) {
+                Text("\(session.score)")
+                    .font(.aceMono(20, weight: .bold))
+                    .foregroundColor(.acePremium)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12))
+                    .foregroundColor(.aceSecondary)
+            }
         }
         .padding(14)
         .aceCard()

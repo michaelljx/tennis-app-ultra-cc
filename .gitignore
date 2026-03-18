@@ -6,3 +6,7 @@ coverage/
 .env*
 !.env.example
 .worktrees/
+public/mediapipe/
+ios/ACE.xcodeproj/project.xcworkspace/xcuserdata/
+ios/ACE.xcodeproj/xcuserdata/
+tsconfig.tsbuildinfo

@@ -21,8 +21,8 @@ struct MainTabView: View {
                         Label(TabItem.events.label, systemImage: TabItem.events.iconName)
                     }
 
-                // Analyze tab — opens AI companion overlay
-                Color.clear
+                // Central tab — Record/Analysis entry (matches web design)
+                AnalysisView()
                     .tag(TabItem.analyze)
                     .tabItem {
                         Label(TabItem.analyze.label, systemImage: TabItem.analyze.iconName)
@@ -41,12 +41,16 @@ struct MainTabView: View {
                     }
             }
             .tint(.acePremium)
-            .onChange(of: selectedTab) { _, newValue in
-                if newValue == .analyze {
-                    showAICompanion = true
-                    // Reset to previous tab since analyze is an action
-                    selectedTab = .home
+
+            // AI Floating Button — global overlay (bottom-right, above tab bar)
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    AIFloatingButton(showAICompanion: $showAICompanion)
                 }
+                .padding(.trailing, 16)
+                .padding(.bottom, 90)
             }
 
             // AI Companion overlay

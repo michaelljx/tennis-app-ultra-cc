@@ -3,6 +3,18 @@ import SwiftUI
 struct ProfileView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @StateObject private var viewModel = ProfileViewModel()
+    @State private var selectedProfileTab: ProfileTab = .posts
+    @State private var showSocialModal: SocialModalType?
+
+    enum ProfileTab: String, CaseIterable {
+        case posts = "Posts"
+        case records = "Records"
+    }
+
+    enum SocialModalType: String, Identifiable {
+        case following, followers, friends
+        var id: String { rawValue }
+    }
 
     var body: some View {
         NavigationStack {
@@ -13,20 +25,22 @@ struct ProfileView: View {
                         ProfileHeaderCard(user: user)
                             .padding(.horizontal)
 
-                        // Stats Grid
+                        // Social Stats — tappable
                         HStack(spacing: 12) {
-                            ProfileStat(value: "\(user.followingCount)", label: "Following")
-                            ProfileStat(value: "\(user.followersCount)", label: "Followers")
-                            ProfileStat(value: "\(user.friendsCount)", label: "Friends")
+                            Button { showSocialModal = .following } label: {
+                                ProfileStat(value: "\(user.followingCount)", label: "Following")
+                            }
+                            Button { showSocialModal = .followers } label: {
+                                ProfileStat(value: "\(user.followersCount)", label: "Followers")
+                            }
+                            Button { showSocialModal = .friends } label: {
+                                ProfileStat(value: "\(user.friendsCount)", label: "Friends")
+                            }
                         }
                         .padding(.horizontal)
 
                         // Activity Stats
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Activity")
-                                .font(.aceDisplay(20))
-                                .foregroundColor(.acePrimary)
-
                             HStack(spacing: 12) {
                                 ActivityStatCard(
                                     icon: "tennisball.fill",
@@ -47,11 +61,55 @@ struct ProfileView: View {
                         }
                         .padding(.horizontal)
 
-                        // Subscription
+                        // Activity Streak Calendar
+                        ActivityStreakView(
+                            weekStreak: user.weekStreak,
+                            activeDayIndices: generateMockActiveDays()
+                        )
+                        .padding(.horizontal)
+
+                        // Subscription — tappable → SubscriptionView
                         if let plan = user.subscriptionPlan {
-                            SubscriptionCard(plan: plan)
-                                .padding(.horizontal)
+                            NavigationLink {
+                                SubscriptionView(plan: plan)
+                            } label: {
+                                SubscriptionCard(plan: plan)
+                            }
+                            .padding(.horizontal)
                         }
+
+                        // Posts / Records Tab
+                        VStack(spacing: 0) {
+                            HStack(spacing: 0) {
+                                ForEach(ProfileTab.allCases, id: \.self) { tab in
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) {
+                                            selectedProfileTab = tab
+                                        }
+                                    } label: {
+                                        VStack(spacing: 6) {
+                                            Text(tab.rawValue)
+                                                .font(.aceBody(15, weight: selectedProfileTab == tab ? .semibold : .regular))
+                                                .foregroundColor(selectedProfileTab == tab ? .acePrimary : .aceSecondary)
+                                            Rectangle()
+                                                .fill(selectedProfileTab == tab ? Color.acePremium : Color.clear)
+                                                .frame(height: 2)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal)
+
+                            if selectedProfileTab == .posts {
+                                PostsGridView()
+                                    .padding(.top, 12)
+                            } else {
+                                RecordsListView()
+                                    .padding(.top, 12)
+                            }
+                        }
+
                     } else if viewModel.isLoading {
                         ProgressView()
                             .tint(.acePremium)
@@ -79,9 +137,222 @@ struct ProfileView: View {
                 .padding(.bottom, 100)
             }
             .background(Color.aceBase)
+            .sheet(item: $showSocialModal) { modalType in
+                SocialListModal(type: modalType)
+                    .presentationDetents([.medium, .large])
+            }
         }
         .task {
             await viewModel.loadProfile()
+        }
+    }
+
+    private func generateMockActiveDays() -> [Int] {
+        // Generate ~45 active days spread across 52 weeks
+        var indices: [Int] = []
+        for week in 0..<52 {
+            let daysActive = week > 40 ? Int.random(in: 2...5) : Int.random(in: 0...3)
+            for _ in 0..<daysActive {
+                let day = Int.random(in: 0..<7)
+                indices.append(week * 7 + day)
+            }
+        }
+        return Array(Set(indices))
+    }
+}
+
+// MARK: - Posts Grid (3-column image grid)
+
+struct PostsGridView: View {
+    private let columns = [
+        GridItem(.flexible(), spacing: 4),
+        GridItem(.flexible(), spacing: 4),
+        GridItem(.flexible(), spacing: 4),
+    ]
+
+    private let mockImages = (1...9).map { "post-\($0)" }
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: 4) {
+            ForEach(mockImages, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.aceSurface)
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay(
+                        Image(systemName: "photo")
+                            .font(.system(size: 20))
+                            .foregroundColor(.aceSecondary)
+                    )
+            }
+        }
+        .padding(.horizontal)
+    }
+}
+
+// MARK: - Records List (MediaFeedCard style)
+
+struct RecordsListView: View {
+    private let mockRecords: [(id: String, date: String, duration: String, type: String, shots: Int)] = [
+        ("r1", "Mar 18, 2026", "1h 20m", "Singles Match", 342),
+        ("r2", "Mar 16, 2026", "45m", "Training", 186),
+        ("r3", "Mar 14, 2026", "1h 45m", "Doubles Match", 428),
+    ]
+
+    var body: some View {
+        LazyVStack(spacing: 12) {
+            ForEach(mockRecords, id: \.id) { record in
+                VStack(alignment: .leading, spacing: 10) {
+                    // Header
+                    HStack {
+                        Text(record.date)
+                            .font(.aceMono(12, weight: .medium))
+                            .foregroundColor(.aceSecondary)
+                            .textCase(.uppercase)
+                            .tracking(1)
+                        Spacer()
+                        Text(record.duration)
+                            .font(.aceMono(12))
+                            .foregroundColor(.aceSecondary)
+                        Text("·")
+                            .foregroundColor(.aceSecondary)
+                        Text(record.type)
+                            .font(.aceMono(12))
+                            .foregroundColor(.aceSecondary)
+                            .textCase(.uppercase)
+                    }
+
+                    // Player Info
+                    HStack(spacing: 10) {
+                        Text("ML")
+                            .font(.aceMono(14, weight: .bold))
+                            .foregroundColor(.acePrimary)
+                            .frame(width: 36, height: 36)
+                            .background(Color.aceSurface)
+                            .clipShape(Circle())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Michael Liu")
+                                .font(.aceBody(14, weight: .medium))
+                                .foregroundColor(.acePrimary)
+                            HStack(spacing: 8) {
+                                Label("4.2 km", systemImage: "figure.run")
+                                Label("580 cal", systemImage: "flame")
+                            }
+                            .font(.aceBody(11))
+                            .foregroundColor(.aceSecondary)
+                        }
+
+                        Spacer()
+
+                        Text("\(record.shots) shots")
+                            .font(.aceMono(13, weight: .semibold))
+                            .foregroundColor(.acePremium)
+                    }
+
+                    // Mock video clips row
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(0..<3, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.aceSurface)
+                                    .frame(width: 140, height: 80)
+                                    .overlay(
+                                        Image(systemName: "play.circle.fill")
+                                            .font(.system(size: 20))
+                                            .foregroundColor(.acePrimary.opacity(0.6))
+                                    )
+                            }
+                        }
+                    }
+                }
+                .padding(14)
+                .aceCard()
+                .padding(.horizontal)
+            }
+        }
+    }
+}
+
+// MARK: - Social List Modal
+
+struct SocialListModal: View {
+    let type: ProfileView.SocialModalType
+    @Environment(\.dismiss) private var dismiss
+
+    private let mockUsers: [(id: String, name: String, ntrp: String)] = [
+        ("u1", "David W.", "NTRP 4.5"),
+        ("u2", "Sarah J.", "NTRP 3.5"),
+        ("u3", "Coach Li", "NTRP 5.0"),
+        ("u4", "Mike R.", "NTRP 4.0"),
+        ("u5", "Emily C.", "NTRP 3.0"),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(spacing: 10) {
+                    ForEach(mockUsers, id: \.id) { user in
+                        HStack(spacing: 12) {
+                            Circle()
+                                .fill(Color.aceSurface)
+                                .frame(width: 44, height: 44)
+                                .overlay(
+                                    Text(String(user.name.prefix(1)))
+                                        .font(.aceBody(16, weight: .semibold))
+                                        .foregroundColor(.acePrimary)
+                                )
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(user.name)
+                                    .font(.aceBody(15, weight: .medium))
+                                    .foregroundColor(.acePrimary)
+                                Text(user.ntrp)
+                                    .font(.aceBody(13))
+                                    .foregroundColor(.aceSecondary)
+                            }
+
+                            Spacer()
+
+                            if type == .following || type == .friends {
+                                Button {
+                                    // Unfollow / Remove
+                                } label: {
+                                    Text(type == .friends ? "Friend" : "Following")
+                                        .font(.aceBody(12, weight: .medium))
+                                        .foregroundColor(.aceSecondary)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background(Color.aceSurface)
+                                        .clipShape(Capsule())
+                                }
+                            } else {
+                                Button {
+                                    // Follow back
+                                } label: {
+                                    Text("Follow")
+                                        .font(.aceBody(12, weight: .semibold))
+                                        .foregroundColor(.aceBlack)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background(Color.acePremium)
+                                        .clipShape(Capsule())
+                                }
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                }
+                .padding(.vertical)
+            }
+            .background(Color.aceBase)
+            .navigationTitle(type.rawValue.capitalized)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.acePremium)
+                }
+            }
         }
     }
 }
@@ -207,9 +478,14 @@ struct SubscriptionCard: View {
                     .font(.aceMono(16, weight: .semibold))
                     .foregroundColor(.acePrimary)
                 Spacer()
-                Text("Next: \(plan.nextBillingDate)")
-                    .font(.aceBody(12))
-                    .foregroundColor(.aceSecondary)
+                HStack(spacing: 4) {
+                    Text("Manage")
+                        .font(.aceBody(12))
+                        .foregroundColor(.aceSecondary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10))
+                        .foregroundColor(.aceSecondary)
+                }
             }
 
             HStack(spacing: 6) {

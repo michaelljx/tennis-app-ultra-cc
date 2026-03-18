@@ -3,20 +3,45 @@ import SwiftUI
 struct ActivityListView: View {
     @StateObject private var viewModel = EventsViewModel()
     @State private var showCreateEvent = false
+    @State private var showMyEvents = false
+    @State private var showSearch = false
+    @State private var showMapExplore = false
+    @State private var searchText = ""
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    // Header
-                    HStack {
+                    // Header with action buttons
+                    HStack(spacing: 10) {
                         Text("Events")
                             .font(.aceDisplay(28))
                             .foregroundColor(.acePrimary)
                         Spacer()
-                        Button {
-                            showCreateEvent = true
-                        } label: {
+
+                        // My Events button
+                        Button { showMyEvents = true } label: {
+                            Text("MY")
+                                .font(.aceMono(11, weight: .bold))
+                                .foregroundColor(.aceBlack)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(Color.acePremium)
+                                .clipShape(Capsule())
+                        }
+
+                        // Search
+                        Button { showSearch = true } label: {
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 16))
+                                .foregroundColor(.acePrimary)
+                                .frame(width: 36, height: 36)
+                                .background(Color.aceSurface)
+                                .clipShape(Circle())
+                        }
+
+                        // Create
+                        Button { showCreateEvent = true } label: {
                             Image(systemName: "plus")
                                 .font(.system(size: 18, weight: .semibold))
                                 .foregroundColor(.aceBlack)
@@ -24,6 +49,32 @@ struct ActivityListView: View {
                                 .background(Color.acePremium)
                                 .clipShape(Circle())
                         }
+                    }
+                    .padding(.horizontal)
+
+                    // Explore Map Button
+                    Button { showMapExplore = true } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Explore Nearby")
+                                    .font(.aceBody(16, weight: .semibold))
+                                    .foregroundColor(.acePrimary)
+                                Text("Find courts and players near you")
+                                    .font(.aceBody(13))
+                                    .foregroundColor(.aceSecondary)
+                            }
+                            Spacer()
+                            Image(systemName: "map.fill")
+                                .font(.system(size: 22))
+                                .foregroundColor(.acePremium)
+                        }
+                        .padding(14)
+                        .background(Color.acePremium.opacity(0.08))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.acePremium.opacity(0.15), lineWidth: 1)
+                        )
                     }
                     .padding(.horizontal)
 
@@ -42,10 +93,10 @@ struct ActivityListView: View {
                         .padding(.horizontal)
                     }
 
-                    // Type Filter
+                    // Type Filter (now includes TRAINING)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            ForEach(["ALL", "SINGLE", "DOUBLES"], id: \.self) { type in
+                            ForEach(["ALL", "SINGLE", "DOUBLES", "TRAINING"], id: \.self) { type in
                                 SortChip(
                                     label: type == "ALL" ? "All" : type.capitalized,
                                     isSelected: viewModel.selectedType == type
@@ -70,24 +121,6 @@ struct ActivityListView: View {
                         }
                         .padding(.horizontal)
                     }
-
-                    // My Events Section
-                    if !viewModel.myInitiatedEvents.isEmpty || !viewModel.myJoinedEvents.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("My Events")
-                                .font(.aceDisplay(22))
-                                .foregroundColor(.acePrimary)
-                                .padding(.horizontal)
-
-                            ForEach(viewModel.myInitiatedEvents) { event in
-                                MyEventRow(event: event)
-                            }
-                            ForEach(viewModel.myJoinedEvents) { event in
-                                MyEventRow(event: event)
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
                 }
                 .padding(.bottom, 100)
             }
@@ -95,9 +128,199 @@ struct ActivityListView: View {
             .sheet(isPresented: $showCreateEvent) {
                 CreateActivityView(viewModel: viewModel)
             }
+            .sheet(isPresented: $showMyEvents) {
+                MyEventsModal(
+                    initiatedEvents: viewModel.myInitiatedEvents,
+                    joinedEvents: viewModel.myJoinedEvents
+                )
+                .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showSearch) {
+                SearchSheet(searchText: $searchText)
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showMapExplore) {
+                MapExploreView()
+                    .presentationDetents([.large])
+            }
         }
         .task {
             await viewModel.loadEvents()
+        }
+    }
+}
+
+// MARK: - My Events Modal
+
+struct MyEventsModal: View {
+    let initiatedEvents: [MyEvent]
+    let joinedEvents: [MyEvent]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 20) {
+                    if !initiatedEvents.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Initiated")
+                                .font(.aceBody(14, weight: .semibold))
+                                .foregroundColor(.aceSecondary)
+                                .padding(.horizontal)
+
+                            ForEach(initiatedEvents) { event in
+                                MyEventRow(event: event)
+                                    .padding(.horizontal)
+                            }
+                        }
+                    }
+
+                    if !joinedEvents.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Joined")
+                                .font(.aceBody(14, weight: .semibold))
+                                .foregroundColor(.aceSecondary)
+                                .padding(.horizontal)
+
+                            ForEach(joinedEvents) { event in
+                                MyEventRow(event: event)
+                                    .padding(.horizontal)
+                            }
+                        }
+                    }
+                }
+                .padding(.vertical)
+            }
+            .background(Color.aceBase)
+            .navigationTitle("My Events")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.acePremium)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Search Sheet
+
+struct SearchSheet: View {
+    @Binding var searchText: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.aceSecondary)
+                    TextField("Search events, players...", text: $searchText)
+                        .font(.aceBody(15))
+                        .foregroundColor(.acePrimary)
+                }
+                .padding(12)
+                .background(Color.aceSurface)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal)
+
+                if searchText.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 32))
+                            .foregroundColor(.aceSecondary)
+                        Text("Search for events or players")
+                            .font(.aceBody(15))
+                            .foregroundColor(.aceSecondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+
+                Spacer()
+            }
+            .background(Color.aceBase)
+            .navigationTitle("Search")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                        .foregroundColor(.aceSecondary)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Map Explore View
+
+struct MapExploreView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private let nearbyCourts = [
+        ("Chaoyang Tennis Center", "2.5 km", 3),
+        ("Olympic Forest Park", "5.2 km", 1),
+        ("Workers Stadium", "1.2 km", 2),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                // Mock Map Area
+                ZStack {
+                    Color.aceSurface
+                    VStack(spacing: 8) {
+                        Image(systemName: "map")
+                            .font(.system(size: 40))
+                            .foregroundColor(.aceSecondary)
+                        Text("Map View")
+                            .font(.aceBody(15))
+                            .foregroundColor(.aceSecondary)
+                    }
+                }
+                .frame(height: 300)
+
+                // Nearby Courts List
+                ScrollView {
+                    VStack(spacing: 10) {
+                        ForEach(nearbyCourts, id: \.0) { court in
+                            HStack(spacing: 12) {
+                                Image(systemName: "mappin.circle.fill")
+                                    .font(.system(size: 24))
+                                    .foregroundColor(.aceAccent)
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(court.0)
+                                        .font(.aceBody(15, weight: .medium))
+                                        .foregroundColor(.acePrimary)
+                                    Text(court.1)
+                                        .font(.aceBody(13))
+                                        .foregroundColor(.aceSecondary)
+                                }
+
+                                Spacer()
+
+                                Text("\(court.2) active")
+                                    .font(.aceMono(12))
+                                    .foregroundColor(.aceSuccess)
+                            }
+                            .padding(14)
+                            .aceCard()
+                            .padding(.horizontal)
+                        }
+                    }
+                    .padding(.vertical)
+                }
+            }
+            .background(Color.aceBase)
+            .navigationTitle("Explore")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                        .foregroundColor(.aceSecondary)
+                }
+            }
         }
     }
 }
@@ -168,6 +391,19 @@ struct EventCard: View {
                 Text(event.spots)
                     .font(.aceMono(13))
                     .foregroundColor(.aceSecondary)
+
+                // Join button
+                Button {
+                    // Join action
+                } label: {
+                    Text("Join")
+                        .font(.aceBody(13, weight: .semibold))
+                        .foregroundColor(.aceBlack)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background(Color.acePremium)
+                        .clipShape(Capsule())
+                }
             }
         }
         .padding(16)

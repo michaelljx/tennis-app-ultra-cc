@@ -18,7 +18,7 @@ enum TabItem: Int, CaseIterable, Identifiable {
         switch self {
         case .home: return "Home"
         case .events: return "Events"
-        case .analyze: return "Analyze"
+        case .analyze: return "Record"
         case .data: return "Data"
         case .profile: return "My"
         }
