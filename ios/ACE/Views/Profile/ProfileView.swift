@@ -58,6 +58,10 @@ struct ProfileView: View {
                             .padding(.top, 60)
                     }
 
+                    // Settings & Permissions
+                    SettingsSection()
+                        .padding(.horizontal)
+
                     // Sign Out
                     Button {
                         Task { await authViewModel.signOut() }
@@ -218,5 +222,105 @@ struct SubscriptionCard: View {
         }
         .padding(16)
         .aceCard()
+    }
+}
+
+// MARK: - Settings Section
+
+struct SettingsSection: View {
+    @StateObject private var notificationManager = NotificationManager.shared
+    @StateObject private var healthKit = HealthKitManager.shared
+    @State private var showCamera = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Settings")
+                .font(.aceDisplay(20))
+                .foregroundColor(.acePrimary)
+
+            // Notifications
+            SettingsRow(
+                icon: "bell.fill",
+                iconColor: .aceAccent,
+                title: "Push Notifications",
+                status: notificationManager.isAuthorized ? "Enabled" : "Disabled"
+            ) {
+                Task { await notificationManager.requestAuthorization() }
+            }
+
+            // HealthKit
+            SettingsRow(
+                icon: "heart.fill",
+                iconColor: .aceError,
+                title: "HealthKit",
+                status: healthKit.isAuthorized ? "Connected" : "Not Connected"
+            ) {
+                Task { await healthKit.requestAuthorization() }
+            }
+
+            // Camera
+            SettingsRow(
+                icon: "camera.fill",
+                iconColor: .acePremium,
+                title: "Camera",
+                status: "Open"
+            ) {
+                showCamera = true
+            }
+
+            // Test Notification (dev only)
+            if AppConfig.useMock {
+                SettingsRow(
+                    icon: "bell.badge.fill",
+                    iconColor: .aceSuccess,
+                    title: "Send Test Notification",
+                    status: ""
+                ) {
+                    notificationManager.sendTestNotification()
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraCaptureView()
+        }
+    }
+}
+
+struct SettingsRow: View {
+    let icon: String
+    let iconColor: Color
+    let title: String
+    let status: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 16))
+                    .foregroundColor(iconColor)
+                    .frame(width: 32, height: 32)
+                    .background(iconColor.opacity(0.15))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                Text(title)
+                    .font(.aceBody(15))
+                    .foregroundColor(.acePrimary)
+
+                Spacer()
+
+                if !status.isEmpty {
+                    Text(status)
+                        .font(.aceBody(13))
+                        .foregroundColor(.aceSecondary)
+                }
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12))
+                    .foregroundColor(.aceSecondary)
+            }
+            .padding(14)
+            .aceCard()
+        }
     }
 }

@@ -42,6 +42,10 @@ struct DataCenterView: View {
                             .padding(.horizontal)
                     }
 
+                    // HealthKit Live Data
+                    HealthKitCard()
+                        .padding(.horizontal)
+
                     // Recent Sessions
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Recent Sessions")
@@ -169,6 +173,61 @@ struct SwingChart: View {
                     AxisGridLine()
                         .foregroundStyle(Color.aceSurface)
                 }
+            }
+        }
+        .padding(16)
+        .aceCard()
+    }
+}
+
+// MARK: - HealthKit Card
+
+struct HealthKitCard: View {
+    @StateObject private var healthKit = HealthKitManager.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "heart.fill")
+                    .foregroundColor(.aceError)
+                Text("Health Data")
+                    .font(.aceBody(16, weight: .semibold))
+                    .foregroundColor(.acePrimary)
+                Spacer()
+
+                if !healthKit.isAuthorized {
+                    Button("Connect") {
+                        Task { await healthKit.requestAuthorization() }
+                    }
+                    .font(.aceBody(13, weight: .medium))
+                    .foregroundColor(.acePremium)
+                }
+            }
+
+            if healthKit.isAuthorized {
+                HStack(spacing: 0) {
+                    if let hr = healthKit.latestHeartRate {
+                        StatPill(label: "Heart Rate", value: "\(Int(hr)) bpm", icon: "heart.fill")
+                    } else {
+                        StatPill(label: "Heart Rate", value: "—", icon: "heart.fill")
+                    }
+
+                    if let cal = healthKit.todayCalories {
+                        StatPill(label: "Calories", value: "\(Int(cal))", icon: "flame.fill")
+                    } else {
+                        StatPill(label: "Calories", value: "—", icon: "flame.fill")
+                    }
+
+                    if let mins = healthKit.todayActiveMinutes {
+                        StatPill(label: "Active", value: "\(Int(mins))m", icon: "figure.run")
+                    } else {
+                        StatPill(label: "Active", value: "—", icon: "figure.run")
+                    }
+                }
+            } else {
+                Text("Connect HealthKit to see real-time heart rate and calorie data")
+                    .font(.aceBody(13))
+                    .foregroundColor(.aceSecondary)
             }
         }
         .padding(16)

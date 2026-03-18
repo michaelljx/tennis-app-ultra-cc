@@ -22,6 +22,20 @@
 	<string>1</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>ACE uses your camera to capture tennis session photos and record training videos for analysis.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>ACE uses your health data to display heart rate and calorie information in your training reports.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>ACE records your tennis workout data to track your training progress.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>ACE saves captured photos and training highlights to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ACE accesses your photo library to save captured training photos and import media.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

@@ -75,12 +75,12 @@
 - [x] 5b.6 个人中心 (`ProfileView.swift` — 个人信息/统计/订阅管理)
 - [x] 5b.7 AI Companion 聊天面板 Mock (`AICompanionView.swift` — 聊天 UI + Mock 回复)
 
-### Phase 5c: Native Integration
-- [ ] 5c.1 APNs 推送配置 + 远程通知
-- [ ] 5c.2 HealthKit 心率/卡路里读取
-- [ ] 5c.3 相册/相机权限 + 原生拍摄入口
-- [ ] 5c.4 离线缓存策略 (SwiftData)
-- [ ] 5c.5 App Store 审核准备
+### Phase 5c: Native Integration ✅ completed
+- [x] 5c.1 APNs 推送配置 + 远程通知 (`NotificationManager.swift`, `AppDelegate`, `UIBackgroundModes`)
+- [x] 5c.2 HealthKit 心率/卡路里读取 (`HealthKitManager.swift`, `HealthKitCard` in DataCenter)
+- [x] 5c.3 相册/相机权限 + 原生拍摄入口 (`CameraManager.swift`, `CameraCaptureView`)
+- [x] 5c.4 离线缓存策略 SwiftData (`CacheManager.swift` — 4 @Model types + read/write/clear)
+- [x] 5c.5 App Store 审核准备 (`Info.plist` 5 项 NS*UsageDescription + entitlements + background modes)
 
 ## Phase 6: Web Computer Vision (MediaPipe)
 - [ ] 6.1 Set up Web Workers for computation offloading

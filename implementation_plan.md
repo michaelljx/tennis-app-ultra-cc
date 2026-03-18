@@ -107,12 +107,12 @@
 - 个人中心（信息/统计/订阅管理）
 - AI Companion 聊天面板（Mock 回复 + 动画）
 
-### 5c: 原生能力集成（待执行）
-- APNs 推送配置 + 远程通知
-- HealthKit 心率/卡路里读取
-- 相册/相机权限 + 原生拍摄入口
-- 离线缓存策略 (SwiftData)
-- App Store 审核准备
+### 5c: 原生能力集成 ✅ completed
+- APNs 推送配置 + AppDelegate + 远程通知 (background mode)
+- HealthKit 心率/卡路里/活动时间读取 + HealthKitCard 实时展示
+- 相册/相机权限 + 原生拍摄入口 (AVCaptureSession + PhotosUI)
+- 离线缓存策略 SwiftData (4 个 @Model: Session/Event/Feed/Chart)
+- App Store 审核准备 (5 项隐私描述 + entitlements + background modes)
 
 ---
 

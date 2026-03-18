@@ -38,6 +38,12 @@ targets:
         product: Supabase
       - package: Supabase
         product: Auth
+    entitlements:
+      path: ACE/ACE.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        aps-environment: development
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -52,3 +58,10 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes:
+          - remote-notification
+        NSHealthShareUsageDescription: ACE uses your health data to display heart rate and calorie information in your training reports.
+        NSHealthUpdateUsageDescription: ACE records your tennis workout data to track your training progress.
+        NSCameraUsageDescription: ACE uses your camera to capture tennis session photos and record training videos for analysis.
+        NSPhotoLibraryUsageDescription: ACE accesses your photo library to save captured training photos and import media.
+        NSPhotoLibraryAddUsageDescription: ACE saves captured photos and training highlights to your photo library.
