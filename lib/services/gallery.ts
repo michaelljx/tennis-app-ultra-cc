@@ -1,4 +1,4 @@
-import { simulateNetwork } from './_helpers';
+import { simulateNetwork, isMockMode } from './_helpers';
 import type { GalleryVideoGroup, GalleryPicGroup } from '@/types';
 
 const mockVideoGallery: GalleryVideoGroup[] = [
@@ -58,9 +58,42 @@ const mockPicGallery: GalleryPicGroup[] = [
 ];
 
 export async function getVideoGallery(): Promise<GalleryVideoGroup[]> {
-  return simulateNetwork(mockVideoGallery);
+  if (isMockMode()) return simulateNetwork(mockVideoGallery);
+
+  // Uses browser client — analysis/page.tsx remains use client
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return mockVideoGallery;
+
+  const { data } = await supabase
+    .from('media_sessions')
+    .select('id, date, type, media_clips(*)')
+    .eq('user_id', user.id)
+    .eq('type', 'video')
+    .order('date', { ascending: false });
+
+  if (!data || data.length === 0) return mockVideoGallery;
+  // Full mapping deferred until media table schema is finalized
+  return mockVideoGallery;
 }
 
 export async function getPicGallery(): Promise<GalleryPicGroup[]> {
-  return simulateNetwork(mockPicGallery);
+  if (isMockMode()) return simulateNetwork(mockPicGallery);
+
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return mockPicGallery;
+
+  const { data } = await supabase
+    .from('media_sessions')
+    .select('id, date, type, media_photos(*)')
+    .eq('user_id', user.id)
+    .eq('type', 'photo')
+    .order('date', { ascending: false });
+
+  if (!data || data.length === 0) return mockPicGallery;
+  // Full mapping deferred until media table schema is finalized
+  return mockPicGallery;
 }

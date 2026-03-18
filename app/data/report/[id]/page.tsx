@@ -69,7 +69,7 @@ export default function ReportPage() {
 
   if (loading || !data) {
     return (
-      <PageTransition className="flex flex-col gap-6 p-4 pb-24">
+      <PageTransition className="flex flex-col gap-6 p-4 pb-24 md:pb-8">
         <StaggerItem>
           <header className="flex items-center gap-4 py-2">
             <Link href="/data" className="w-10 h-10 rounded-full bg-contrast/5 flex items-center justify-center">
@@ -80,7 +80,7 @@ export default function ReportPage() {
         </StaggerItem>
         <div className="animate-pulse flex flex-col gap-4">
           <div className="h-32 bg-contrast/10 rounded-[14px]" />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {[1, 2, 3, 4].map(i => <div key={i} className="h-20 bg-contrast/10 rounded-[14px]" />)}
           </div>
           <div className="h-[200px] bg-contrast/10 rounded-[14px]" />
@@ -90,7 +90,7 @@ export default function ReportPage() {
   }
 
   return (
-    <PageTransition className="flex flex-col gap-6 p-4 pb-24">
+    <PageTransition className="flex flex-col gap-6 p-4 pb-24 md:pb-8">
       {/* Header */}
       <StaggerItem>
         <header className="flex items-center justify-between py-2">
@@ -170,7 +170,7 @@ export default function ReportPage() {
 
       {/* Key Metrics */}
       <StaggerItem>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div className="bg-surface border border-contrast/5 rounded-[14px] p-4 flex flex-col gap-1">
             <span className="text-[10px] text-secondary uppercase font-bold tracking-wider">Duration</span>
             <span className="font-display text-xl font-bold">{data.metrics.duration}</span>
@@ -197,7 +197,7 @@ export default function ReportPage() {
             <h3 className="text-sm font-bold uppercase tracking-wider">{isPosture ? 'Posture Metrics' : 'Performance'}</h3>
           </div>
           {isPosture && postureData && (
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
               <button
                 onClick={() => setPostureType('forehand')}
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${postureType === 'forehand' ? 'border-accent bg-accent/5' : 'border-contrast/5 hover:border-contrast/10'}`}
@@ -384,7 +384,7 @@ export default function ReportPage() {
             </div>
 
             {/* Calories & Training Volume */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <div className="bg-surface border border-contrast/5 rounded-[14px] p-5 flex flex-col justify-between">
                 <div>
                   <div className="text-[10px] text-secondary uppercase font-bold tracking-wider mb-2">Calories Burned</div>

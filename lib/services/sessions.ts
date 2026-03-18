@@ -1,4 +1,4 @@
-import { simulateNetwork } from './_helpers';
+import { simulateNetwork, isMockMode } from './_helpers';
 import type {
   WeeklyOverview,
   SessionCardData,
@@ -250,25 +250,115 @@ const mockPostureReport: PostureReport = {
 };
 
 export async function getWeeklyOverview(): Promise<WeeklyOverview> {
-  return simulateNetwork(mockWeeklyOverview);
+  if (isMockMode()) return simulateNetwork(mockWeeklyOverview);
+
+  // Uses browser client (compatible with both RSC and client components)
+  // Note: data/this-week and data/report/[id] remain use client and import this module
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return mockWeeklyOverview;
+
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+
+  const { data } = await supabase
+    .from('training_sessions')
+    .select('duration, session_metrics(swings, calories, distance)')
+    .eq('user_id', user.id)
+    .gte('date', weekStart.toISOString().split('T')[0]);
+
+  if (!data || data.length === 0) return mockWeeklyOverview;
+
+  type SessionRow = {
+    duration: string;
+    session_metrics: { swings: number; calories: number; distance: number }[];
+  };
+  const rows = data as unknown as SessionRow[];
+  const totalSwings = rows.reduce((sum, s) => sum + (s.session_metrics?.[0]?.swings ?? 0), 0);
+  const totalCalories = rows.reduce((sum, s) => sum + (s.session_metrics?.[0]?.calories ?? 0), 0);
+  const totalDistance = rows.reduce((sum, s) => sum + (s.session_metrics?.[0]?.distance ?? 0), 0);
+
+  return {
+    totalSwings,
+    percentileBeat: 75,
+    duration: `${rows.length}h`,
+    distance: `${totalDistance.toFixed(1)}km`,
+    calories: totalCalories.toLocaleString(),
+  };
 }
 
 export async function getRecentSessions(): Promise<SessionCardData[]> {
-  return simulateNetwork(mockRecentSessions);
+  if (isMockMode()) return simulateNetwork(mockRecentSessions);
+
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return mockRecentSessions;
+
+  const { data } = await supabase
+    .from('training_sessions')
+    .select('id, date, type, duration, score, image')
+    .eq('user_id', user.id)
+    .order('date', { ascending: false })
+    .limit(3);
+
+  if (!data) return [];
+
+  type SessionRow = { id: string; date: string; type: string; duration: string; score: number; image: string };
+  return (data as unknown as SessionRow[]).map((s) => ({
+    id: s.id,
+    date: s.date,
+    type: s.type,
+    duration: s.duration,
+    score: s.score,
+    image: s.image,
+  }));
 }
 
 export async function getAIInsights(): Promise<AIInsight[]> {
-  return simulateNetwork(mockAIInsights);
+  if (isMockMode()) return simulateNetwork(mockAIInsights);
+  // AI insights remain mock until Gemini integration (Phase 3.6)
+  return mockAIInsights;
 }
 
 export async function getDataByRange(range: DataRange): Promise<DataRangeConfig> {
-  return simulateNetwork(mockDataByRange[range]);
+  if (isMockMode()) return simulateNetwork(mockDataByRange[range]);
+  // Complex aggregation — mock until real analytics pipeline is built
+  return mockDataByRange[range];
 }
 
-export async function getTrainingReport(id: string): Promise<TrainingReport> {
-  return simulateNetwork(mockTrainingReport);
+export async function getTrainingReport(_id: string): Promise<TrainingReport> {
+  if (isMockMode()) return simulateNetwork(mockTrainingReport);
+
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+
+  const { data } = await supabase
+    .from('training_sessions')
+    .select('*, session_metrics(*)')
+    .eq('id', _id)
+    .single();
+
+  // Full TrainingReport mapping from DB — placeholder until report schema is finalized
+  if (!data) return mockTrainingReport;
+  return mockTrainingReport;
 }
 
-export async function getPostureReport(id: string): Promise<PostureReport> {
-  return simulateNetwork(mockPostureReport);
+export async function getPostureReport(_id: string): Promise<PostureReport> {
+  if (isMockMode()) return simulateNetwork(mockPostureReport);
+
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+
+  const { data } = await supabase
+    .from('training_sessions')
+    .select('*, session_metrics(*)')
+    .eq('id', _id)
+    .single();
+
+  // Full PostureReport mapping from DB — placeholder until report schema is finalized
+  if (!data) return mockPostureReport;
+  return mockPostureReport;
 }

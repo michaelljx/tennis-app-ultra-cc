@@ -42,7 +42,7 @@ export default function UploadPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 flex flex-col gap-6 max-w-md mx-auto w-full">
+      <main className="flex-1 p-4 flex flex-col gap-6 max-w-md md:max-w-2xl mx-auto w-full">
         
         {/* File Upload Area */}
         <div className="mt-4">

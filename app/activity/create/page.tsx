@@ -42,7 +42,7 @@ export default function CreateEventPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen pb-24">
+    <div className="flex flex-col min-h-screen pb-24 md:pb-8">
       {/* Header */}
       <header className="sticky top-0 z-50 flex items-center gap-4 p-4 border-b border-contrast/5 bg-base/80 backdrop-blur-md">
         <button
@@ -186,7 +186,7 @@ export default function CreateEventPage() {
 
           {/* Submit Button */}
           <StaggerItem>
-            <div className="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-md p-6 bg-base/80 backdrop-blur-md border-t border-contrast/5 z-40">
+            <div className="fixed bottom-24 md:bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl p-6 bg-base/80 backdrop-blur-md border-t border-contrast/5 z-40">
               <button
                 type="submit"
                 disabled={isSubmitting}

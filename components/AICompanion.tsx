@@ -54,12 +54,15 @@ export function AICompanion({ hideFloatingButton = false }: { hideFloatingButton
 
       {/* Chat Modal */}
       <div className={cn(
-        "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity duration-300 flex flex-col justify-end",
+        "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity duration-300 flex flex-col justify-end md:justify-end md:items-end",
         isAICompanionOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       )}>
         <div className={cn(
           "bg-surface w-full h-[80vh] rounded-t-[24px] flex flex-col transition-transform duration-300 border-t border-contrast/5",
-          isAICompanionOpen ? "translate-y-0" : "translate-y-full"
+          "md:w-[400px] md:h-full md:rounded-t-none md:rounded-l-[24px] md:border-t-0 md:border-l",
+          isAICompanionOpen
+            ? "translate-y-0 md:translate-y-0 md:translate-x-0"
+            : "translate-y-full md:translate-y-0 md:translate-x-full"
         )}>
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-contrast/5">

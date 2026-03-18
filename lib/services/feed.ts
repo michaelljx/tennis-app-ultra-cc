@@ -1,4 +1,4 @@
-import { simulateNetwork } from './_helpers';
+import { simulateNetwork, isMockMode } from './_helpers';
 import type { FeedPost } from '@/types';
 
 const mockFollowingFeed: FeedPost[] = [
@@ -40,16 +40,98 @@ const mockForYouFeed: FeedPost[] = [
 ];
 
 export async function getFollowingFeed(): Promise<FeedPost[]> {
-  return simulateNetwork(mockFollowingFeed);
+  if (isMockMode()) return simulateNetwork(mockFollowingFeed);
+
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+
+  const { data } = await supabase
+    .from('posts')
+    .select('*, users!inner(name, ntrp_level, avatar)')
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  if (!data) return [];
+
+  type AuthorShape = { name: string; ntrp_level: string; avatar: string };
+  type PostWithAuthor = {
+    id: string;
+    content: string;
+    media_url: string | null;
+    likes: number;
+    comments: number;
+    created_at: string;
+    users: AuthorShape | AuthorShape[];
+  };
+
+  return (data as unknown as PostWithAuthor[]).map((post) => {
+    const author = Array.isArray(post.users) ? post.users[0] : post.users;
+    return {
+      id: post.id,
+      user: { name: author.name, level: author.ntrp_level, avatar: author.avatar },
+      content: post.content,
+      image: post.media_url ?? '',
+      likes: post.likes,
+      comments: post.comments,
+      time: post.created_at,
+    };
+  });
 }
 
 export async function getForYouFeed(): Promise<FeedPost[]> {
-  return simulateNetwork(mockForYouFeed);
+  if (isMockMode()) return simulateNetwork(mockForYouFeed);
+
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+
+  const { data } = await supabase
+    .from('posts')
+    .select('*, users!inner(name, ntrp_level, avatar)')
+    .order('likes', { ascending: false })
+    .limit(20);
+
+  if (!data) return [];
+
+  type AuthorShape = { name: string; ntrp_level: string; avatar: string };
+  type PostWithAuthor = {
+    id: string;
+    content: string;
+    media_url: string | null;
+    likes: number;
+    comments: number;
+    created_at: string;
+    users: AuthorShape | AuthorShape[];
+  };
+
+  return (data as unknown as PostWithAuthor[]).map((post) => {
+    const author = Array.isArray(post.users) ? post.users[0] : post.users;
+    return {
+      id: post.id,
+      user: { name: author.name, level: author.ntrp_level, avatar: author.avatar },
+      content: post.content,
+      image: post.media_url ?? '',
+      likes: post.likes,
+      comments: post.comments,
+      time: post.created_at,
+    };
+  });
 }
 
 export async function getAIHighlight(): Promise<{ greeting: string; insightText: string }> {
-  return simulateNetwork({
-    greeting: 'Michael',
-    insightText: 'Your AI analysis shows a 15% improvement in toss consistency.',
-  });
+  if (isMockMode()) {
+    return simulateNetwork({
+      greeting: 'Michael',
+      insightText: 'Your AI analysis shows a 15% improvement in toss consistency.',
+    });
+  }
+
+  // In real mode, get user info from the browser Supabase client
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const firstName = user?.user_metadata?.full_name?.split(' ')[0] ?? 'Athlete';
+  return {
+    greeting: firstName,
+    insightText: 'Your AI analysis is ready. Check your latest session report.',
+  };
 }

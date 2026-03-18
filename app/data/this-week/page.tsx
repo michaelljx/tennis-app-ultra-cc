@@ -49,7 +49,7 @@ export default function ThisWeekDetailsPage() {
 
   if (loading || !currentData) {
     return (
-      <PageTransition className="flex flex-col gap-6 p-4 pb-24">
+      <PageTransition className="flex flex-col gap-6 p-4 pb-24 md:pb-8">
         <StaggerItem>
           <header className="flex items-center justify-between py-2">
             <div className="flex items-center gap-4">
@@ -62,7 +62,7 @@ export default function ThisWeekDetailsPage() {
         </StaggerItem>
         <div className="animate-pulse flex flex-col gap-4">
           <div className="h-12 bg-contrast/10 rounded-xl" />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {[1, 2, 3, 4].map(i => <div key={i} className="h-20 bg-contrast/10 rounded-[14px]" />)}
           </div>
           <div className="h-[200px] bg-contrast/10 rounded-[14px]" />
@@ -72,7 +72,7 @@ export default function ThisWeekDetailsPage() {
   }
 
   return (
-    <PageTransition className="flex flex-col gap-6 p-4 pb-24">
+    <PageTransition className="flex flex-col gap-6 p-4 pb-24 md:pb-8">
       {/* Header */}
       <StaggerItem>
         <header className="flex items-center justify-between py-2">
@@ -113,7 +113,7 @@ export default function ThisWeekDetailsPage() {
 
       {/* Top Summary Stats */}
       <StaggerItem>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div className="bg-surface border border-contrast/5 rounded-[14px] p-4 flex flex-col gap-1">
             <span className="text-[10px] text-secondary uppercase font-bold tracking-wider">Duration</span>
             <span className="font-display text-lg font-bold">{currentData.totalDuration}</span>

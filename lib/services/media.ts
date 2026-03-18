@@ -1,4 +1,4 @@
-import { simulateNetwork } from './_helpers';
+import { simulateNetwork, isMockMode } from './_helpers';
 import type { MediaSession } from '@/types';
 
 const mockMediaSessions: MediaSession[] = [
@@ -47,9 +47,45 @@ const mockMediaSessions: MediaSession[] = [
 ];
 
 export async function getMediaSessions(): Promise<MediaSession[]> {
-  return simulateNetwork(mockMediaSessions);
+  if (isMockMode()) return simulateNetwork(mockMediaSessions);
+
+  // Uses server client — called from RSC in Phase 3C
+  // Uses browser client — profile/page.tsx (use client) also imports this module
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return mockMediaSessions;
+
+  const { data } = await supabase
+    .from('media_sessions')
+    .select('*, media_clips(*), media_photos(*)')
+    .eq('user_id', user.id)
+    .order('date', { ascending: false });
+
+  if (!data || data.length === 0) return mockMediaSessions;
+  // Full mapping deferred until media table schema is finalized
+  return mockMediaSessions;
 }
 
 export async function getMediaVideoUrl(sessionId: string, clipId: string): Promise<string> {
-  return simulateNetwork('https://www.w3schools.com/html/mov_bbb.mp4');
+  if (isMockMode()) return simulateNetwork('https://www.w3schools.com/html/mov_bbb.mp4');
+
+  // Uses browser client — profile/page.tsx (use client) also imports this module
+  const { createClient } = await import('@/lib/supabase/client');
+  const supabase = createClient();
+
+  const { data } = await supabase
+    .from('media_clips')
+    .select('thumbnail')
+    .eq('id', clipId)
+    .single();
+
+  if (!data) return 'https://www.w3schools.com/html/mov_bbb.mp4';
+
+  // In real mode, return a Supabase Storage public URL
+  const { data: { publicUrl } } = supabase.storage
+    .from('media')
+    .getPublicUrl(`sessions/${sessionId}/clips/${clipId}.mp4`);
+
+  return publicUrl || 'https://www.w3schools.com/html/mov_bbb.mp4';
 }

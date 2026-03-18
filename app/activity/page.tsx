@@ -92,7 +92,7 @@ function ActivityContent() {
   }, [allEvents, activeType, sortBy]);
 
   return (
-    <PageTransition className="flex flex-col pb-24">
+    <PageTransition className="flex flex-col pb-24 md:pb-8">
       {/* Sticky Top Section */}
       <div className="sticky top-0 z-40 bg-base/95 backdrop-blur-md px-4 pt-4 pb-2 flex flex-col gap-6 border-b border-contrast/5">
         {/* Header */}
