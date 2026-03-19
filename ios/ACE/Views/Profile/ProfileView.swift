@@ -5,6 +5,9 @@ struct ProfileView: View {
     @StateObject private var viewModel = ProfileViewModel()
     @State private var selectedProfileTab: ProfileTab = .posts
     @State private var showSocialModal: SocialModalType?
+    @State private var showThemeSettings = false
+    @State private var showNotifications = false
+    @State private var showSearch = false
 
     enum ProfileTab: String, CaseIterable {
         case posts = "Posts"
@@ -137,8 +140,52 @@ struct ProfileView: View {
                 .padding(.bottom, 100)
             }
             .background(Color.aceBase)
+            .navigationTitle("Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    // Search
+                    Button { showSearch = true } label: {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 16))
+                            .foregroundColor(.acePrimary)
+                    }
+
+                    // Notifications bell
+                    Button { showNotifications = true } label: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "bell")
+                                .font(.system(size: 16))
+                                .foregroundColor(.acePrimary)
+                            Circle()
+                                .fill(Color.aceError)
+                                .frame(width: 6, height: 6)
+                                .offset(x: 3, y: -3)
+                        }
+                    }
+
+                    // Settings (gear)
+                    Button { showThemeSettings = true } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 16))
+                            .foregroundColor(.acePrimary)
+                    }
+                }
+            }
             .sheet(item: $showSocialModal) { modalType in
                 SocialListModal(type: modalType)
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showThemeSettings) {
+                ThemeSettingsSheet()
+                    .presentationDetents([.medium])
+            }
+            .sheet(isPresented: $showNotifications) {
+                NotificationsSheet()
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showSearch) {
+                ProfileSearchSheet()
                     .presentationDetents([.medium, .large])
             }
         }
@@ -158,6 +205,125 @@ struct ProfileView: View {
             }
         }
         return Array(Set(indices))
+    }
+}
+
+// MARK: - Theme Settings Sheet
+
+struct ThemeSettingsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("aceColorScheme") private var colorSchemeRaw: String = "dark"
+
+    private var isDark: Bool {
+        colorSchemeRaw == "dark"
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                Text("Appearance")
+                    .font(.aceDisplay(22))
+                    .foregroundColor(.acePrimary)
+                    .padding(.top, 8)
+
+                HStack(spacing: 16) {
+                    // Light mode option
+                    Button {
+                        colorSchemeRaw = "light"
+                    } label: {
+                        VStack(spacing: 10) {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color(hex: "F2EDE4"))
+                                .frame(height: 80)
+                                .overlay(
+                                    Image(systemName: "sun.max.fill")
+                                        .font(.system(size: 24))
+                                        .foregroundColor(Color(hex: "0F0D0B"))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(!isDark ? Color.acePremium : Color.clear, lineWidth: 2)
+                                )
+                            Text("Light")
+                                .font(.aceBody(14, weight: !isDark ? .semibold : .regular))
+                                .foregroundColor(!isDark ? .acePremium : .aceSecondary)
+                        }
+                    }
+
+                    // Dark mode option
+                    Button {
+                        colorSchemeRaw = "dark"
+                    } label: {
+                        VStack(spacing: 10) {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color(hex: "0F0D0B"))
+                                .frame(height: 80)
+                                .overlay(
+                                    Image(systemName: "moon.fill")
+                                        .font(.system(size: 24))
+                                        .foregroundColor(Color(hex: "F2EDE4"))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(isDark ? Color.acePremium : Color.clear, lineWidth: 2)
+                                )
+                            Text("Dark")
+                                .font(.aceBody(14, weight: isDark ? .semibold : .regular))
+                                .foregroundColor(isDark ? .acePremium : .aceSecondary)
+                        }
+                    }
+                }
+                .padding(.horizontal)
+
+                Spacer()
+            }
+            .padding()
+            .background(Color.aceBase)
+            .navigationTitle("Appearance")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.acePremium)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Profile Search Sheet
+
+private struct ProfileSearchSheet: View {
+    @State private var searchText = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.aceSecondary)
+                    TextField("Search players, posts...", text: $searchText)
+                        .font(.aceBody(15))
+                        .foregroundColor(.acePrimary)
+                }
+                .padding(12)
+                .background(Color.aceSurface)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal)
+
+                Spacer()
+            }
+            .background(Color.aceBase)
+            .navigationTitle("Search")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                        .foregroundColor(.aceSecondary)
+                }
+            }
+        }
     }
 }
 
@@ -266,6 +432,27 @@ struct RecordsListView: View {
                     }
                 }
                 .padding(14)
+                .aceCard()
+                .padding(.horizontal)
+            }
+
+            // View All Media button
+            NavigationLink {
+                MediaCenterView()
+            } label: {
+                HStack {
+                    Image(systemName: "photo.stack")
+                        .font(.system(size: 16))
+                        .foregroundColor(.acePremium)
+                    Text("View All Media")
+                        .font(.aceBody(15, weight: .semibold))
+                        .foregroundColor(.acePremium)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13))
+                        .foregroundColor(.aceSecondary)
+                }
+                .padding(16)
                 .aceCard()
                 .padding(.horizontal)
             }

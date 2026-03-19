@@ -4,6 +4,8 @@ struct CreateActivityView: View {
     @ObservedObject var viewModel: EventsViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var formData = CreateEventFormData()
+    @State private var selectedDate: Date = Date()
+    @State private var selectedTime: Date = Date()
     @State private var isSubmitting = false
 
     var body: some View {
@@ -30,8 +32,45 @@ struct CreateActivityView: View {
                     }
 
                     FormField(label: "Location", text: $formData.location, placeholder: "Tennis center name")
-                    FormField(label: "Date", text: $formData.date, placeholder: "2026-03-20")
-                    FormField(label: "Time", text: $formData.time, placeholder: "15:00")
+
+                    // Date Picker
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Date")
+                            .font(.aceBody(14, weight: .medium))
+                            .foregroundColor(.aceSecondary)
+                        DatePicker("Date", selection: $selectedDate, displayedComponents: .date)
+                            .datePickerStyle(.compact)
+                            .labelsHidden()
+                            .tint(.acePremium)
+                            .padding(12)
+                            .background(Color.aceSurface)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .onChange(of: selectedDate) { _, newDate in
+                                let formatter = DateFormatter()
+                                formatter.dateFormat = "yyyy-MM-dd"
+                                formData.date = formatter.string(from: newDate)
+                            }
+                    }
+
+                    // Time Picker
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Time")
+                            .font(.aceBody(14, weight: .medium))
+                            .foregroundColor(.aceSecondary)
+                        DatePicker("Time", selection: $selectedTime, displayedComponents: .hourAndMinute)
+                            .datePickerStyle(.compact)
+                            .labelsHidden()
+                            .tint(.acePremium)
+                            .padding(12)
+                            .background(Color.aceSurface)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .onChange(of: selectedTime) { _, newTime in
+                                let formatter = DateFormatter()
+                                formatter.dateFormat = "HH:mm"
+                                formData.time = formatter.string(from: newTime)
+                            }
+                    }
+
                     FormField(label: "Level", text: $formData.level, placeholder: "NTRP 3.0-4.0")
                     FormField(label: "Spots", text: $formData.spots, placeholder: "4")
                     FormField(label: "Description", text: $formData.description, placeholder: "Tell players what to expect...", isMultiline: true)
@@ -65,6 +104,16 @@ struct CreateActivityView: View {
                     }
                     .disabled(formData.title.isEmpty || isSubmitting)
                 }
+            }
+            .onAppear {
+                // Initialize formData dates from default picker values
+                let dateFormatter = DateFormatter()
+                dateFormatter.dateFormat = "yyyy-MM-dd"
+                formData.date = dateFormatter.string(from: selectedDate)
+
+                let timeFormatter = DateFormatter()
+                timeFormatter.dateFormat = "HH:mm"
+                formData.time = timeFormatter.string(from: selectedTime)
             }
         }
     }

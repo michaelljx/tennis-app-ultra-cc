@@ -150,6 +150,154 @@ struct ActivityListView: View {
     }
 }
 
+// MARK: - Notifications Sheet
+
+struct NotificationsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(spacing: 10) {
+                    ForEach(MockData.notifications) { notification in
+                        HStack(spacing: 12) {
+                            Image(systemName: notification.category == .activity ? "calendar" : notification.category == .personal ? "person" : "bell.fill")
+                                .font(.system(size: 16))
+                                .foregroundColor(notification.isRead ? .aceSecondary : .acePremium)
+                                .frame(width: 36, height: 36)
+                                .background((notification.isRead ? Color.aceSecondary : Color.acePremium).opacity(0.15))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(notification.title)
+                                    .font(.aceBody(14, weight: .semibold))
+                                    .foregroundColor(.acePrimary)
+                                Text(notification.content)
+                                    .font(.aceBody(13))
+                                    .foregroundColor(.aceSecondary)
+                            }
+
+                            Spacer()
+
+                            if !notification.isRead {
+                                Circle()
+                                    .fill(Color.acePremium)
+                                    .frame(width: 8, height: 8)
+                            }
+                        }
+                        .padding(14)
+                        .aceCard()
+                        .padding(.horizontal)
+                    }
+                }
+                .padding(.vertical)
+            }
+            .background(Color.aceBase)
+            .navigationTitle("Notifications")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.acePremium)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Event Map View
+
+struct EventMapView: View {
+    let event: TennisEvent
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                // Mock Map
+                ZStack {
+                    Color.aceSurface
+                    VStack(spacing: 8) {
+                        Image(systemName: "map")
+                            .font(.system(size: 40))
+                            .foregroundColor(.aceSecondary)
+                        Text("Map View")
+                            .font(.aceBody(15))
+                            .foregroundColor(.aceSecondary)
+                    }
+                }
+                .frame(height: 250)
+
+                // Event details
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(event.title)
+                            .font(.aceDisplay(22))
+                            .foregroundColor(.acePrimary)
+
+                        HStack(spacing: 16) {
+                            Label(event.location, systemImage: "mappin")
+                            Label(event.time, systemImage: "clock")
+                        }
+                        .font(.aceBody(14))
+                        .foregroundColor(.aceSecondary)
+
+                        HStack(spacing: 8) {
+                            Text(event.level)
+                                .font(.aceBody(12, weight: .medium))
+                                .foregroundColor(.aceAccent)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Color.aceAccent.opacity(0.15))
+                                .clipShape(Capsule())
+
+                            Text(event.type.rawValue)
+                                .font(.aceBody(12, weight: .medium))
+                                .foregroundColor(.acePremium)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Color.acePremium.opacity(0.15))
+                                .clipShape(Capsule())
+
+                            Spacer()
+
+                            Text(event.spots)
+                                .font(.aceMono(13))
+                                .foregroundColor(.aceSecondary)
+                        }
+
+                        // Directions button
+                        Button {
+                            // Open in Maps
+                        } label: {
+                            HStack {
+                                Image(systemName: "arrow.triangle.turn.up.right.diamond")
+                                Text("Get Directions")
+                            }
+                            .font(.aceBody(15, weight: .semibold))
+                            .foregroundColor(.aceBlack)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color.acePremium)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                    .padding()
+                }
+            }
+            .background(Color.aceBase)
+            .navigationTitle("Event Location")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                        .foregroundColor(.aceSecondary)
+                }
+            }
+        }
+    }
+}
+
 // MARK: - My Events Modal
 
 struct MyEventsModal: View {
