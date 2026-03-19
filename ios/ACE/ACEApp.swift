@@ -4,12 +4,13 @@ import SwiftUI
 struct ACEApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var authViewModel = AuthViewModel()
+    @AppStorage("aceColorScheme") private var colorSchemeRaw: String = "dark"
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(authViewModel)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(colorSchemeRaw == "dark" ? .dark : .light)
         }
     }
 }

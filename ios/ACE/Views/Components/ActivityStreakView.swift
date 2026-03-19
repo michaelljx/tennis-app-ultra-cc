@@ -4,7 +4,6 @@ struct ActivityStreakView: View {
     let weekStreak: Int
     let activeDayIndices: [Int]
 
-    private let columns = Array(repeating: GridItem(.fixed(10), spacing: 2), count: 52)
     private let totalWeeks = 52
     private let daysPerWeek = 7
 
@@ -26,11 +25,21 @@ struct ActivityStreakView: View {
             }
 
             // 52-week grid (7 rows × 52 columns)
-            LazyHGrid(rows: Array(repeating: GridItem(.fixed(10), spacing: 2), count: 7), spacing: 2) {
-                ForEach(0..<(totalWeeks * daysPerWeek), id: \.self) { index in
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(activeDayIndices.contains(index) ? Color.aceAccent : Color.aceSurface)
-                        .frame(width: 10, height: 10)
+            // Use GeometryReader to calculate cell size that fits within available width
+            GeometryReader { geometry in
+                let spacing: CGFloat = 2
+                let totalSpacing = spacing * CGFloat(totalWeeks - 1)
+                let cellSize = max((geometry.size.width - totalSpacing) / CGFloat(totalWeeks), 4)
+
+                LazyHGrid(
+                    rows: Array(repeating: GridItem(.fixed(cellSize), spacing: spacing), count: daysPerWeek),
+                    spacing: spacing
+                ) {
+                    ForEach(0..<(totalWeeks * daysPerWeek), id: \.self) { index in
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(activeDayIndices.contains(index) ? Color.aceAccent : Color.aceSurface)
+                            .frame(width: cellSize, height: cellSize)
+                    }
                 }
             }
             .frame(height: 80)

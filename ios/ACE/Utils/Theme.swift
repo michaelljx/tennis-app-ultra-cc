@@ -1,19 +1,45 @@
 import SwiftUI
+import UIKit
 
 // ============================================================
 // Design System — ACE Tennis App
 // Maps to app/globals.css @theme tokens
+// Supports Light / Dark themes via UIColor dynamic provider
 // ============================================================
 
 extension Color {
-    // MARK: - Semantic Colors (Dark theme primary)
+    // MARK: - Adaptive Semantic Colors (respond to colorScheme)
 
-    /// Background base: #0F0D0B
-    static let aceBase = Color(hex: "0F0D0B")
-    /// Surface cards: #201C18
-    static let aceSurface = Color(hex: "201C18")
-    /// Primary text: #F2EDE4
-    static let acePrimary = Color(hex: "F2EDE4")
+    /// Background base: Dark #0F0D0B / Light #F2EDE4
+    static let aceBase = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(hex: "0F0D0B")
+            : UIColor(hex: "F2EDE4")
+    })
+
+    /// Surface cards: Dark #201C18 / Light #FFFFFF
+    static let aceSurface = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(hex: "201C18")
+            : UIColor(hex: "FFFFFF")
+    })
+
+    /// Primary text: Dark #F2EDE4 / Light #0F0D0B
+    static let acePrimary = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(hex: "F2EDE4")
+            : UIColor(hex: "0F0D0B")
+    })
+
+    /// Contrast: Dark #FFFFFF / Light #0F0D0B
+    static let aceContrast = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor.white
+            : UIColor(hex: "0F0D0B")
+    })
+
+    // MARK: - Fixed Colors (same in both themes)
+
     /// Accent copper: #C4785A
     static let aceAccent = Color(hex: "C4785A")
     /// Premium gold: #C9A86C
@@ -22,24 +48,13 @@ extension Color {
     static let aceSecondary = Color(hex: "A09488")
     /// True black: #0F0D0B
     static let aceBlack = Color(hex: "0F0D0B")
-    /// Contrast white: #FFFFFF
-    static let aceContrast = Color.white
     /// Success green: #2D7A4F
     static let aceSuccess = Color(hex: "2D7A4F")
     /// Error red: #C0392B
     static let aceError = Color(hex: "C0392B")
-
-    // MARK: - Light Theme Variants
-
-    /// Light base: #F2EDE4
-    static let aceBaseLight = Color(hex: "F2EDE4")
-    /// Light surface: #FFFFFF
-    static let aceSurfaceLight = Color.white
-    /// Light primary: #0F0D0B
-    static let acePrimaryLight = Color(hex: "0F0D0B")
 }
 
-// MARK: - Hex Color Initializer
+// MARK: - Hex Color Initializers
 
 extension Color {
     init(hex: String) {
@@ -61,6 +76,29 @@ extension Color {
             green: Double(g) / 255,
             blue: Double(b) / 255,
             opacity: Double(a) / 255
+        )
+    }
+}
+
+extension UIColor {
+    convenience init(hex: String) {
+        let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let r, g, b, a: UInt64
+        switch hex.count {
+        case 6:
+            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
+        case 8:
+            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
+        default:
+            (a, r, g, b) = (255, 0, 0, 0)
+        }
+        self.init(
+            red: CGFloat(r) / 255,
+            green: CGFloat(g) / 255,
+            blue: CGFloat(b) / 255,
+            alpha: CGFloat(a) / 255
         )
     }
 }
