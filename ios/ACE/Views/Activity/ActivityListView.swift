@@ -25,11 +25,11 @@ struct ActivityListView: View {
                         // My Events button
                         Button { showMyEvents = true } label: {
                             Text("MY")
-                                .font(.aceMono(11, weight: .bold))
-                                .foregroundColor(.aceBlack)
+                                .font(.aceBody(11, weight: .bold))
+                                .foregroundColor(.aceBase)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
-                                .background(Color.acePremium)
+                                .background(Color.acePrimary)
                                 .clipShape(Capsule())
                         }
 
@@ -42,6 +42,7 @@ struct ActivityListView: View {
                                 .background(Color.aceSurface)
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Search Events")
 
                         // Notification bell with badge
                         Button { showNotifications = true } label: {
@@ -60,6 +61,7 @@ struct ActivityListView: View {
                                     .offset(x: 2, y: -2)
                             }
                         }
+                        .accessibilityLabel("Notifications")
 
                         // Create
                         Button { showCreateEvent = true } label: {
@@ -70,6 +72,7 @@ struct ActivityListView: View {
                                 .background(Color.acePremium)
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Create Event")
                     }
                     .padding(.horizontal)
 
@@ -142,9 +145,10 @@ struct ActivityListView: View {
                                 } label: {
                                     EventCard(event: event)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(ScaleButtonStyle())
                             }
                         }
+                        .frame(maxWidth: 768)
                         .padding(.horizontal)
                     }
                 }
@@ -224,6 +228,7 @@ struct NotificationsSheet: View {
                         .padding(.horizontal)
                     }
                 }
+                .frame(maxWidth: 768)
                 .padding(.vertical)
             }
             .background(Color.aceBase)
@@ -299,7 +304,7 @@ struct EventMapView: View {
 
                             Text(event.type.rawValue)
                                 .font(.aceBody(12, weight: .medium))
-                                .foregroundColor(.acePremium)
+                                .foregroundColor(.acePremiumText)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(Color.acePremium.opacity(0.15))
@@ -568,7 +573,7 @@ struct EventCard: View {
 
                 Text("\(event.matchScore)% match")
                     .font(.aceMono(12, weight: .medium))
-                    .foregroundColor(.acePremium)
+                    .foregroundColor(.acePremiumText)
             }
 
             HStack(spacing: 16) {
@@ -590,7 +595,7 @@ struct EventCard: View {
 
                 Text(event.type.rawValue)
                     .font(.aceBody(12, weight: .medium))
-                    .foregroundColor(.acePremium)
+                    .foregroundColor(.acePremiumText)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Color.acePremium.opacity(0.15))
@@ -608,10 +613,10 @@ struct EventCard: View {
                 } label: {
                     Text(hasJoined ? "Joined" : "Join")
                         .font(.aceBody(13, weight: .semibold))
-                        .foregroundColor(hasJoined ? .acePremium : .aceBlack)
+                        .foregroundColor(hasJoined ? .acePremiumText : .aceBase)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 6)
-                        .background(hasJoined ? Color.acePremium.opacity(0.15) : Color.acePremium)
+                        .background(hasJoined ? Color.acePremium.opacity(0.15) : Color.acePrimary)
                         .clipShape(Capsule())
                 }
             }

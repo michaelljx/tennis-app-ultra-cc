@@ -20,6 +20,7 @@ struct MediaCenterView: View {
                     .padding(.horizontal)
                 }
             }
+            .frame(maxWidth: 768)
             .padding(.vertical)
             .padding(.bottom, 40)
         }
@@ -83,7 +84,7 @@ struct MediaFeedCard: View {
 
                 Text("\(shots) shots")
                     .font(.aceMono(14, weight: .semibold))
-                    .foregroundColor(.acePremium)
+                    .foregroundColor(.acePremiumText)
             }
 
             // Video clips

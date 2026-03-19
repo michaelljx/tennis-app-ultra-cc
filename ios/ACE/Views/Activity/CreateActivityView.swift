@@ -99,7 +99,7 @@ struct CreateActivityView: View {
                         } else {
                             Text("Create")
                                 .font(.aceBody(16, weight: .semibold))
-                                .foregroundColor(.acePremium)
+                                .foregroundColor(.acePremiumText)
                         }
                     }
                     .disabled(formData.title.isEmpty || isSubmitting)

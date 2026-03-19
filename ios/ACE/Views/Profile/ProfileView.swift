@@ -149,6 +149,7 @@ struct ProfileView: View {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 16))
                             .foregroundColor(.acePrimary)
+                            .accessibilityLabel("Search")
                     }
 
                     // Notifications bell
@@ -162,6 +163,7 @@ struct ProfileView: View {
                                 .frame(width: 6, height: 6)
                                 .offset(x: 3, y: -3)
                         }
+                        .accessibilityLabel("Notifications")
                     }
 
                     // Settings (gear)
@@ -169,6 +171,7 @@ struct ProfileView: View {
                         Image(systemName: "gearshape")
                             .font(.system(size: 16))
                             .foregroundColor(.acePrimary)
+                            .accessibilityLabel("Settings")
                     }
                 }
             }
@@ -284,7 +287,7 @@ struct ThemeSettingsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
-                        .foregroundColor(.acePremium)
+                        .foregroundColor(.acePremiumText)
                 }
             }
         }
@@ -417,7 +420,7 @@ struct RecordsListView: View {
 
                         Text("\(record.shots) shots")
                             .font(.aceMono(13, weight: .semibold))
-                            .foregroundColor(.acePremium)
+                            .foregroundColor(.acePremiumText)
                     }
 
                     // Mock video clips row
@@ -451,7 +454,7 @@ struct RecordsListView: View {
                         .foregroundColor(.acePremium)
                     Text("View All Media")
                         .font(.aceBody(15, weight: .semibold))
-                        .foregroundColor(.acePremium)
+                        .foregroundColor(.acePremiumText)
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13))
@@ -462,6 +465,7 @@ struct RecordsListView: View {
                 .padding(.horizontal)
             }
         }
+        .frame(maxWidth: 768)
     }
 }
 
@@ -546,6 +550,7 @@ struct SocialListModal: View {
                         .padding(.horizontal)
                     }
                 }
+                .frame(maxWidth: 768)
                 .padding(.vertical)
             }
             .background(Color.aceBase)
@@ -554,7 +559,7 @@ struct SocialListModal: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
-                        .foregroundColor(.acePremium)
+                        .foregroundColor(.acePremiumText)
                 }
             }
         }

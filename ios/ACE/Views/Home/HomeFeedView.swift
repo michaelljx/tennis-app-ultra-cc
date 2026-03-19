@@ -42,6 +42,7 @@ struct HomeFeedView: View {
                                     .offset(x: -2, y: 2)
                             }
                         }
+                        .accessibilityLabel("Notifications")
                     }
                     .padding(.horizontal)
                     .padding(.top, 8)
@@ -87,6 +88,7 @@ struct HomeFeedView: View {
                         }
                     }
                 }
+                .frame(maxWidth: 768)
                 .padding(.bottom, 100)
             }
             .background(Color.aceBase)
@@ -114,8 +116,8 @@ struct AIHighlightCard: View {
                     .font(.system(size: 14))
                     .foregroundColor(.acePremium)
                 Text("AI HIGHLIGHT")
-                    .font(.aceMono(11, weight: .bold))
-                    .foregroundColor(.acePremium)
+                    .font(.aceBody(11, weight: .bold))
+                    .foregroundColor(.acePremiumText)
                     .tracking(1)
                 Spacer()
             }
@@ -127,13 +129,14 @@ struct AIHighlightCard: View {
             Text("Keep the momentum going — your cross-court consistency is at an all-time high.")
                 .font(.aceBody(14))
                 .foregroundColor(.aceSecondary)
+                .lineSpacing(4)
 
             Button {
                 NotificationCenter.default.post(name: .switchToRecordTab, object: nil)
             } label: {
                 Text("GO FOR SWING")
-                    .font(.aceMono(13, weight: .bold))
-                    .foregroundColor(.aceBlack)
+                    .font(.aceBody(13, weight: .bold))
+                    .foregroundColor(.aceBase)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 10)
                     .background(Color.acePremium)
@@ -225,6 +228,7 @@ struct FeedPostCard: View {
             Text(post.content)
                 .font(.aceBody(15))
                 .foregroundColor(.acePrimary)
+                .lineSpacing(4)
 
             // Image
             if !post.image.isEmpty {
@@ -329,6 +333,7 @@ private struct CommentsSheet: View {
                             .padding(.horizontal)
                         }
                     }
+                    .frame(maxWidth: 768)
                     .padding(.vertical, 12)
                 }
 

@@ -159,7 +159,7 @@ struct WeeklyOverviewCard: View {
                         .foregroundColor(.aceSecondary)
                     Text("\(overview.percentileBeat)%")
                         .font(.aceMono(24, weight: .bold))
-                        .foregroundColor(.acePremium)
+                        .foregroundColor(.acePremiumText)
                     Text("of players")
                         .font(.aceBody(12))
                         .foregroundColor(.aceSecondary)
@@ -275,7 +275,7 @@ struct HealthKitCard: View {
                         Task { await healthKit.requestAuthorization() }
                     }
                     .font(.aceBody(13, weight: .medium))
-                    .foregroundColor(.acePremium)
+                    .foregroundColor(.acePremiumText)
                 }
             }
 
@@ -339,7 +339,7 @@ struct SessionRow: View {
             HStack(spacing: 4) {
                 Text("\(session.score)")
                     .font(.aceMono(20, weight: .bold))
-                    .foregroundColor(.acePremium)
+                    .foregroundColor(.acePremiumText)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12))
                     .foregroundColor(.aceSecondary)

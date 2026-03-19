@@ -67,6 +67,7 @@ struct AICompanionView: View {
                                 .padding(.horizontal)
                             }
                         }
+                        .frame(maxWidth: 768)
                         .padding(.vertical, 12)
                     }
                     .onChange(of: messages.count) { _, _ in

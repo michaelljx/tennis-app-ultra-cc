@@ -44,8 +44,30 @@ extension Color {
     static let aceAccent = Color(hex: "C4785A")
     /// Premium gold: #C9A86C
     static let acePremium = Color(hex: "C9A86C")
-    /// Secondary muted: #A09488
-    static let aceSecondary = Color(hex: "A09488")
+    
+    // MARK: - Text-Specific Adaptive Colors
+
+    /// Adaptive Premium Text (Darker in light mode for contrast)
+    static let acePremiumText = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(hex: "C9A86C")
+            : UIColor(hex: "9E804D")
+    })
+
+    /// Adaptive Accent Text (Darker in light mode for contrast)
+    static let aceAccentText = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(hex: "C4785A")
+            : UIColor(hex: "9E5D43")
+    })
+
+    /// Secondary muted: Dark #A09488 / Light #7A6F65
+    static let aceSecondary = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(hex: "A09488")
+            : UIColor(hex: "7A6F65")
+    })
+
     /// True black: #0F0D0B
     static let aceBlack = Color(hex: "0F0D0B")
     /// Success green: #2D7A4F
@@ -152,5 +174,16 @@ extension View {
 
     func acePremiumGradient() -> some View {
         modifier(AcePremiumGradient())
+    }
+}
+
+// MARK: - Button Styles
+
+struct ScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.95 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }

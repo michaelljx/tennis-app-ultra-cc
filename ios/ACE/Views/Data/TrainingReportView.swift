@@ -194,7 +194,7 @@ struct TrainingReportView: View {
                         HStack(spacing: 12) {
                             Image(systemName: insight.icon)
                                 .font(.system(size: 16))
-                                .foregroundColor(.acePremium)
+                                .foregroundColor(.acePremiumText)
                                 .frame(width: 36, height: 36)
                                 .background(Color.acePremium.opacity(0.15))
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -256,10 +256,10 @@ private struct VideoDisplaySection: View {
             // Duration badge
             Text(session.duration)
                 .font(.aceMono(11, weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(.aceBase)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(Color.black.opacity(0.6))
+                .background(Color.acePrimary.opacity(0.8))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .padding(12)
         }
@@ -320,7 +320,7 @@ private struct PhysicalConditionSection: View {
                 VStack(spacing: 4) {
                     Text("142")
                         .font(.aceMono(20, weight: .bold))
-                        .foregroundColor(.acePremium)
+                        .foregroundColor(.acePremiumText)
                     Text("Avg HR")
                         .font(.aceBody(11))
                         .foregroundColor(.aceSecondary)
@@ -444,7 +444,7 @@ private struct PerformanceStat: View {
         VStack(spacing: 4) {
             Text(value)
                 .font(.aceMono(16, weight: .bold))
-                .foregroundColor(.acePremium)
+                .foregroundColor(.acePremiumText)
             Text(label)
                 .font(.aceBody(11))
                 .foregroundColor(.aceSecondary)

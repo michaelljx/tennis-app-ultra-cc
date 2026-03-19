@@ -50,7 +50,9 @@ struct MainTabView: View {
                     AIFloatingButton(showAICompanion: $showAICompanion)
                 }
                 .padding(.trailing, 16)
-                .padding(.bottom, 90)
+            }
+            .safeAreaInset(edge: .bottom) {
+                Color.clear.frame(height: 10)
             }
 
             // AI Companion overlay

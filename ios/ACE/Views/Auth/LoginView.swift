@@ -48,7 +48,7 @@ struct LoginView: View {
                                 Text("Sign in with Apple")
                                     .font(.aceBody(17, weight: .semibold))
                             }
-                            .foregroundColor(.aceBlack)
+                            .foregroundColor(.aceBase)
                             .frame(maxWidth: .infinity)
                             .frame(height: 54)
                             .background(Color.acePrimary)

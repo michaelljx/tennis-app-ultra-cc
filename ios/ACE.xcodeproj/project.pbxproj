@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -78,7 +78,7 @@
 		C75278EFEB5343BAA14C729C /* MediaCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaCenterView.swift; sourceTree = "<group>"; };
 		C7CA4E8077D4FF883C0F4367 /* EventsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventsViewModel.swift; sourceTree = "<group>"; };
 		CC6CF04D62E39D848BDFDA08 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
-		CFFABAAAC98FB967346A6F88 /* ACE.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ACE.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CFFABAAAC98FB967346A6F88 /* ACE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ACE.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D11ABC6B6F0A6E4CEC0526AC /* ACEApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ACEApp.swift; sourceTree = "<group>"; };
 		E5BBB53E10FCD0987C618A41 /* ActivityListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityListView.swift; sourceTree = "<group>"; };
 		EBAAAD6629090ABF6A10CC5D /* FeedViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedViewModel.swift; sourceTree = "<group>"; };
@@ -294,7 +294,6 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					0C7EF5E0E68D7233539EDB72 = {
-						DevelopmentTeam = 28TRHQN54C;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -312,7 +311,6 @@
 			packageReferences = (
 				2BD876E34FBCAC11CC949EBF /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -373,6 +371,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ACE/ACE.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = WBTP883Z2K;
 				INFOPLIST_FILE = ACE/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -390,6 +389,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ACE/ACE.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = WBTP883Z2K;
 				INFOPLIST_FILE = ACE/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

@@ -116,7 +116,35 @@
 
 ---
 
-## 🕸️ Phase 6: Web 端计算机视觉降级实现 (MediaPipe + Worker)
+## 💅 Phase 5e: iOS Typography & Color Contrast Polish (拟议)
+
+**目标**: 解决 Light/Dark 模式硬编码颜色导致的不可见问题，提升全场景字体颜色的 WCAG 横向对比度，并在美学上优化字体组合策略。
+
+### 1. 颜色标量自适应重构 (`Theme.swift`)
+- 将静态的 `aceSecondary` 改造为 Adaptive Color（Dark 保持 `#A09488`，Light 加深为 `#7A6F65` 以符合 4.5:1 对比度）。
+- 新增 `acePremiumText`（Light `#9E804D`，Dark `#C9A86C`）专用于浅色模式下的黄金文本展示，保证在白色卡片 (`aceSurface`) 上的可读性。
+- 新增 `aceAccentText`（Light `#9E5D43`，Dark `#C4785A`）用于对应的橘石色文本加深。
+
+### 2. 界面适配与 Bug 修复
+- **LoginView**: 将 Mock 登录按钮文字由 `.aceBlack` 改为自适应的 `.aceBase`。在 Light 模式下，`.acePrimary` 背景变为黑色时，文字会变成浅金色，彻底解决隐形 Bug。
+- **全局字体规则清洗**: 将按钮和 Badge 上的短文字（如 "GO FOR SWING", "MY" 等）由 `.aceMono` 替换为 `.aceBody(weight: .bold)`。保留 `.aceMono` **仅用于纯数字和统计数据**（增添 `.monospacedDigit()` 优化），提升现代精致感。
+- **Feed 流阅读体验优化**: 在 `HomeFeedView` 和评论区的长文本中加入 `.lineSpacing(4)` 提升阅读呼吸感。
+- **静态颜色排查**: 扫除 `AnalysisView` 和 `TrainingReportView` 中遗留的硬编码 `.foregroundColor(.white)`，替换为规范的动态对比色 `.aceContrast`。
+
+### 3. API 变更影响范围
+本步骤仅涉及 UI 视图层的 `@ViewBuilder` 调整与 `Theme.swift` 扩展，不破坏任何已有的逻辑、架构或网络/据库请求。属于纯粹的前端美学抛光。
+
+### 4. 验证方法 (Verification Plan)
+1. **自动构建测试**:
+   - 运行 `xcodebuild -project ios/ACE/ACE.xcodeproj -scheme ACE -sdk iphonesimulator clean build`，确保无编译错误。
+2. **人工视觉验收 (Manual Testing)**:
+   - 启动 iOS 模拟器后，进入 iOS 设置切换 "外观" (Appearance) 为 Light Mode 和 Dark Mode。
+   - 打开 App 进入 LoginView，确认两个模式下的 Sign In 按钮的字体均清晰可见且对比鲜明。
+   - 浏览各个 Tab（Home, Activity, DataCenter），检查是否有看不见的或者过于刺眼的浅金色文字，确保 Premium 色调文字在 Light 模式下呈现为优雅深金。
+
+---
+
+## ✅ Phase 6: Web CV 管线 (MediaPipe + Web Worker) — 已完成
 
 **目标**: Web 作为门槛最低的流量漏斗端，必须在全终端具备独立跑通网球动作判定分析的能力，但不能被复杂算法卡死渲染引擎。
 

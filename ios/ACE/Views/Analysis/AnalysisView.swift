@@ -84,7 +84,7 @@ struct AnalysisView: View {
                             VStack(spacing: 8) {
                                 Image(systemName: "chart.line.uptrend.xyaxis")
                                     .font(.system(size: 24))
-                                    .foregroundColor(.acePremium)
+                                    .foregroundColor(.acePremiumText)
                                 Text("Analyze")
                                     .font(.aceBody(15, weight: .semibold))
                                     .foregroundColor(.acePrimary)
@@ -182,10 +182,10 @@ private struct VideoGallerySection: View {
                                 // Duration badge
                                 Text(video.duration)
                                     .font(.aceMono(10, weight: .medium))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.aceBase)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
-                                    .background(Color.aceBlack.opacity(0.7))
+                                    .background(Color.acePrimary.opacity(0.8))
                                     .clipShape(Capsule())
                                     .padding(4)
                             }
@@ -212,6 +212,7 @@ private struct VideoGallerySection: View {
                 }
             }
         }
+        .frame(maxWidth: 768)
     }
 }
 
@@ -271,10 +272,10 @@ private struct PhotoGallerySection: View {
                         // Time badge
                         Text(photo.time)
                             .font(.aceMono(10, weight: .medium))
-                            .foregroundColor(.white)
+                            .foregroundColor(.aceBase)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Color.aceBlack.opacity(0.7))
+                            .background(Color.acePrimary.opacity(0.8))
                             .clipShape(Capsule())
                             .padding(6)
                     }
