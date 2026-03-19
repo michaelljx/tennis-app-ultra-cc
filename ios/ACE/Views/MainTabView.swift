@@ -60,5 +60,8 @@ struct MainTabView: View {
             }
         }
         .animation(.spring(response: 0.35), value: showAICompanion)
+        .onReceive(NotificationCenter.default.publisher(for: .switchToRecordTab)) { _ in
+            selectedTab = .analyze
+        }
     }
 }

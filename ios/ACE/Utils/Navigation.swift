@@ -39,3 +39,9 @@ enum TabItem: Int, CaseIterable, Identifiable {
         self == .analyze
     }
 }
+
+// MARK: - Notification Names
+
+extension Notification.Name {
+    static let switchToRecordTab = Notification.Name("switchToRecordTab")
+}

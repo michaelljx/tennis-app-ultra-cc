@@ -78,8 +78,8 @@ struct AnalysisView: View {
                         }
 
                         // Analyze Past
-                        Button {
-                            // TODO: Navigate to past sessions
+                        NavigationLink {
+                            DataCenterView()
                         } label: {
                             VStack(spacing: 8) {
                                 Image(systemName: "chart.line.uptrend.xyaxis")

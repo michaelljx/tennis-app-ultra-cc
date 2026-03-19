@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeFeedView: View {
     @StateObject private var viewModel = FeedViewModel()
     @State private var selectedFeedTab: FeedTab = .forYou
+    @State private var showNotifications = false
 
     enum FeedTab: String, CaseIterable {
         case following = "Following"
@@ -24,13 +25,23 @@ struct HomeFeedView: View {
                                 .foregroundColor(.acePrimary)
                         }
                         Spacer()
-                        Circle()
-                            .fill(Color.aceSurface)
-                            .frame(width: 44, height: 44)
-                            .overlay(
-                                Image(systemName: "bell")
-                                    .foregroundColor(.acePrimary)
-                            )
+                        Button {
+                            showNotifications = true
+                        } label: {
+                            ZStack(alignment: .topTrailing) {
+                                Circle()
+                                    .fill(Color.aceSurface)
+                                    .frame(width: 44, height: 44)
+                                    .overlay(
+                                        Image(systemName: "bell")
+                                            .foregroundColor(.acePrimary)
+                                    )
+                                Circle()
+                                    .fill(Color.aceError)
+                                    .frame(width: 8, height: 8)
+                                    .offset(x: -2, y: 2)
+                            }
+                        }
                     }
                     .padding(.horizontal)
                     .padding(.top, 8)
@@ -82,6 +93,10 @@ struct HomeFeedView: View {
             .refreshable {
                 await viewModel.refresh()
             }
+            .sheet(isPresented: $showNotifications) {
+                NotificationsSheet()
+                    .presentationDetents([.medium, .large])
+            }
         }
         .task {
             await viewModel.loadPosts()
@@ -114,7 +129,7 @@ struct AIHighlightCard: View {
                 .foregroundColor(.aceSecondary)
 
             Button {
-                // CTA action
+                NotificationCenter.default.post(name: .switchToRecordTab, object: nil)
             } label: {
                 Text("GO FOR SWING")
                     .font(.aceMono(13, weight: .bold))
@@ -156,7 +171,9 @@ struct AIHighlightCard: View {
 struct FeedPostCard: View {
     let post: FeedPost
     let onLike: () -> Void
-    @State private var showFollowMenu = false
+    @State private var isFollowing = false
+    @State private var isFriend = false
+    @State private var showComments = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -184,19 +201,19 @@ struct FeedPostCard: View {
                 // Follow/Friend dropdown
                 Menu {
                     Button {
-                        // Follow action
+                        withAnimation { isFollowing.toggle() }
                     } label: {
-                        Label("Follow", systemImage: "person.badge.plus")
+                        Label(isFollowing ? "Unfollow" : "Follow", systemImage: isFollowing ? "person.badge.minus" : "person.badge.plus")
                     }
                     Button {
-                        // Friend request
+                        withAnimation { isFriend.toggle() }
                     } label: {
-                        Label("Add Friend", systemImage: "person.2")
+                        Label(isFriend ? "Remove Friend" : "Add Friend", systemImage: isFriend ? "person.badge.minus" : "person.2")
                     }
                 } label: {
-                    Image(systemName: "plus.circle")
+                    Image(systemName: isFollowing ? "checkmark.circle.fill" : "plus.circle")
                         .font(.system(size: 20))
-                        .foregroundColor(.aceSecondary)
+                        .foregroundColor(isFollowing ? .acePremium : .aceSecondary)
                 }
 
                 Text(post.time)
@@ -234,23 +251,119 @@ struct FeedPostCard: View {
                     .foregroundColor(.aceSecondary)
                 }
 
-                HStack(spacing: 4) {
-                    Image(systemName: "bubble.right")
-                    Text("\(post.comments)")
+                Button {
+                    showComments = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "bubble.right")
+                        Text("\(post.comments)")
+                    }
+                    .font(.aceBody(13))
+                    .foregroundColor(.aceSecondary)
                 }
-                .font(.aceBody(13))
-                .foregroundColor(.aceSecondary)
 
                 Spacer()
 
-                Image(systemName: "square.and.arrow.up")
-                    .font(.aceBody(13))
-                    .foregroundColor(.aceSecondary)
+                ShareLink(item: post.content) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.aceBody(13))
+                        .foregroundColor(.aceSecondary)
+                }
             }
         }
         .padding(16)
         .aceCard()
         .padding(.horizontal)
+        .sheet(isPresented: $showComments) {
+            CommentsSheet(postAuthor: post.user.name, commentCount: post.comments)
+                .presentationDetents([.medium, .large])
+        }
+    }
+}
+
+// MARK: - Comments Sheet
+
+private struct CommentsSheet: View {
+    let postAuthor: String
+    let commentCount: Int
+    @Environment(\.dismiss) private var dismiss
+    @State private var newComment = ""
+
+    private let mockComments: [(id: String, user: String, text: String, time: String)] = [
+        ("c1", "David W.", "Great form! Your backhand is really improving.", "2h ago"),
+        ("c2", "Sarah J.", "Nice shot! We should rally sometime.", "4h ago"),
+        ("c3", "Coach Li", "Keep working on that follow-through.", "6h ago"),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        ForEach(mockComments, id: \.id) { comment in
+                            HStack(alignment: .top, spacing: 10) {
+                                Circle()
+                                    .fill(Color.aceSurface)
+                                    .frame(width: 32, height: 32)
+                                    .overlay(
+                                        Text(String(comment.user.prefix(1)))
+                                            .font(.aceMono(12, weight: .bold))
+                                            .foregroundColor(.acePrimary)
+                                    )
+
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Text(comment.user)
+                                            .font(.aceBody(14, weight: .semibold))
+                                            .foregroundColor(.acePrimary)
+                                        Spacer()
+                                        Text(comment.time)
+                                            .font(.aceBody(11))
+                                            .foregroundColor(.aceSecondary)
+                                    }
+                                    Text(comment.text)
+                                        .font(.aceBody(14))
+                                        .foregroundColor(.acePrimary)
+                                }
+                            }
+                            .padding(.horizontal)
+                        }
+                    }
+                    .padding(.vertical, 12)
+                }
+
+                // Comment input
+                HStack(spacing: 10) {
+                    TextField("Add a comment...", text: $newComment)
+                        .font(.aceBody(14))
+                        .foregroundColor(.acePrimary)
+                        .padding(10)
+                        .background(Color.aceSurface)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+
+                    Button {
+                        newComment = ""
+                    } label: {
+                        Image(systemName: "paperplane.fill")
+                            .font(.system(size: 16))
+                            .foregroundColor(newComment.isEmpty ? .aceSecondary : .acePremium)
+                    }
+                    .disabled(newComment.isEmpty)
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                .background(Color.aceBase)
+            }
+            .background(Color.aceBase)
+            .navigationTitle("\(commentCount) Comments")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.acePremium)
+                }
+            }
+        }
     }
 }
 

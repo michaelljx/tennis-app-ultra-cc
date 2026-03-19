@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SubscriptionView: View {
     let plan: SubscriptionPlan
+    @State private var showPaymentAlert = false
+    @State private var showCancelAlert = false
 
     private let proBenefits = [
         "AI-powered swing analysis with frame-by-frame breakdown",
@@ -82,7 +84,7 @@ struct SubscriptionView: View {
                 // Action Buttons
                 VStack(spacing: 10) {
                     Button {
-                        // Update payment
+                        showPaymentAlert = true
                     } label: {
                         Text("Update Payment Method")
                             .font(.aceBody(15, weight: .semibold))
@@ -94,7 +96,7 @@ struct SubscriptionView: View {
                     }
 
                     Button {
-                        // Cancel plan
+                        showCancelAlert = true
                     } label: {
                         Text("Cancel Plan")
                             .font(.aceBody(15, weight: .medium))
@@ -150,5 +152,16 @@ struct SubscriptionView: View {
         .background(Color.aceBase)
         .navigationTitle("Subscription")
         .navigationBarTitleDisplayMode(.inline)
+        .alert("Update Payment", isPresented: $showPaymentAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Payment method update will be available when the billing system is connected.")
+        }
+        .alert("Cancel Subscription", isPresented: $showCancelAlert) {
+            Button("Keep Plan", role: .cancel) {}
+            Button("Cancel Plan", role: .destructive) {}
+        } message: {
+            Text("Are you sure you want to cancel your Pro plan? You'll lose access to premium features at the end of your current billing cycle.")
+        }
     }
 }

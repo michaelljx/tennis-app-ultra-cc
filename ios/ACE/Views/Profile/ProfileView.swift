@@ -470,6 +470,7 @@ struct RecordsListView: View {
 struct SocialListModal: View {
     let type: ProfileView.SocialModalType
     @Environment(\.dismiss) private var dismiss
+    @State private var toggledUserIds: Set<String> = []
 
     private let mockUsers: [(id: String, name: String, ntrp: String, avatar: String)] = [
         ("u1", "David W.", "NTRP 4.5", "https://picsum.photos/seed/david/100/100"),
@@ -478,6 +479,10 @@ struct SocialListModal: View {
         ("u4", "Mike R.", "NTRP 4.0", "https://picsum.photos/seed/mike/100/100"),
         ("u5", "Emily C.", "NTRP 3.0", "https://picsum.photos/seed/emily/100/100"),
     ]
+
+    private func isToggled(_ userId: String) -> Bool {
+        toggledUserIds.contains(userId)
+    }
 
     var body: some View {
         NavigationStack {
@@ -506,26 +511,34 @@ struct SocialListModal: View {
 
                             if type == .following || type == .friends {
                                 Button {
-                                    // Unfollow / Remove
+                                    withAnimation {
+                                        if toggledUserIds.contains(user.id) { toggledUserIds.remove(user.id) }
+                                        else { toggledUserIds.insert(user.id) }
+                                    }
                                 } label: {
-                                    Text(type == .friends ? "Friend" : "Following")
-                                        .font(.aceBody(12, weight: .medium))
-                                        .foregroundColor(.aceSecondary)
+                                    let removed = isToggled(user.id)
+                                    Text(removed ? (type == .friends ? "Removed" : "Follow") : (type == .friends ? "Friend" : "Following"))
+                                        .font(.aceBody(12, weight: removed ? .semibold : .medium))
+                                        .foregroundColor(removed ? .aceBlack : .aceSecondary)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
-                                        .background(Color.aceSurface)
+                                        .background(removed ? Color.acePremium : Color.aceSurface)
                                         .clipShape(Capsule())
                                 }
                             } else {
                                 Button {
-                                    // Follow back
+                                    withAnimation {
+                                        if toggledUserIds.contains(user.id) { toggledUserIds.remove(user.id) }
+                                        else { toggledUserIds.insert(user.id) }
+                                    }
                                 } label: {
-                                    Text("Follow")
+                                    let followed = isToggled(user.id)
+                                    Text(followed ? "Following" : "Follow")
                                         .font(.aceBody(12, weight: .semibold))
-                                        .foregroundColor(.aceBlack)
+                                        .foregroundColor(followed ? .aceSecondary : .aceBlack)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
-                                        .background(Color.acePremium)
+                                        .background(followed ? Color.aceSurface : Color.acePremium)
                                         .clipShape(Capsule())
                                 }
                             }

@@ -314,7 +314,10 @@ struct EventMapView: View {
 
                         // Directions button
                         Button {
-                            // Open in Maps
+                            let placemark = MKPlacemark(coordinate: eventCoordinate)
+                            let mapItem = MKMapItem(placemark: placemark)
+                            mapItem.name = event.location
+                            mapItem.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
                         } label: {
                             HStack {
                                 Image(systemName: "arrow.triangle.turn.up.right.diamond")
@@ -547,6 +550,7 @@ struct SortChip: View {
 
 struct EventCard: View {
     let event: TennisEvent
+    @State private var hasJoined = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -600,14 +604,14 @@ struct EventCard: View {
 
                 // Join button
                 Button {
-                    // Join action
+                    withAnimation { hasJoined.toggle() }
                 } label: {
-                    Text("Join")
+                    Text(hasJoined ? "Joined" : "Join")
                         .font(.aceBody(13, weight: .semibold))
-                        .foregroundColor(.aceBlack)
+                        .foregroundColor(hasJoined ? .acePremium : .aceBlack)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 6)
-                        .background(Color.acePremium)
+                        .background(hasJoined ? Color.acePremium.opacity(0.15) : Color.acePremium)
                         .clipShape(Capsule())
                 }
             }
