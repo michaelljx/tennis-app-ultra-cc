@@ -340,15 +340,20 @@ struct PostsGridView: View {
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: 4) {
-            ForEach(mockImages, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.aceSurface)
-                    .aspectRatio(1, contentMode: .fit)
-                    .overlay(
-                        Image(systemName: "photo")
-                            .font(.system(size: 20))
-                            .foregroundColor(.aceSecondary)
-                    )
+            ForEach(Array(mockImages.enumerated()), id: \.element) { index, _ in
+                AsyncImage(url: URL(string: "https://picsum.photos/seed/post\(index + 1)/200/200")) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color.aceSurface)
+                        .overlay(
+                            Image(systemName: "photo")
+                                .font(.system(size: 20))
+                                .foregroundColor(.aceSecondary)
+                        )
+                }
+                .aspectRatio(1, contentMode: .fill)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
             }
         }
         .padding(.horizontal)
@@ -466,12 +471,12 @@ struct SocialListModal: View {
     let type: ProfileView.SocialModalType
     @Environment(\.dismiss) private var dismiss
 
-    private let mockUsers: [(id: String, name: String, ntrp: String)] = [
-        ("u1", "David W.", "NTRP 4.5"),
-        ("u2", "Sarah J.", "NTRP 3.5"),
-        ("u3", "Coach Li", "NTRP 5.0"),
-        ("u4", "Mike R.", "NTRP 4.0"),
-        ("u5", "Emily C.", "NTRP 3.0"),
+    private let mockUsers: [(id: String, name: String, ntrp: String, avatar: String)] = [
+        ("u1", "David W.", "NTRP 4.5", "https://picsum.photos/seed/david/100/100"),
+        ("u2", "Sarah J.", "NTRP 3.5", "https://picsum.photos/seed/sarah/100/100"),
+        ("u3", "Coach Li", "NTRP 5.0", "https://picsum.photos/seed/li/100/100"),
+        ("u4", "Mike R.", "NTRP 4.0", "https://picsum.photos/seed/mike/100/100"),
+        ("u5", "Emily C.", "NTRP 3.0", "https://picsum.photos/seed/emily/100/100"),
     ]
 
     var body: some View {
@@ -480,14 +485,13 @@ struct SocialListModal: View {
                 LazyVStack(spacing: 10) {
                     ForEach(mockUsers, id: \.id) { user in
                         HStack(spacing: 12) {
-                            Circle()
-                                .fill(Color.aceSurface)
-                                .frame(width: 44, height: 44)
-                                .overlay(
-                                    Text(String(user.name.prefix(1)))
-                                        .font(.aceBody(16, weight: .semibold))
-                                        .foregroundColor(.acePrimary)
-                                )
+                            AsyncImage(url: URL(string: user.avatar)) { image in
+                                image.resizable().scaledToFill()
+                            } placeholder: {
+                                Circle().fill(Color.aceSurface)
+                            }
+                            .frame(width: 44, height: 44)
+                            .clipShape(Circle())
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(user.name)

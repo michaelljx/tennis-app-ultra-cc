@@ -92,11 +92,6 @@ struct DataCenterView: View {
 // MARK: - AI Insights Section
 
 struct AIInsightsSection: View {
-    private let insights: [(id: String, title: String, description: String, icon: String, improvement: Int)] = [
-        ("1", "Forehand Power", "Your average forehand speed increased this week", "arrow.up.right", 12),
-        ("2", "Serve Accuracy", "First serve placement trending upward", "bolt.fill", 8),
-    ]
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -107,7 +102,7 @@ struct AIInsightsSection: View {
                     .foregroundColor(.acePrimary)
             }
 
-            ForEach(insights, id: \.id) { insight in
+            ForEach(MockData.aiInsights) { insight in
                 HStack(spacing: 12) {
                     Image(systemName: insight.icon)
                         .font(.system(size: 16))
@@ -127,7 +122,7 @@ struct AIInsightsSection: View {
 
                     Spacer()
 
-                    Text("+\(insight.improvement)%")
+                    Text("+\(insight.improvementPercent)%")
                         .font(.aceMono(14, weight: .bold))
                         .foregroundColor(.aceSuccess)
                 }

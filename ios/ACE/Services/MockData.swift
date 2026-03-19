@@ -183,6 +183,15 @@ enum MockData {
         timestamp: "Just now"
     )
 
+    // MARK: - AI Insights
+
+    static let aiInsights: [AIInsight] = [
+        AIInsight(id: "1", title: "Forehand Power", description: "Your average forehand speed increased this week", icon: "arrow.up.right", improvementPercent: 12),
+        AIInsight(id: "2", title: "Serve Accuracy", description: "First serve placement trending upward", icon: "bolt.fill", improvementPercent: 8),
+        AIInsight(id: "3", title: "Rally Endurance", description: "Average rally length up from 6 to 9 shots", icon: "arrow.triangle.2.circlepath", improvementPercent: 15),
+        AIInsight(id: "4", title: "Net Game", description: "Volley success rate at the net improved", icon: "figure.tennis", improvementPercent: 6),
+    ]
+
     // MARK: - Helpers
 
     /// Simulates network delay (200-600ms) like the Web _helpers.ts

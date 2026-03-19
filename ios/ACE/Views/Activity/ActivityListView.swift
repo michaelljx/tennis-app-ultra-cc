@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 
 struct ActivityListView: View {
     @StateObject private var viewModel = EventsViewModel()
@@ -244,19 +245,31 @@ struct EventMapView: View {
     let event: TennisEvent
     @Environment(\.dismiss) private var dismiss
 
+    private var eventCoordinate: CLLocationCoordinate2D {
+        // Map known locations to coordinates
+        switch event.location {
+        case let loc where loc.contains("Chaoyang"):
+            return CLLocationCoordinate2D(latitude: 39.9219, longitude: 116.4435)
+        case let loc where loc.contains("Olympic") || loc.contains("Forest"):
+            return CLLocationCoordinate2D(latitude: 40.0175, longitude: 116.3833)
+        case let loc where loc.contains("Workers") || loc.contains("Stadium"):
+            return CLLocationCoordinate2D(latitude: 39.9293, longitude: 116.4465)
+        default:
+            return CLLocationCoordinate2D(latitude: 39.9219, longitude: 116.4435)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Mock Map
-                ZStack {
-                    Color.aceSurface
-                    VStack(spacing: 8) {
-                        Image(systemName: "map")
-                            .font(.system(size: 40))
-                            .foregroundColor(.aceSecondary)
-                        Text("Map View")
-                            .font(.aceBody(15))
-                            .foregroundColor(.aceSecondary)
+                Map {
+                    Annotation(event.title, coordinate: eventCoordinate) {
+                        Image(systemName: "tennisball.fill")
+                            .font(.system(size: 16))
+                            .foregroundColor(.acePremium)
+                            .padding(6)
+                            .background(Color.aceBlack)
+                            .clipShape(Circle())
                     }
                 }
                 .frame(height: 250)
@@ -442,25 +455,25 @@ struct SearchSheet: View {
 struct MapExploreView: View {
     @Environment(\.dismiss) private var dismiss
 
-    private let nearbyCourts = [
-        ("Chaoyang Tennis Center", "2.5 km", 3),
-        ("Olympic Forest Park", "5.2 km", 1),
-        ("Workers Stadium", "1.2 km", 2),
+    private let nearbyCourts: [(String, String, Int, CLLocationCoordinate2D)] = [
+        ("Chaoyang Tennis Center", "2.5 km", 3, CLLocationCoordinate2D(latitude: 39.9219, longitude: 116.4435)),
+        ("Olympic Forest Park", "5.2 km", 1, CLLocationCoordinate2D(latitude: 40.0175, longitude: 116.3833)),
+        ("Workers Stadium", "1.2 km", 2, CLLocationCoordinate2D(latitude: 39.9293, longitude: 116.4465)),
     ]
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Mock Map Area
-                ZStack {
-                    Color.aceSurface
-                    VStack(spacing: 8) {
-                        Image(systemName: "map")
-                            .font(.system(size: 40))
-                            .foregroundColor(.aceSecondary)
-                        Text("Map View")
-                            .font(.aceBody(15))
-                            .foregroundColor(.aceSecondary)
+                Map {
+                    ForEach(nearbyCourts, id: \.0) { court in
+                        Annotation(court.0, coordinate: court.3) {
+                            Image(systemName: "tennisball.fill")
+                                .font(.system(size: 14))
+                                .foregroundColor(.acePremium)
+                                .padding(5)
+                                .background(Color.aceBlack)
+                                .clipShape(Circle())
+                        }
                     }
                 }
                 .frame(height: 300)
@@ -542,6 +555,13 @@ struct EventCard: View {
                     .font(.aceBody(16, weight: .semibold))
                     .foregroundColor(.acePrimary)
                 Spacer()
+
+                ShareLink(item: "\(event.title) — \(event.location) at \(event.time)") {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 14))
+                        .foregroundColor(.aceSecondary)
+                }
+
                 Text("\(event.matchScore)% match")
                     .font(.aceMono(12, weight: .medium))
                     .foregroundColor(.acePremium)
@@ -550,6 +570,7 @@ struct EventCard: View {
             HStack(spacing: 16) {
                 Label(event.location, systemImage: "mappin")
                 Label(event.time, systemImage: "clock")
+                Label(String(format: "%.1fkm", event.distance), systemImage: "location")
             }
             .font(.aceBody(13))
             .foregroundColor(.aceSecondary)
@@ -589,6 +610,21 @@ struct EventCard: View {
                         .background(Color.acePremium)
                         .clipShape(Capsule())
                 }
+            }
+
+            // Organizer row
+            HStack(spacing: 8) {
+                AsyncImage(url: URL(string: event.organizer.avatar)) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Circle().fill(Color.aceSurface)
+                }
+                .frame(width: 24, height: 24)
+                .clipShape(Circle())
+
+                Text("by \(event.organizer.name)")
+                    .font(.aceBody(12))
+                    .foregroundColor(.aceSecondary)
             }
         }
         .padding(16)

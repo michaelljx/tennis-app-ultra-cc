@@ -128,11 +128,20 @@ struct AIHighlightCard: View {
         }
         .padding(16)
         .background(
-            LinearGradient(
-                colors: [Color.acePremium.opacity(0.12), Color.aceAccent.opacity(0.08)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            ZStack {
+                AsyncImage(url: URL(string: "https://picsum.photos/seed/tennis-court/800/400")) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.aceSurface
+                }
+                .opacity(0.2)
+
+                LinearGradient(
+                    colors: [Color.acePremium.opacity(0.12), Color.aceAccent.opacity(0.08)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            }
         )
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .overlay(
@@ -207,9 +216,10 @@ struct FeedPostCard: View {
                 } placeholder: {
                     RoundedRectangle(cornerRadius: 12)
                         .fill(Color.aceSurface)
-                        .frame(height: 200)
+                        .aspectRatio(4/3, contentMode: .fill)
                 }
-                .frame(height: 200)
+                .aspectRatio(4/3, contentMode: .fill)
+                .clipped()
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
 
