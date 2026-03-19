@@ -442,3 +442,28 @@ struct ActivityCalendarData: Codable {
     let weekStreak: Int
     let activeDayIndices: [Int]
 }
+
+// MARK: - Recording Mode (Camera)
+
+enum RecordingMode: String, CaseIterable {
+    case match = "Match"
+    case training = "Training"
+    case rally = "Rally"
+}
+
+// MARK: - Heart Rate Zone
+
+struct HeartRateZone {
+    let name: String
+    let duration: String
+    let percentage: Double
+    let color: String
+}
+
+// MARK: - Recovery Suggestion
+
+struct RecoverySuggestion: Identifiable {
+    let id = UUID()
+    let text: String
+    var isChecked: Bool = false
+}

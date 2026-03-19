@@ -156,6 +156,25 @@ enum MockData {
         AppNotification(id: "n3", category: .system, title: "Weekly Report Ready", content: "Your training report for this week is available", isRead: true, createdAt: "2026-03-17T08:00:00Z"),
     ]
 
+    // MARK: - Heart Rate Zones (for TrainingReportView)
+
+    static let heartRateZones: [HeartRateZone] = [
+        HeartRateZone(name: "Low Intensity", duration: "12m", percentage: 0.15, color: "aceSuccess"),
+        HeartRateZone(name: "Fat Burn", duration: "28m", percentage: 0.35, color: "aceAccent"),
+        HeartRateZone(name: "Aerobic", duration: "32m", percentage: 0.40, color: "acePremium"),
+        HeartRateZone(name: "Sprint", duration: "8m", percentage: 0.10, color: "aceError"),
+    ]
+
+    // MARK: - Recovery Suggestions
+
+    static let recoverySuggestions: [String] = [
+        "Stretch for 10-15 minutes focusing on shoulders and legs",
+        "Hydrate with electrolyte-rich drinks within 30 minutes",
+        "Ice any sore joints, especially wrists and elbows",
+        "Get 7-8 hours of sleep for optimal muscle recovery",
+        "Light foam rolling on calves and quads",
+    ]
+
     // MARK: - AI Messages
 
     static let aiGreeting = AIMessage(

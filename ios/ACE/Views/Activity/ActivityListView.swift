@@ -6,6 +6,8 @@ struct ActivityListView: View {
     @State private var showMyEvents = false
     @State private var showSearch = false
     @State private var showMapExplore = false
+    @State private var showNotifications = false
+    @State private var selectedEvent: TennisEvent?
     @State private var searchText = ""
 
     var body: some View {
@@ -38,6 +40,24 @@ struct ActivityListView: View {
                                 .frame(width: 36, height: 36)
                                 .background(Color.aceSurface)
                                 .clipShape(Circle())
+                        }
+
+                        // Notification bell with badge
+                        Button { showNotifications = true } label: {
+                            ZStack(alignment: .topTrailing) {
+                                Image(systemName: "bell")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.acePrimary)
+                                    .frame(width: 36, height: 36)
+                                    .background(Color.aceSurface)
+                                    .clipShape(Circle())
+
+                                // Red dot badge
+                                Circle()
+                                    .fill(Color.aceError)
+                                    .frame(width: 8, height: 8)
+                                    .offset(x: 2, y: -2)
+                            }
                         }
 
                         // Create
@@ -116,7 +136,12 @@ struct ActivityListView: View {
                     } else {
                         LazyVStack(spacing: 12) {
                             ForEach(viewModel.filteredEvents) { event in
-                                EventCard(event: event)
+                                Button {
+                                    selectedEvent = event
+                                } label: {
+                                    EventCard(event: event)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.horizontal)
@@ -142,6 +167,14 @@ struct ActivityListView: View {
             .sheet(isPresented: $showMapExplore) {
                 MapExploreView()
                     .presentationDetents([.large])
+            }
+            .sheet(isPresented: $showNotifications) {
+                NotificationsSheet()
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(item: $selectedEvent) { event in
+                EventMapView(event: event)
+                    .presentationDetents([.medium, .large])
             }
         }
         .task {
@@ -297,6 +330,10 @@ struct EventMapView: View {
         }
     }
 }
+
+// MARK: - TennisEvent Identifiable conformance for sheet(item:)
+
+extension TennisEvent: @retroactive Identifiable {}
 
 // MARK: - My Events Modal
 

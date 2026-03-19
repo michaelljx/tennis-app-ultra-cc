@@ -100,7 +100,19 @@ struct CameraCaptureView: View {
     @State private var photoOutput = AVCapturePhotoOutput()
     @State private var isSessionRunning = false
     @State private var showPhotoPicker = false
+    @State private var recordingMode: RecordingMode = .training
+    @State private var isRecording = false
+    @State private var elapsedTime: TimeInterval = 0
+    @State private var timer: Timer?
+    @State private var showSettings = false
     @Environment(\.dismiss) private var dismiss
+
+    private var formattedTime: String {
+        let hours = Int(elapsedTime) / 3600
+        let minutes = (Int(elapsedTime) % 3600) / 60
+        let seconds = Int(elapsedTime) % 60
+        return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
+    }
 
     var body: some View {
         ZStack {
@@ -125,9 +137,14 @@ struct CameraCaptureView: View {
                 }
             }
 
+            // Alignment Guide Overlay
+            if cameraManager.isCameraAuthorized && isSessionRunning {
+                AlignmentGuideOverlay()
+            }
+
             // Controls overlay
-            VStack {
-                // Top bar
+            VStack(spacing: 0) {
+                // Top bar — close + timer + settings
                 HStack {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
@@ -137,49 +154,112 @@ struct CameraCaptureView: View {
                             .background(.ultraThinMaterial)
                             .clipShape(Circle())
                     }
+
                     Spacer()
+
+                    // Timer display
+                    HStack(spacing: 6) {
+                        if isRecording {
+                            Circle()
+                                .fill(Color.aceError)
+                                .frame(width: 8, height: 8)
+                                .modifier(PulsingModifier())
+                        }
+                        Text(formattedTime)
+                            .font(.aceMono(16, weight: .semibold))
+                            .foregroundColor(.white)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.ultraThinMaterial)
+                    .clipShape(Capsule())
+
+                    Spacer()
+
+                    // Settings button
+                    Button { showSettings = true } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 40, height: 40)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Circle())
+                    }
                 }
                 .padding()
 
                 Spacer()
 
                 // Bottom controls
-                HStack(spacing: 40) {
-                    // Photo library
-                    Button {
-                        showPhotoPicker = true
-                    } label: {
-                        Image(systemName: "photo.on.rectangle")
-                            .font(.system(size: 24))
-                            .foregroundColor(.white)
-                            .frame(width: 48, height: 48)
+                VStack(spacing: 20) {
+                    // Mode selector
+                    HStack(spacing: 0) {
+                        ForEach(RecordingMode.allCases, id: \.self) { mode in
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    recordingMode = mode
+                                }
+                            } label: {
+                                Text(mode.rawValue)
+                                    .font(.aceBody(14, weight: recordingMode == mode ? .semibold : .regular))
+                                    .foregroundColor(recordingMode == mode ? .aceBlack : .white.opacity(0.7))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(recordingMode == mode ? Color.acePremium : Color.clear)
+                                    .clipShape(Capsule())
+                            }
+                        }
                     }
+                    .padding(4)
+                    .background(.ultraThinMaterial)
+                    .clipShape(Capsule())
+                    .padding(.horizontal, 40)
 
-                    // Capture button
-                    Button {
-                        capturePhoto()
-                    } label: {
-                        Circle()
-                            .strokeBorder(.white, lineWidth: 4)
-                            .frame(width: 72, height: 72)
-                            .overlay(
+                    // Record button group
+                    HStack(spacing: 40) {
+                        // Photo library
+                        Button {
+                            showPhotoPicker = true
+                        } label: {
+                            Image(systemName: "photo.on.rectangle")
+                                .font(.system(size: 24))
+                                .foregroundColor(.white)
+                                .frame(width: 48, height: 48)
+                        }
+
+                        // Record / Capture button
+                        Button {
+                            toggleRecording()
+                        } label: {
+                            ZStack {
                                 Circle()
-                                    .fill(.white)
-                                    .frame(width: 60, height: 60)
-                            )
-                    }
+                                    .strokeBorder(.white, lineWidth: 4)
+                                    .frame(width: 72, height: 72)
 
-                    // Flip camera
-                    Button {
-                        // Toggle front/back camera
-                    } label: {
-                        Image(systemName: "camera.rotate")
-                            .font(.system(size: 24))
-                            .foregroundColor(.white)
-                            .frame(width: 48, height: 48)
+                                if isRecording {
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(Color.aceError)
+                                        .frame(width: 28, height: 28)
+                                } else {
+                                    Circle()
+                                        .fill(Color.aceError)
+                                        .frame(width: 60, height: 60)
+                                }
+                            }
+                        }
+
+                        // Flip camera
+                        Button {
+                            // Toggle front/back camera
+                        } label: {
+                            Image(systemName: "camera.rotate")
+                                .font(.system(size: 24))
+                                .foregroundColor(.white)
+                                .frame(width: 48, height: 48)
+                        }
                     }
+                    .padding(.bottom, 40)
                 }
-                .padding(.bottom, 40)
             }
         }
         .task {
@@ -187,6 +267,13 @@ struct CameraCaptureView: View {
             if cameraManager.isCameraAuthorized {
                 setupCaptureSession()
             }
+        }
+        .onDisappear {
+            stopTimer()
+        }
+        .sheet(isPresented: $showSettings) {
+            CameraSettingsSheet()
+                .presentationDetents([.medium])
         }
     }
 
@@ -209,9 +296,113 @@ struct CameraCaptureView: View {
         }
     }
 
+    private func toggleRecording() {
+        if isRecording {
+            stopTimer()
+            isRecording = false
+            // Capture photo as snapshot
+            capturePhoto()
+        } else {
+            isRecording = true
+            elapsedTime = 0
+            startTimer()
+        }
+    }
+
+    private func startTimer() {
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+            elapsedTime += 1
+        }
+    }
+
+    private func stopTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+
     private func capturePhoto() {
         let settings = AVCapturePhotoSettings()
         photoOutput.capturePhoto(with: settings, delegate: PhotoCaptureDelegate.shared)
+    }
+}
+
+// MARK: - Alignment Guide Overlay
+
+private struct AlignmentGuideOverlay: View {
+    var body: some View {
+        ZStack {
+            // Dashed rectangle
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+                .foregroundColor(.white.opacity(0.4))
+                .padding(.horizontal, 40)
+                .padding(.vertical, 120)
+
+            // Text label
+            VStack {
+                Spacer()
+                Text("Align Court Here")
+                    .font(.aceBody(14, weight: .medium))
+                    .foregroundColor(.white.opacity(0.5))
+                    .padding(.bottom, 140)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+// MARK: - Pulsing Modifier
+
+private struct PulsingModifier: ViewModifier {
+    @State private var isPulsing = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isPulsing ? 0.3 : 1.0)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
+                    isPulsing = true
+                }
+            }
+    }
+}
+
+// MARK: - Camera Settings Sheet
+
+private struct CameraSettingsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Video Quality") {
+                    Text("1080p HD")
+                        .font(.aceBody(15))
+                        .foregroundColor(.acePrimary)
+                    Text("720p")
+                        .font(.aceBody(15))
+                        .foregroundColor(.aceSecondary)
+                }
+                Section("Frame Rate") {
+                    Text("30 fps")
+                        .font(.aceBody(15))
+                        .foregroundColor(.acePrimary)
+                    Text("60 fps")
+                        .font(.aceBody(15))
+                        .foregroundColor(.aceSecondary)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.aceBase)
+            .navigationTitle("Camera Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.acePremium)
+                }
+            }
+        }
     }
 }
 

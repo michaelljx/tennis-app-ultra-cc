@@ -36,12 +36,22 @@ struct DataDetailView: View {
                 DataDetailDistributionChart(swingSummary: swingSummary)
                 DataDetailStabilityTrend()
                 DataDetailPersonalRecords(personalRecords: personalRecords)
+                DataDetailShotDetails(swingSummary: swingSummary)
             }
             .padding(.bottom, 40)
         }
         .background(Color.aceBase)
         .navigationTitle("This Week")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(item: "ACE Weekly Data — \(totalSwings) swings, \(totalDuration) total") {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 16))
+                        .foregroundColor(.acePrimary)
+                }
+            }
+        }
     }
 }
 
@@ -234,6 +244,70 @@ private struct DataDetailPersonalRecords: View {
                 .padding(.horizontal)
             }
         }
+    }
+}
+
+// MARK: - Shot Details Section
+
+private struct DataDetailShotDetails: View {
+    let swingSummary: [(name: String, value: Int, color: Color)]
+
+    private var totalShots: Int {
+        swingSummary.reduce(0) { $0 + $1.value }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Shot Details")
+                    .font(.aceDisplay(20))
+                    .foregroundColor(.acePrimary)
+                Spacer()
+                Text("\(totalShots) total")
+                    .font(.aceMono(13))
+                    .foregroundColor(.aceSecondary)
+            }
+            .padding(.horizontal)
+
+            // Stacked horizontal bar
+            GeometryReader { geometry in
+                HStack(spacing: 2) {
+                    ForEach(swingSummary, id: \.name) { item in
+                        let fraction = CGFloat(item.value) / CGFloat(max(totalShots, 1))
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(item.color)
+                            .frame(width: (geometry.size.width - CGFloat(swingSummary.count - 1) * 2) * fraction)
+                    }
+                }
+            }
+            .frame(height: 12)
+            .padding(.horizontal)
+
+            // Legend
+            LazyVGrid(columns: [
+                GridItem(.flexible()),
+                GridItem(.flexible()),
+            ], spacing: 8) {
+                ForEach(swingSummary, id: \.name) { item in
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(item.color)
+                            .frame(width: 8, height: 8)
+                        Text(item.name)
+                            .font(.aceBody(12))
+                            .foregroundColor(.aceSecondary)
+                        Spacer()
+                        Text("\(item.value)")
+                            .font(.aceMono(12, weight: .semibold))
+                            .foregroundColor(.acePrimary)
+                    }
+                }
+            }
+            .padding(.horizontal)
+        }
+        .padding(.vertical, 16)
+        .aceCard()
+        .padding(.horizontal)
     }
 }
 

@@ -62,6 +62,10 @@ struct TrainingReportView: View {
                 .aceCard()
                 .padding(.horizontal)
 
+                // Video Display Section
+                VideoDisplaySection(session: session)
+                    .padding(.horizontal)
+
                 // Key Metrics
                 LazyVGrid(columns: [
                     GridItem(.flexible(), spacing: 12),
@@ -172,6 +176,13 @@ struct TrainingReportView: View {
                 .aceCard()
                 .padding(.horizontal)
 
+                // Physical Condition Section
+                PhysicalConditionSection()
+                    .padding(.horizontal)
+
+                // Recovery Suggestions
+                RecoverySuggestionsSection()
+
                 // Insights
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Session Insights")
@@ -208,6 +219,193 @@ struct TrainingReportView: View {
         .background(Color.aceBase)
         .navigationTitle("Session Report")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(item: "ACE Session Report: \(session.type) — Score \(session.score)") {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 16))
+                        .foregroundColor(.acePrimary)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Video Display Section
+
+private struct VideoDisplaySection: View {
+    let session: SessionCardData
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            AsyncImage(url: URL(string: session.image)) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                RoundedRectangle(cornerRadius: 16).fill(Color.aceSurface)
+            }
+            .frame(height: 180)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(
+                // Play button overlay
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 48))
+                    .foregroundColor(.white.opacity(0.9))
+                    .shadow(color: .black.opacity(0.3), radius: 8)
+            )
+
+            // Duration badge
+            Text(session.duration)
+                .font(.aceMono(11, weight: .semibold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.black.opacity(0.6))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .padding(12)
+        }
+    }
+}
+
+// MARK: - Physical Condition Section
+
+private struct PhysicalConditionSection: View {
+    private let zones = MockData.heartRateZones
+
+    private func zoneColor(_ colorName: String) -> Color {
+        switch colorName {
+        case "aceSuccess": return .aceSuccess
+        case "aceAccent": return .aceAccent
+        case "acePremium": return .acePremium
+        case "aceError": return .aceError
+        default: return .aceSecondary
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Physical Condition")
+                .font(.aceBody(16, weight: .semibold))
+                .foregroundColor(.acePrimary)
+
+            // Heart Rate Zones
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Heart Rate Zones")
+                    .font(.aceBody(13, weight: .medium))
+                    .foregroundColor(.aceSecondary)
+
+                ForEach(zones, id: \.name) { zone in
+                    HStack(spacing: 10) {
+                        Text(zone.name)
+                            .font(.aceBody(12))
+                            .foregroundColor(.acePrimary)
+                            .frame(width: 100, alignment: .leading)
+
+                        GeometryReader { geometry in
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(zoneColor(zone.color))
+                                .frame(width: geometry.size.width * zone.percentage)
+                        }
+                        .frame(height: 8)
+
+                        Text(zone.duration)
+                            .font(.aceMono(11))
+                            .foregroundColor(.aceSecondary)
+                            .frame(width: 32, alignment: .trailing)
+                    }
+                }
+            }
+
+            // HR Stats
+            HStack(spacing: 12) {
+                VStack(spacing: 4) {
+                    Text("142")
+                        .font(.aceMono(20, weight: .bold))
+                        .foregroundColor(.acePremium)
+                    Text("Avg HR")
+                        .font(.aceBody(11))
+                        .foregroundColor(.aceSecondary)
+                }
+                .frame(maxWidth: .infinity)
+
+                VStack(spacing: 4) {
+                    Text("178")
+                        .font(.aceMono(20, weight: .bold))
+                        .foregroundColor(.aceError)
+                    Text("Peak HR")
+                        .font(.aceBody(11))
+                        .foregroundColor(.aceSecondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+
+            // Calories & Volume Grid
+            LazyVGrid(columns: [
+                GridItem(.flexible(), spacing: 12),
+                GridItem(.flexible(), spacing: 12),
+            ], spacing: 12) {
+                VStack(spacing: 4) {
+                    Image(systemName: "flame")
+                        .font(.system(size: 16))
+                        .foregroundColor(.aceAccent)
+                    Text("580")
+                        .font(.aceMono(16, weight: .bold))
+                        .foregroundColor(.acePrimary)
+                    Text("Calories")
+                        .font(.aceBody(11))
+                        .foregroundColor(.aceSecondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color.aceBase)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                VStack(spacing: 4) {
+                    Image(systemName: "waveform.path.ecg")
+                        .font(.system(size: 16))
+                        .foregroundColor(.aceAccent)
+                    Text("4.2 km")
+                        .font(.aceMono(16, weight: .bold))
+                        .foregroundColor(.acePrimary)
+                    Text("Volume")
+                        .font(.aceBody(11))
+                        .foregroundColor(.aceSecondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color.aceBase)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+        }
+        .padding(16)
+        .aceCard()
+    }
+}
+
+// MARK: - Recovery Suggestions Section
+
+private struct RecoverySuggestionsSection: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Recovery Suggestions")
+                .font(.aceDisplay(20))
+                .foregroundColor(.acePrimary)
+                .padding(.horizontal)
+
+            ForEach(MockData.recoverySuggestions, id: \.self) { suggestion in
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.circle")
+                        .font(.system(size: 18))
+                        .foregroundColor(.aceSuccess)
+
+                    Text(suggestion)
+                        .font(.aceBody(14))
+                        .foregroundColor(.acePrimary)
+                }
+                .padding(14)
+                .aceCard()
+                .padding(.horizontal)
+            }
+        }
     }
 }
 
