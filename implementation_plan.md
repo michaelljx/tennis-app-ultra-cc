@@ -116,34 +116,6 @@
 
 ---
 
-## 💅 Phase 5e: iOS Typography & Color Contrast Polish (拟议)
-
-**目标**: 解决 Light/Dark 模式硬编码颜色导致的不可见问题，提升全场景字体颜色的 WCAG 横向对比度，并在美学上优化字体组合策略。
-
-### 1. 颜色标量自适应重构 (`Theme.swift`)
-- 将静态的 `aceSecondary` 改造为 Adaptive Color（Dark 保持 `#A09488`，Light 加深为 `#7A6F65` 以符合 4.5:1 对比度）。
-- 新增 `acePremiumText`（Light `#9E804D`，Dark `#C9A86C`）专用于浅色模式下的黄金文本展示，保证在白色卡片 (`aceSurface`) 上的可读性。
-- 新增 `aceAccentText`（Light `#9E5D43`，Dark `#C4785A`）用于对应的橘石色文本加深。
-
-### 2. 界面适配与 Bug 修复
-- **LoginView**: 将 Mock 登录按钮文字由 `.aceBlack` 改为自适应的 `.aceBase`。在 Light 模式下，`.acePrimary` 背景变为黑色时，文字会变成浅金色，彻底解决隐形 Bug。
-- **全局字体规则清洗**: 将按钮和 Badge 上的短文字（如 "GO FOR SWING", "MY" 等）由 `.aceMono` 替换为 `.aceBody(weight: .bold)`。保留 `.aceMono` **仅用于纯数字和统计数据**（增添 `.monospacedDigit()` 优化），提升现代精致感。
-- **Feed 流阅读体验优化**: 在 `HomeFeedView` 和评论区的长文本中加入 `.lineSpacing(4)` 提升阅读呼吸感。
-- **静态颜色排查**: 扫除 `AnalysisView` 和 `TrainingReportView` 中遗留的硬编码 `.foregroundColor(.white)`，替换为规范的动态对比色 `.aceContrast`。
-
-### 3. API 变更影响范围
-本步骤仅涉及 UI 视图层的 `@ViewBuilder` 调整与 `Theme.swift` 扩展，不破坏任何已有的逻辑、架构或网络/据库请求。属于纯粹的前端美学抛光。
-
-### 4. 验证方法 (Verification Plan)
-1. **自动构建测试**:
-   - 运行 `xcodebuild -project ios/ACE/ACE.xcodeproj -scheme ACE -sdk iphonesimulator clean build`，确保无编译错误。
-2. **人工视觉验收 (Manual Testing)**:
-   - 启动 iOS 模拟器后，进入 iOS 设置切换 "外观" (Appearance) 为 Light Mode 和 Dark Mode。
-   - 打开 App 进入 LoginView，确认两个模式下的 Sign In 按钮的字体均清晰可见且对比鲜明。
-   - 浏览各个 Tab（Home, Activity, DataCenter），检查是否有看不见的或者过于刺眼的浅金色文字，确保 Premium 色调文字在 Light 模式下呈现为优雅深金。
-
----
-
 ## ✅ Phase 6: Web CV 管线 (MediaPipe + Web Worker) — 已完成
 
 **目标**: Web 作为门槛最低的流量漏斗端，必须在全终端具备独立跑通网球动作判定分析的能力，但不能被复杂算法卡死渲染引擎。
@@ -157,10 +129,162 @@
 
 ---
 
-## 📱 Phase 7: iOS 端高性能计算视觉爆发 (CoreML & Vision)
+## 📱 Phase 7: iOS 端高性能 CV 管线 (MediaPipe + CoreML)
 
-**目标**: 利用苹果引以为傲的 Neural Engine (NPU)，真机突破 Web 环境性能壁垒，做硬核的零延迟生物力学反馈。
+**目标**: 在 iOS 端复用 MediaPipe 姿态检测引擎，保持与 Web 端及 MyTennis 完全一致的 33-landmark 拓扑和策略阈值，配合 CoreML 球体追踪实现原生高性能 CV 管线。
 
-### 1. 原生视觉层
-- 彻底弃用 Web 环境的轻量级计算。基于原生 `AVFoundation` 的摄像头捕获，直接将视频帧塞入 iOS 自带的 `Vision Framework` 或我们自定义导出的 `CoreML` 网球动作判断模型中。
-- 获取极端的高帧率（60FPS+的检测捕捉率），以此实现毫秒级的姿态矫正，在最终端上达到专业级体能评测反馈级别的应用顺滑度。
+> **核心决策**: 选择 MediaPipe-first 而非 Vision Framework，原因：MyTennis 所有 Strategy 的角度阈值基于 MediaPipe 33-landmark 索引（11/12 肩、13/14 肘等），切换 Vision 需重写 PoseContext + 全部阈值重新调参。MediaPipe iOS SDK 通过 GPU delegate 同样可利用 Apple GPU 加速。
+
+### 7.1 姿态检测层（MediaPipe iOS 移植）
+
+- **SPM 依赖**: 添加 `MediaPipeTasksVision` package + 模型文件（.task lite/full/heavy 按性能需求选择）。
+- **移植 PoseLandmarkerService**: 从 MyTennis 移植 `PoseLandmarkerService` → ACE `CVService`，保留 GPU/CPU delegate 配置。
+- **移植 PoseContext**: 保留 33 landmarks + lazy 角度/距离计算，新增 EMA 帧间平滑（α=0.3）。
+- **CameraManager 扩展**: 当前仅支持 `AVCapturePhotoOutput`（拍照），需添加 `AVCaptureVideoDataOutput` 输出逐帧 `CMSampleBuffer` 供 CV 管线消费。
+- **阈值验证**: 保留 MyTennis 检测参数（detection 0.7, presence 0.6, tracking 0.7），确保策略可直接复用。
+
+### 7.1b (P2) Vision Framework 适配器（可选优化）
+
+- 定义 `PoseBackendProtocol` 抽象层，使 MediaPipe 和 Vision 可互换。
+- Vision `VNDetectHumanBodyPoseRequest` 的关节拓扑与 MediaPipe 33-landmark 完全不同（数量、ID、坐标系），需构建映射适配器。
+- 适用场景：A/B 对比 NPU (Vision) vs GPU (MediaPipe) 的性能差异，在确认精度无损后可渐进切换。
+
+### 7.2 动作检测引擎（Swift 版，移植 MyTennis + ACE 增强）
+
+- 直接复用 MyTennis 的 `ActionRecognizer.swift` + 各 Strategy 文件作为起点。**注意**: 所有 Strategy 紧耦合 MediaPipe 33-landmark 拓扑（landmark 索引如 11/12=肩, 13/14=肘, 15/16=腕），这也是 Phase 7.1 选择 MediaPipe-first 的核心原因。若未来引入 Vision (7.1b)，必须通过 `PoseBackendProtocol` 适配器做 landmark 映射。在此基础上增加：
+  1. **`StrokeQualityScore`** — 每次击球输出 0-100 评分 + 各阶段角度偏差明细
+  2. **帧间 EMA 平滑** — 在 `PoseContext` 初始化时对 landmark 做平滑
+  3. **容错窗口 (3帧)** — 替换 MyTennis 的硬重置逻辑
+  4. **冷却期 (500ms)** — 替换 MyTennis 的清空 buffer 逻辑
+  5. **截击策略 `VolleyDetectionStrategy`** — 新增
+- 文件结构保持与 MyTennis 一致：
+  ```
+  ios/ACE/Services/CV/
+  ├── PoseContext.swift                  — 移植+增强
+  ├── ActionRecognizer.swift             — 移植+增强
+  ├── VideoRingBuffer.swift              — 移植（增加降采样）
+  ├── Strategies/
+  │   ├── PoseDetectionStrategy.swift    — 协议
+  │   ├── ForehandStrategy.swift         — 移植+评分
+  │   ├── BackhandStrategy.swift         — 移植+评分
+  │   ├── ServeStrategy.swift            — 移植+评分
+  │   └── VolleyStrategy.swift           — 新增
+  └── BallTracker.swift                  — 新增
+  ```
+
+### 7.3 球体追踪（CoreML）
+
+- **模型**: YOLOv8-nano 转 CoreML 格式 (.mlmodel)，专门微调网球检测（单类别，模型体积 < 5MB）。
+- **推理管线**: `VNCoreMLRequest` + `VNImageRequestHandler`，与姿态检测共用同一帧 `CMSampleBuffer`，顺序执行两个 Vision 请求。
+- **帧间关联**: 与 Web 端相同的卡尔曼滤波逻辑，Swift 实现。
+
+### 7.4 VideoRingBuffer 增强
+
+- 在 MyTennis `VideoRingBuffer.swift` 基础上增加：
+  1. **可配置分辨率降采样** — 录制保持原始分辨率，buffer 存储可选 720p 缩略帧，支持 5 秒窗口而不崩溃（MyTennis 3 秒 = 250MB 已是极限）。
+  2. **内存压力监听** — 注册 `UIApplication.didReceiveMemoryWarningNotification`，低内存时自动缩短 buffer 窗口。
+  3. **帧数 + 时间 + 字节数三重清理**（MyTennis 只有帧数 + 时间）。
+
+### 7.5 CacheManager 集成 + 离线策略
+
+- Phase 5c 已定义 `CacheManager.swift` 的 4 个 `@Model`（Session/Event/Feed/Chart），但尚未集成到任何 ViewModel。
+- **ViewModel 集成**: 各 ViewModel（Feed/Events/Data/Profile）在数据加载时先读 SwiftData 缓存、再异步刷新远端数据。
+- **Staleness TTL**: 每种缓存类型设独立 TTL（Feed 5min, Events 10min, Sessions 30min），过期后静默后台刷新。
+- **冲突解决**: 离线期间用户操作（如加入活动）暂存本地队列，网络恢复后按 last-write-wins 策略同步。
+
+### 7.6 Metal Overlay 渲染
+
+- 使用 `CAMetalLayer` 或 SwiftUI `Canvas` 在相机预览上方叠加实时骨骼渲染。
+- 渲染内容与 Web 端 Canvas overlay 对齐：骨骼、角度标注、动作标签、球体标记。
+
+### 7.7 数据同步
+
+- 训练结束后，通过 `supabase-swift` 将 `StrokeEvent` 和 `BallTrackingEvent` 批量上传到与 Web 端相同的 Supabase 表。
+- 两端数据结构完全一致，AI 洞察层（Phase 8）无需区分数据来源。
+
+> **架构指引**: 非 Supabase 的外部 API（如 App Store Server API、第三方体育数据）应通过 protocol 抽象封装（参考 MyTennisApp 的 `APIRequest` + `APIManager` 模式），而非散落的裸 URLSession 调用。Supabase SDK 负责核心数据层，protocol 层负责外围集成。
+
+---
+
+## 🧠 Phase 8: AI 智能层 — 数据洞察 + Chatbot + 语义执行 + 自动匹配
+
+**目标**: 基于 Phase 6/7 产出的 CV 数据 + 用户运动数据，构建完整的 AI 智能交互层，让用户通过自然语言对话即可获得所有个性化服务。
+
+> **核心技术**: LLM (Gemini / Claude API) + Function Calling + RAG + 结构化数据聚合
+
+### 8a: AI 基础设施 + 数据洞察
+
+#### 8a.1 LLM 接入层
+- 建立 `app/api/ai/chat/route.ts` — Streaming SSE 端点，对接 `@google/genai`（已有依赖）或 Anthropic Claude API。
+- System Prompt 模板管理：`lib/ai/prompts/` — 针对不同场景（洞察、教练、闲聊）的预设 prompt。
+- 输出约束：所有结构化建议强制 JSON Schema output，保证前端可解析渲染。
+
+#### 8a.2 用户数据聚合层（RAG 上下文）
+- 每次 AI 调用前，从 Supabase 拉取用户上下文构建 prompt：
+  - `training_sessions` — 近 30 天训练频度/时长
+  - `stroke_events` — 技术指标趋势（正手/反手评分变化曲线）
+  - `session_metrics` — 体能数据（心率、卡路里）
+  - `users` — 身体特征、NTRP 等级、运动目标
+  - HealthKit 同步数据（iOS 端）
+- 建立 `user_ai_profile` 表 — 由定时 Supabase Edge Function 从运动数据聚合刷新的用户画像摘要，避免每次对话都全量查询。
+
+#### 8a.3 AI 数据洞察功能
+- 基于聚合数据 + LLM 生成个性化建议：
+  - **训练建议**: 根据近期数据趋势，识别薄弱环节，推荐针对性训练方案
+  - **改进建议**: 基于 CV 产出的动作评分，指出具体的姿势偏差和矫正方法
+  - **训练计划**: 结合用户目标和当前水平，生成周/月训练计划
+  - **装备建议**: 根据打法特征（底线型/网前型/全场型）推荐球拍线/鞋
+- 新增类型：`TrainingInsight`, `TrainingPlan`, `EquipmentRecommendation`
+
+### 8b: AI Companion Chatbot + 语义执行
+
+#### 8b.1 Stateful 对话系统
+- 升级现有 `AICompanion.tsx` / `AICompanionView.swift` 从 Mock 到真实 LLM 对话。
+- 对话持久化：
+  ```sql
+  ai_conversations    — 对话 session（user_id, created_at, title, summary）
+  ai_messages         — 消息记录（conversation_id, role, content, tool_calls, created_at）
+  ```
+- 长期记忆策略：最近 20 轮对话完整保留 + 更早对话由 LLM 生成摘要压缩存入 `ai_conversations.summary`。
+- Streaming 逐字渲染：Web 端用 `ReadableStream`，iOS 端用 `AsyncStream`。
+
+#### 8b.2 Function Calling / 自然语言语义执行
+- 定义 AI 可调用的工具集 `lib/ai/tools.ts`，**直接映射现有 `lib/services/` 业务函数**：
+  ```typescript
+  const AI_TOOLS = [
+    { name: 'create_event',    handler: createEventAction,   description: '创建网球活动/约球' },
+    { name: 'search_events',   handler: getEvents,           description: '搜索可加入的活动' },
+    { name: 'join_event',      handler: joinEventAction,     description: '加入指定活动' },
+    { name: 'get_training_data', handler: getWeeklyOverview,  description: '查询训练数据' },
+    { name: 'get_highlights',  handler: generateHighlightReel, description: '生成高光视频' },
+    { name: 'find_players',    handler: matchPlayers,        description: '匹配球友' },
+    { name: 'schedule_session', handler: createTrainingPlan,  description: '安排训练计划' },
+  ];
+  ```
+- 执行流程：用户自然语言 → LLM 解析意图 → 返回 `tool_call` → 后端执行对应 Server Action → 结果返回 LLM → LLM 生成自然语言确认 → 用户看到结果。
+- 示例："帮我发布一场明天下午4点网球中心的邀约" → `create_event({ date: "2026-03-19", time: "16:00", location: "网球中心", type: "SINGLE" })` → "已为你创建明天下午4点在网球中心的约球活动 ✓"
+
+### 8c: 高光剪辑 + 自动匹配
+
+#### 8c.1 高光视频自动剪辑
+- 依赖 Phase 6/7 产出的 `stroke_events` 数据。
+- **高光评分算法**（Server-side）：按击球评分、球速、得分球、Ace 等维度加权排序，取 Top N。
+- **视频剪辑**：
+  - Web 端：FFmpeg.wasm 浏览器端剪辑（避免上传原始长视频）
+  - iOS 端：`AVMutableComposition` + `AVAssetExportSession` 原生剪辑
+- **输出**: 高光视频 (MP4) + 关键帧截图 (JPEG)
+- **分享**: Web Share API (Web) / `UIActivityViewController` (iOS)
+- Service 扩展：`lib/services/highlights.ts` — `generateHighlightReel()`, `getHighlightFrames()`, `shareHighlight()`
+
+#### 8c.2 自动匹配系统
+- **匹配算法**（纯加权评分，不需要 ML）：
+  - 输入：当前用户 NTRP 等级、偏好（单打/双打）、位置、可用时间段
+  - 候选池：符合基本条件的活跃用户 + 开放活动
+  - 评分维度：技术水平差距权重（NTRP ±0.5 优先）、地理距离、时间重叠度、历史对战/社交关系
+  - 排序 → Top K 推荐
+- 新增 Supabase 表：
+  ```sql
+  user_preferences    — 用户匹配偏好（偏好时间段、场地、对手水平）
+  match_history       — 匹配历史（用户反馈用于权重微调）
+  ```
+- 可通过 Chatbot Function Calling 触发："帮我找个水平差不多的人打球" → `find_players({ ntrp_range: "±0.5", availability: "this_weekend" })`
