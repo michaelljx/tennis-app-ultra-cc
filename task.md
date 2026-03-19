@@ -82,12 +82,85 @@
 - [x] 5c.4 离线缓存策略 SwiftData (`CacheManager.swift` — 4 @Model types + read/write/clear)
 - [x] 5c.5 App Store 审核准备 (`Info.plist` 5 项 NS*UsageDescription + entitlements + background modes)
 
-## Phase 6: Web Computer Vision (MediaPipe)
-- [ ] 6.1 Set up Web Workers for computation offloading
-- [ ] 6.2 Integrate MediaPipe logic inside Worker boundaries
-- [ ] 6.3 Canvas overlay connection from Video/Camera streams
+### Phase 5d: Dead Button Audit & Fix ✅ completed
+- [x] 5d.1 HomeFeedView: GO FOR SWING CTA → switchToRecordTab, Follow/AddFriend → state toggle, Share → ShareLink
+- [x] 5d.2 HomeFeedView: Bell → Button + NotificationsSheet, Comment count → CommentsSheet
+- [x] 5d.3 ActivityListView: Get Directions → MKMapItem.openInMaps, Join → toggle hasJoined
+- [x] 5d.4 AnalysisView: Analyze past sessions → NavigationLink to DataCenterView
+- [x] 5d.5 ProfileView SocialListModal: Unfollow/Remove/Follow back → Set toggle state
+- [x] 5d.6 SubscriptionView: Update Payment → info alert, Cancel Plan → confirmation alert
 
-## Phase 7: iOS Native Computer Vision (CoreML)
-- [ ] 7.1 Tap into iOS Vision framework / CoreML
-- [ ] 7.2 Native AVFoundation video feed interception
-- [ ] 7.3 Real-time posture rendering on iOS Canvas/Overlay
+### Phase 5 延后项 (Deferred)
+- [ ] **P3 视频播放器**: VideoGallery/PhotoGallery 仅 thumbnail，需 AVPlayer 集成 → Phase 7
+- [ ] **P3 海报分享编辑器**: 不存在，复杂功能 → Phase 8
+- [ ] **P3 通知导航 deep link**: ACEApp VIEW_EVENT/VIEW_REPORT 仅 print() → Phase 8
+- [ ] **P3 APNs token 存储**: registerTokenWithServer() 空函数 → Phase 8 (等 Supabase)
+- [ ] **P3 AI 动态回复**: AICompanionView 固定 4 条 mock 回复 → Phase 8
+
+## Phase 6: Web CV Pipeline (MediaPipe + Web Worker) ✅ completed
+
+### Group A: 基建
+- [x] 6.1 依赖安装 + Webpack Worker 配置 (`@mediapipe/tasks-vision`, `next.config.ts` workerChunkLoading)
+- [x] 6.2 MediaPipe WASM + 模型文件托管 (`public/mediapipe/`, `scripts/copy-mediapipe-assets.sh`)
+- [x] 6.3 CV 类型契约 (`types/index.ts` +80 行: NormalizedLandmark, PoseLandmarkIndex, CVWorkerMessage 等)
+- [x] 6.4 Worker 骨架 + 消息协议 (`lib/cv/pose-worker.ts`, `lib/cv/worker-client.ts`, `lib/cv/constants.ts`)
+- [x] 6.5 MediaPipe 初始化 (Worker 内 dynamic import + PoseLandmarker.createFromOptions)
+
+### Group B: 核心管线逻辑 (MyTennis 迁移)
+- [x] 6.6 PoseContext + EMA 平滑 (`lib/cv/pose-context.ts`, `lib/cv/pose-math.ts`)
+- [x] 6.7 策略基础 + 正手检测 (`lib/cv/strategies/detection-strategy.ts`, `forehand.ts`)
+- [x] 6.8 反手 + 发球 + 截击策略 (`backhand.ts`, `serve.ts`, `volley.ts` — 截击标记实验性)
+- [x] 6.9 ActionRecognizer 并行竞争 + 500ms 冷却期 (`lib/cv/action-recognizer.ts`)
+
+### Group C: 媒体管道
+- [x] 6.10 Canvas Overlay 渲染 (`lib/cv/canvas-renderer.ts` — 骨骼连线 + 关节点 + 动作标签)
+- [x] 6.11 摄像头管道 + usePoseDetection Hook (`lib/cv/camera-pipeline.ts`, `hooks/use-pose-detection.ts`)
+- [x] 6.12 /record 页面重写 (实时摄像头 + 骨骼 overlay + 动作检测 badge + 模式选择器)
+
+### Group D: 质量 + 持久化
+- [x] 6.13 StrokeQualityScore 四维评分公式 (`lib/cv/stroke-quality.ts` — beta, 可调权重)
+- [x] 6.14 Supabase 持久化 Service (`lib/services/cv-sessions.ts` — Mock/Real 双模式)
+- [x] 6.15 Worker 集成 ActionRecognizer (端到端: ImageBitmap → landmarks + 动作检测)
+- [x] 6.16 构建验证 (`npm run build` 零错误, `npx tsc --noEmit` 通过)
+
+**范围决策**: 球体追踪 + 球场建模延后，截击检测标记实验性，StrokeQualityScore 标记 beta
+**MyTennis 迁移**: ~1,387 行 Swift → ~1,200 行 TypeScript (7 策略文件 + 管线)
+
+## Phase 7: iOS Native Computer Vision (MediaPipe iOS)
+
+> **决策**: 必须使用 MediaPipe (非 Vision/CoreML)，因为 Web 端策略层依赖 33-landmark 拓扑，iOS 端需保持一致以复用检测策略逻辑。
+
+### Group A: 基建
+- [ ] 7.1 MediaPipe iOS SDK 集成 (SPM: `MediaPipeTasksVision`)
+- [ ] 7.2 MediaPipe Pose Landmarker 模型文件托管 (`pose_landmarker_full.task` bundled)
+- [ ] 7.3 CV 类型契约对齐 Web 端 (`CVTypes.swift` — NormalizedLandmark, PoseLandmarkIndex 等)
+
+### Group B: 核心管线
+- [ ] 7.4 AVCaptureSession → CMSampleBuffer → MediaPipe 推理管线
+- [ ] 7.5 PoseContext + EMA 平滑 Swift 移植 (`PoseContext.swift`, `PoseMath.swift`)
+- [ ] 7.6 策略迁移: Forehand/Backhand/Serve/Volley (`Strategies/` — 复用 Web 端阈值)
+- [ ] 7.7 ActionRecognizer 并行竞争 + 冷却期 (`ActionRecognizer.swift`)
+
+### Group C: 渲染 + 集成
+- [ ] 7.8 骨骼 overlay 渲染层 (`PoseOverlayView.swift` — CALayer or SwiftUI Canvas)
+- [ ] 7.9 CameraCaptureView 集成实时推理 + overlay
+- [ ] 7.10 AVPlayer 视频回放 + 逐帧分析入口
+- [ ] 7.11 StrokeQualityScore 评分 Swift 移植
+
+### Group D: 质量
+- [ ] 7.12 性能调优 (30fps 目标, GPU delegate, 后台线程推理)
+- [ ] 7.13 Xcode build 验证 + 真机测试
+
+## Phase 8: AI 智能层 + 后端联调
+
+### Group A: AI 动态回复
+- [ ] 8.1 AI Companion 接入 LLM API (Claude/Gemini) — 替换 mock 固定回复
+- [ ] 8.2 对话上下文管理 + 训练数据注入
+
+### Group B: 通知 + Deep Link
+- [ ] 8.3 通知导航 deep link 架构 (MainTabView 状态管理 + URL scheme)
+- [ ] 8.4 APNs token → Supabase 存储 + 远程推送触发
+
+### Group C: 高级功能
+- [ ] 8.5 海报分享编辑器 (训练成绩海报生成 + 社交分享)
+- [ ] 8.6 视频回放中的 AI Insights overlay (基于 CV 检测结果)

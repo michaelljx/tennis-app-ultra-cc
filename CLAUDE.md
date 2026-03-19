@@ -2,7 +2,7 @@
 
 ## Project Status
 
-- **Current Phase**: Phase 5 — Native SwiftUI iOS App (complete)
+- **Current Phase**: Phase 6 complete, Phase 5d (iOS dead button audit) complete, Phase 7+8 next
 - **Active Branch**: `develop`
 - **Phase Tracker**: `task.md` (check before any work)
 - **Full Roadmap**: `implementation_plan.md` (7 phases)
