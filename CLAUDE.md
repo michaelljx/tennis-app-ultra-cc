@@ -2,15 +2,32 @@
 
 ## Project Status
 
-- **Current Phase**: Phase 6 complete, Phase 5d (iOS dead button audit) complete, Phase 7+8 next
-- **Active Branch**: `develop`
+- **Current Phase**: Phase 7 (iOS CV Pipeline — Apple Vision + CoreML)
+- **Active Branch**: `feature-CV-model`
 - **Phase Tracker**: `task.md` (check before any work)
-- **Full Roadmap**: `implementation_plan.md` (7 phases)
+- **Full Roadmap**: `implementation_plan.md` (8 phases)
 - **Architecture Doc**: `architecture.md`
+- **CV 技术方案**: `tennis_vision_plan.docx.md`（完整的模型训练与 iOS 端架构设计）
+- **Python 训练仓库**: 独立 Git 仓库（`tennis-vision/training`），不在本仓库内
+- **iOS CV 代码**: Phase 7 期间在本仓库 `ios/ACE/CV/`，接口稳定后提取为独立 Swift Package
 
 ## Tech Stack
 
+**Web (Phase 1-6)**:
 Next.js 15 (App Router) · TypeScript 5.9 (strict) · React 19 · Tailwind CSS v4 · motion (Framer Motion) · lucide-react · Recharts · next-themes · clsx + tailwind-merge + class-variance-authority
+
+**iOS (Phase 5)**:
+SwiftUI · supabase-swift · Swift Charts · HealthKit · APNs · SwiftData
+
+**iOS CV (Phase 7 新增)**:
+
+| 层级 | 技术 | 说明 |
+|------|------|------|
+| 骨骼提取 | VNDetectHumanBodyPoseRequest | 17 COCO keypoints, ANE 加速 |
+| 事件触发 | Audio 1D-CNN + VNDetectTrajectoriesRequest | 音频哨兵 + 轨迹验证，事件驱动 |
+| 动作分类 | CTR-GCN (CoreML INT8, ~1.5MB) | 5 类：正手/反手/发球/截击/无效 |
+| 个人适配 | MAML delta model (FP16, <500KB) | 40 次击球校准 |
+| 自监督预训练 | AimCLR (训练仓库, PyTorch) | 减少 60% 标注量 |
 
 ## Architecture Rules
 
@@ -19,6 +36,8 @@ Next.js 15 (App Router) · TypeScript 5.9 (strict) · React 19 · Tailwind CSS v
 3. **RSC migration path** — Pages start as `'use client'` (Phase 2). Convert to Server Components in Phase 3 when Supabase is integrated.
 4. **`types/index.ts` is the single source of truth** — 45+ exported interfaces. All services and components import from here.
 5. **CSS-first responsive layout** — All responsive breakpoints via Tailwind `md:` prefix (768px). Zero JS conditional rendering for layout changes. Desktop sidebar (`w-60`) is `hidden md:flex`, BottomNav is `md:hidden`. Main content offsets with `md:ml-60`.
+6. **iOS CV 模块边界清晰** — 所有 CV 管线代码在 `ios/ACE/CV/` 目录下，子目录按职责划分（Pipeline/Audio/Vision/Classifier/Models）。不散落到 Services/ 或 ViewModels/ 等其他目录。Phase 7d 可选择将 CV/ 提取为独立 Swift Package（视 API 稳定度决定）。
+7. **Python 训练管线在独立仓库** — AimCLR 预训练、CTR-GCN 训练、MAML 元学习、模型转换（PyTorch → ONNX → CoreML）均在 `tennis-vision/training` 独立仓库进行。本仓库只接收导出的 `.mlpackage` 模型文件。
 
 ## Coding Conventions
 
@@ -46,6 +65,7 @@ Next.js 15 (App Router) · TypeScript 5.9 (strict) · React 19 · Tailwind CSS v
 ## File Organization
 
 ```
+# Web (Next.js)
 app/<route>/page.tsx          # Pages
 app/<route>/loading.tsx       # Suspense loading states
 app/<route>/error.tsx         # Error boundaries
@@ -56,6 +76,21 @@ lib/services/<domain>.ts      # Data access layer (Phase 2+)
 lib/stores/<name>.ts          # Zustand stores — UI only (Phase 2+)
 hooks/use-<name>.ts           # Custom hooks
 lib/utils.ts                  # Utilities (cn, etc.)
+
+# iOS (SwiftUI)
+ios/ACE/Models/Types.swift    # Swift 类型契约（对齐 types/index.ts）
+ios/ACE/Services/             # DataService, Supabase, Cache, Camera, HealthKit
+ios/ACE/ViewModels/           # MVVM ViewModels
+ios/ACE/Views/                # SwiftUI Views (按功能分组)
+
+# iOS CV (Phase 7 — 开发期在本仓库，后续提取 SDK)
+ios/ACE/CV/Pipeline/          # 5 级异步管线调度
+ios/ACE/CV/Audio/             # 音频哨兵 (AVAudioEngine + MFCC + CoreML)
+ios/ACE/CV/Vision/            # VNDetectHumanBodyPoseRequest + 轨迹验证
+ios/ACE/CV/Classifier/        # CTR-GCN CoreML 推理 + MAML delta 加载
+ios/ACE/CV/Models/            # .mlpackage 模型文件 (从训练仓库导入)
+ios/ACE/ViewModels/RecordingViewModel.swift   # TennisVisionDelegate 实现
+ios/ACE/Views/Analysis/CalibrationView.swift  # MAML 校准引导 UI
 ```
 
 ## Agent Guardrails
@@ -66,5 +101,8 @@ lib/utils.ts                  # Utilities (cn, etc.)
 - **Never store business data in Zustand** — Zustand is for UI state only
 - **Never hardcode colors** — use `@theme` tokens from `globals.css`
 - **Always use TypeScript strict mode**
-- **Always verify with `npm run build`** before claiming task completion
+- **Always verify with `npm run build`** before claiming Web task completion
 - **Always wrap page content** in `PageTransition` + `StaggerItem`
+- **Never write Python training code in this repo** — 训练管线（AimCLR/CTR-GCN/MAML）在独立仓库 `tennis-vision/training`
+- **Phase 7 data stays local** — 算法测试阶段用 SwiftData 本地持久化，不写 Supabase。Phase 7d 尾部统一切换
+- **Keep CV module boundary clean** — 所有 CV 代码在 `ios/ACE/CV/` 下，不散落到其他目录，方便后续可选提取 SDK

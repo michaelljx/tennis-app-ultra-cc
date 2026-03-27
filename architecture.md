@@ -1,6 +1,6 @@
 # Tennis App — System Architecture Document
 
-> **Last Updated**: 2026-03-18 | **Phase**: 5 Complete ✅ | **Build Status**: ✅ Passing
+> **Last Updated**: 2026-03-27 | **Phase**: 6 Complete ✅, Phase 7 In Progress | **Build Status**: ✅ Passing
 
 ---
 
@@ -43,14 +43,24 @@
 | **iOS Framework** | SwiftUI (iOS 17+) | ✅ Phase 5 完成 |
 | **iOS Backend** | supabase-swift | Mock/Real 双模式 |
 | **iOS Charts** | Swift Charts | 训练数据可视化 |
-| **iOS Cache** | SwiftData (@Model) | 离线缓存（已定义，待集成） |
+| **iOS Cache** | SwiftData (@Model) | 离线缓存 |
 | **iOS Health** | HealthKit | 运动数据同步 |
 | **iOS Notifications** | APNs (UserNotifications) | 推送通知 |
 
-**Planned (Phase 6+):**
+**Phase 6 新增 (Web CV — 已完成并冻结):**
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| **CV Algorithm** | MediaPipe (Web) / CoreML (iOS)| Phase 6 / Phase 7 |
+| **Web CV** | MediaPipe + Web Worker | 33-landmark, 规则引擎, 逐帧推理 |
+
+**Phase 7 新增 (iOS CV — 进行中):**
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| **骨骼提取** | VNDetectHumanBodyPoseRequest | 17 COCO keypoints, ANE 加速 |
+| **事件触发** | Audio 1D-CNN 哨兵 + VNDetectTrajectoriesRequest | 音频触发 + 轨迹验证，事件驱动 |
+| **动作分类** | CTR-GCN (CoreML INT8, ~1.5MB) | 5 类 Softmax（正手/反手/发球/截击/无效） |
+| **个人适配** | MAML delta model (FP16, <500KB) | 40 次击球快速校准 |
+| **自监督预训练** | AimCLR (独立训练仓库, PyTorch) | 减少 60% 标注量 |
+| **本地持久化** | SwiftData (@Model) | 开发期本地存储，Phase 7d 切换 Supabase |
 
 ---
 
@@ -58,112 +68,87 @@
 
 ```
 tennis-app-redesign/
-├── AI_INSTRUCTIONS.md          # Agent 红线规则（宪章型文档）
-├── README.md                   # 项目说明
-├── .agent/                     # Agent 知识库
-│   ├── knowledge/              # 架构文档、PRD（本文件所在）
-│   ├── prompts/                # Prompt 模板
-│   ├── skills/                 # 专业技能库
-│   └── workflows/              # 工作流定义
-├── app/                        # Next.js App Router 页面
-│   ├── layout.tsx              # 根布局（ThemeProvider + BottomNav）
-│   ├── page.tsx                # 首页 — Social Feed
-│   ├── globals.css             # 全局 CSS（Tailwind v4 @theme 变量）
-│   ├── error.tsx               # 全局错误边界 ⬅ Phase 1 新增
-│   ├── loading.tsx             # 路由加载骨架屏 ⬅ Phase 1 新增
-│   ├── activity/               # 活动页
-│   │   ├── page.tsx            # 活动列表 + Search/Messages 模态
-│   │   └── create/page.tsx     # 创建活动表单
-│   ├── analysis/page.tsx       # AI 分析入口
-│   ├── data/                   # 数据中心
-│   │   ├── page.tsx            # 训练数据概览
-│   │   ├── this-week/page.tsx  # 本周详细统计（Recharts 图表）
-│   │   └── report/[id]/page.tsx# 动态训练报告
-│   ├── profile/                # 个人中心
-│   │   ├── page.tsx            # 个人信息 + Social 模态
-│   │   ├── media/page.tsx      # 媒体库
-│   │   └── subscription/page.tsx# 订阅管理
-│   ├── record/page.tsx         # 录制入口
-│   └── upload/page.tsx         # 上传页
-├── components/                 # 可复用 UI 组件
-│   ├── AICompanion.tsx         # AI 聊天伴侣
-│   ├── BottomNav.tsx           # 底部导航栏
-│   ├── ErrorFallback.tsx       # 内联错误兜底组件 ⬅ Phase 1 新增
-│   ├── MediaFeedCard.tsx       # 媒体动态卡片
-│   ├── Modal.tsx               # 通用滑入模态 ⬅ Phase 1 提取
-│   ├── NotificationList.tsx    # 消息通知列表 ⬅ Phase 1 提取
-│   ├── PageTransition.tsx      # 页面过渡动画
-│   ├── SearchPanel.tsx         # 搜索面板 ⬅ Phase 1 提取
-│   └── ThemeProvider.tsx       # 主题提供者
+├── CLAUDE.md                  # Agent 守则（编码规范 + 架构约束）
+├── README.md                  # 项目说明
+├── app/                       # Next.js App Router 页面
+│   ├── layout.tsx             # 根布局（ThemeProvider + BottomNav + Sidebar）
+│   ├── page.tsx               # 首页 — Social Feed
+│   ├── globals.css            # 全局 CSS（Tailwind v4 @theme 变量）
+│   ├── error.tsx              # 全局错误边界
+│   ├── loading.tsx            # 路由加载骨架屏
+│   ├── activity/              # 活动页
+│   │   ├── page.tsx           # 活动列表 + Search/Messages 模态
+│   │   └── create/page.tsx    # 创建活动表单
+│   ├── analysis/page.tsx      # AI 分析入口
+│   ├── data/                  # 数据中心
+│   │   ├── page.tsx           # 训练数据概览 (RSC)
+│   │   ├── this-week/page.tsx # 本周详细统计
+│   │   └── report/[id]/page.tsx # 动态训练报告
+│   ├── profile/               # 个人中心
+│   │   ├── page.tsx           # 个人信息 + Social 模态
+│   │   ├── media/page.tsx     # 媒体库 (RSC)
+│   │   └── subscription/page.tsx # 订阅管理 (RSC)
+│   ├── record/page.tsx        # 录制入口
+│   └── upload/page.tsx        # 上传页
+├── components/                # 可复用 UI 组件
+│   ├── AICompanion.tsx, BottomNav.tsx, Sidebar.tsx, Modal.tsx
+│   ├── SearchPanel.tsx, NotificationList.tsx, ErrorFallback.tsx
+│   ├── PageTransition.tsx, MediaFeedCard.tsx, ThemeProvider.tsx
 ├── types/
-│   ├── index.ts                # 统一类型定义（55+ interfaces）⬅ Phase 2 扩展
-│   └── database.ts             # Supabase DB 行类型（12 张表）⬅ Phase 3 新增
+│   ├── index.ts               # 统一类型定义（55+ interfaces）
+│   └── database.ts            # Supabase DB 行类型（12 张表）
 ├── hooks/
-│   ├── use-mobile.ts           # 移动端检测 Hook
-│   └── use-async.ts            # 通用异步数据 Hook ⬅ Phase 2 新增
+│   ├── use-mobile.ts          # 移动端检测 Hook
+│   └── use-async.ts           # 通用异步数据 Hook
 ├── lib/
-│   ├── utils.ts                # 工具函数（cn()）
-│   ├── stores/
-│   │   └── app-store.ts        # Zustand UI 状态（AI Companion 开关）⬅ Phase 2 新增
-│   ├── supabase/               # Supabase 客户端封装 ⬅ Phase 3 新增
-│   │   ├── client.ts           # createBrowserClient()（客户端/RSC 兼容）
-│   │   ├── server.ts           # createServerClient()（RSC / Server Actions 专用）
-│   │   └── middleware.ts       # Middleware 专用客户端
-│   └── services/               # Service Layer（Mock → Supabase 双模式）⬅ Phase 2 建立, Phase 3 切换
-│       ├── _helpers.ts         # simulateNetwork() + isMockMode()
-│       ├── auth.ts             # getCurrentUser(), signIn(), signOut() — 'use server'
-│       ├── feed.ts             # getFollowingFeed(), getForYouFeed(), getAIHighlight()
-│       ├── events.ts           # getEvents(), getMyInitiatedEvents(), createEvent(), joinEvent()
-│       ├── sessions.ts         # getWeeklyOverview(), getRecentSessions(), getDataByRange(), getTrainingReport(), getPostureReport()
-│       ├── gallery.ts          # getVideoGallery(), getPicGallery()
-│       ├── notifications.ts    # getNotifications()
-│       ├── user.ts             # getSocialUsers(), getUserPosts(), getActivityCalendar()
-│       ├── media.ts            # getMediaSessions(), getMediaVideoUrl()
-│       ├── subscription.ts     # getSubscription(), getProBenefits()
-│       └── ai.ts               # getAIGreeting(), sendMessage()
-├── middleware.ts               # Auth Middleware（Session 刷新 + 路由保护）⬅ Phase 3 新增
-├── next.config.ts              # Next.js 配置
-├── tsconfig.json               # TypeScript 配置
-├── postcss.config.mjs          # PostCSS 配置
-├── eslint.config.mjs           # ESLint 9 flat config
-├── package.json                # 依赖管理
-└── ios/                        # SwiftUI iOS 原生应用 ⬅ Phase 5 新增
-    ├── project.yml             # XcodeGen 项目配置
+│   ├── utils.ts               # 工具函数（cn()）
+│   ├── stores/app-store.ts    # Zustand UI 状态
+│   ├── supabase/              # Supabase 客户端封装
+│   │   ├── client.ts, server.ts, middleware.ts
+│   ├── services/              # Service Layer（Mock → Supabase 双模式）
+│   │   ├── _helpers.ts, auth.ts, feed.ts, events.ts, sessions.ts
+│   │   ├── gallery.ts, notifications.ts, user.ts, media.ts
+│   │   ├── subscription.ts, ai.ts
+│   └── cv/                    # Web CV 管线 (Phase 6, 已冻结)
+├── middleware.ts              # Auth Middleware
+├── next.config.ts, tsconfig.json, package.json
+│
+└── ios/                       # SwiftUI iOS 原生应用
+    ├── project.yml            # XcodeGen 项目配置
     └── ACE/
-        ├── ACEApp.swift        # App 入口 + AppDelegate
-        ├── ContentView.swift   # 根视图（Auth 路由）
-        ├── Info.plist          # 隐私描述（Camera/HealthKit/Notifications）
-        ├── ACE.entitlements    # HealthKit + APNs entitlements
+        ├── ACEApp.swift       # App 入口 + AppDelegate
+        ├── ContentView.swift  # 根视图（Auth 路由）
+        ├── Info.plist         # 隐私描述
+        ├── ACE.entitlements   # HealthKit + APNs
         ├── Models/
-        │   └── Types.swift     # 40+ Codable 类型（对齐 types/index.ts）
+        │   └── Types.swift    # 40+ Codable 类型（对齐 types/index.ts）
         ├── Services/
-        │   ├── DataService.swift      # 数据访问层（Mock/Supabase 双模式）
-        │   ├── MockData.swift         # Mock 数据
-        │   ├── SupabaseManager.swift  # Supabase 客户端封装
-        │   ├── CacheManager.swift     # SwiftData 离线缓存（已定义，待集成）
-        │   ├── CameraManager.swift    # AVFoundation 相机管理
-        │   ├── HealthKitManager.swift # HealthKit 数据同步
-        │   └── NotificationManager.swift # APNs 推送管理
+        │   ├── DataService.swift, MockData.swift, SupabaseManager.swift
+        │   ├── CacheManager.swift, CameraManager.swift
+        │   ├── HealthKitManager.swift, NotificationManager.swift
         ├── Utils/
-        │   ├── Config.swift    # 环境配置（Mock/Prod 切换）
-        │   ├── Navigation.swift# 导航路由定义
-        │   └── Theme.swift     # 设计令牌（对齐 Web 端 @theme）
-        ├── ViewModels/         # MVVM ViewModel 层
-        │   ├── AuthViewModel.swift
-        │   ├── FeedViewModel.swift
-        │   ├── EventsViewModel.swift
-        │   ├── DataViewModel.swift
-        │   └── ProfileViewModel.swift
-        └── Views/              # SwiftUI 视图层
-            ├── MainTabView.swift      # 5-Tab 主导航
-            ├── Auth/LoginView.swift
-            ├── Home/HomeFeedView.swift
-            ├── Activity/ActivityListView.swift
-            ├── Activity/CreateActivityView.swift
-            ├── Data/DataCenterView.swift
-            ├── AI/AICompanionView.swift
-            └── Profile/ProfileView.swift
+        │   ├── Config.swift, Navigation.swift, Theme.swift
+        ├── ViewModels/
+        │   ├── AuthViewModel.swift, FeedViewModel.swift
+        │   ├── EventsViewModel.swift, DataViewModel.swift
+        │   ├── ProfileViewModel.swift
+        │   └── RecordingViewModel.swift   ⬅ Phase 7 新增 (TennisVisionDelegate)
+        ├── Views/
+        │   ├── MainTabView.swift
+        │   ├── Auth/, Home/, Activity/, Data/, AI/, Profile/
+        │   └── Analysis/
+        │       ├── AnalysisView.swift
+        │       └── CalibrationView.swift  ⬅ Phase 7c 新增 (MAML 校准)
+        │
+        └── CV/                ⬅ Phase 7 新增 — iOS CV 管线模块
+            ├── Pipeline/      # 5 级异步管线调度 (DispatchQueue 隔离)
+            ├── Audio/         # 音频哨兵 (AVAudioEngine + MFCC + CoreML)
+            ├── Vision/        # VNDetectHumanBodyPoseRequest + VNDetectTrajectoriesRequest
+            ├── Classifier/    # CTR-GCN CoreML 推理 + MAML delta 加载
+            └── Models/        # .mlpackage 模型文件 (从训练仓库导入)
 ```
+
+> **注意**: Python 训练管线（AimCLR/CTR-GCN/MAML/模型转换）在独立 Git 仓库 `tennis-vision/training`，不在本项目内。
 
 ---
 
@@ -200,10 +185,23 @@ types/index.ts (439 行, 55+ 接口)
 │   └── ActiveVideo, NavItemProps, ActionItemProps
 ├── Phase 2 新增类型
 │   ├── ReportMetrics, ReportPerformance, ShotDistributionItem, TimeSeriesPoint
-│   ├── ReportInsight (iconType 字符串化，可序列化)
-│   ├── TrainingReport, PostureMetrics, PostureReport
+│   ├── ReportInsight, TrainingReport, PostureMetrics, PostureReport
 │   ├── WeeklyOverview, AIInsight
 │   └── SocialUser, ActivityCalendarData
+```
+
+**Phase 7 新增 CV 类型** (iOS `Models/Types.swift`)：
+
+```
+├── CV Types (Phase 7 新增)
+│   ├── StrokeType — enum: forehand, backhand, serve, volley, invalid
+│   ├── StrokeEvent — id, strokeType, confidence, timestamp, skeletonData?
+│   ├── CVSession — id, userId, startedAt, endedAt, totalStrokes, mode, modelVersion
+│   ├── PlayerCVProfile — userId, handedness, isCalibrated, calibrationStrokes, mamlModelVersion
+│   ├── AnnotationFeedback — strokeId, originalType, correctedType, submittedAt
+│   ├── CalibrationProgress — completedStrokes, requiredStrokes (40), perTypeCount
+│   ├── NormalizedKeypoint — joint, x, y, confidence (17 COCO joints)
+│   └── SessionSummary — duration, totalStrokes, strokeBreakdown, averageConfidence
 ```
 
 ---
@@ -235,14 +233,15 @@ const { data, loading } = useAsync(useCallback(() => getXxx(), []));
 if (loading) return <div className="animate-pulse bg-surface rounded h-20" />;
 ```
 
-**AI Companion 状态流**: `app/page.tsx` → `useAppStore().openAICompanion()` → `components/AICompanion.tsx` 监听 `isAICompanionOpen`（已消除旧的 `window.dispatchEvent` 反模式）
+**AI Companion 状态流**: `app/page.tsx` → `useAppStore().openAICompanion()` → `components/AICompanion.tsx` 监听 `isAICompanionOpen`
 
 ### Existing Components
 
 | Component | File | 功能 |
 |-----------|------|------|
 | `PageTransition` | `components/PageTransition.tsx` | 页面入场动画（motion） |
-| `BottomNav` | `components/BottomNav.tsx` | 底部导航栏（5 tab） |
+| `BottomNav` | `components/BottomNav.tsx` | 底部导航栏（5 tab, `md:hidden`） |
+| `Sidebar` | `components/Sidebar.tsx` | 桌面端侧边栏（`hidden md:flex`） |
 | `AICompanion` | `components/AICompanion.tsx` | AI 聊天伴侣面板 |
 | `MediaFeedCard` | `components/MediaFeedCard.tsx` | 媒体动态展示卡片 |
 | `ThemeProvider` | `components/ThemeProvider.tsx` | next-themes 主题包装器 |
@@ -253,20 +252,20 @@ if (loading) return <div className="animate-pulse bg-surface rounded h-20" />;
 
 | Route | Page | 功能 | 渲染模式 | 状态 |
 |-------|------|------|---------|------|
-| `/login` | `app/login/page.tsx` | Google OAuth 登录 | CSR | ✅ Phase 3 新增 |
-| `/auth/callback` | `app/auth/callback/route.ts` | OAuth Code Exchange | Route Handler | ✅ Phase 3 新增 |
-| `/` | `app/page.tsx` | Social Feed 首页 | CSR (`use client`) | ✅ Supabase Ready |
-| `/activity` | `app/activity/page.tsx` | 活动列表 + 筛选/排序/模态 | CSR (`use client`) | ✅ Supabase Ready |
-| `/activity/create` | `app/activity/create/page.tsx` | 创建新活动表单 | CSR (`use client`) | ✅ Supabase Ready |
-| `/analysis` | `app/analysis/page.tsx` | AI 视频分析入口 | CSR (`use client`) | ✅ Supabase Ready |
-| `/data` | `app/data/page.tsx` | 训练数据概览 | **RSC** ⬅ Phase 3 转换 | ✅ Supabase Ready |
-| `/data/this-week` | `app/data/this-week/page.tsx` | 本周详细统计 | CSR (`use client`) | ✅ Supabase Ready |
-| `/data/report/[id]` | `app/data/report/[id]/page.tsx` | 动态训练报告 | CSR (`use client`) | ✅ Supabase Ready |
-| `/profile` | `app/profile/page.tsx` | 个人中心 | CSR (`use client`) | ✅ Supabase Ready |
-| `/profile/media` | `app/profile/media/page.tsx` | 媒体库 | **RSC** ⬅ Phase 3 转换 | ✅ Supabase Ready |
-| `/profile/subscription` | `app/profile/subscription/page.tsx` | 订阅管理 | **RSC** ⬅ Phase 3 转换 | ✅ Supabase Ready |
-| `/record` | `app/record/page.tsx` | 录制视频入口 | CSR (`use client`) | ✅ Phase 2 |
-| `/upload` | `app/upload/page.tsx` | 视频上传 | CSR (`use client`) | ✅ Phase 2 |
+| `/login` | `app/login/page.tsx` | Google OAuth 登录 | CSR | ✅ Phase 3 |
+| `/auth/callback` | `app/auth/callback/route.ts` | OAuth Code Exchange | Route Handler | ✅ Phase 3 |
+| `/` | `app/page.tsx` | Social Feed 首页 | CSR (`use client`) | ✅ |
+| `/activity` | `app/activity/page.tsx` | 活动列表 + 筛选/排序/模态 | CSR (`use client`) | ✅ |
+| `/activity/create` | `app/activity/create/page.tsx` | 创建新活动表单 | CSR (`use client`) | ✅ |
+| `/analysis` | `app/analysis/page.tsx` | AI 视频分析入口 | CSR (`use client`) | ✅ |
+| `/data` | `app/data/page.tsx` | 训练数据概览 | **RSC** | ✅ |
+| `/data/this-week` | `app/data/this-week/page.tsx` | 本周详细统计 | CSR (`use client`) | ✅ |
+| `/data/report/[id]` | `app/data/report/[id]/page.tsx` | 动态训练报告 | CSR (`use client`) | ✅ |
+| `/profile` | `app/profile/page.tsx` | 个人中心 | CSR (`use client`) | ✅ |
+| `/profile/media` | `app/profile/media/page.tsx` | 媒体库 | **RSC** | ✅ |
+| `/profile/subscription` | `app/profile/subscription/page.tsx` | 订阅管理 | **RSC** | ✅ |
+| `/record` | `app/record/page.tsx` | 录制视频入口 | CSR (`use client`) | ✅ |
+| `/upload` | `app/upload/page.tsx` | 视频上传 | CSR (`use client`) | ✅ |
 
 ---
 
@@ -283,7 +282,7 @@ if (loading) return <div className="animate-pulse bg-surface rounded h-20" />;
 ### Mock/Real 切换
 
 ```bash
-# 默认（Mock 模式，Phase 2 行为不变）
+# 默认（Mock 模式）
 USE_MOCK=true  # 或不设置
 
 # 切换到真实 Supabase
@@ -293,7 +292,9 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci...
 SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
 ```
 
-### 数据库表结构（12 张表）
+### 数据库表结构（12 张现有表 + 4 张 CV 表）
+
+**现有表（Phase 3 建立）：**
 
 | 表名 | 用途 | RLS |
 |------|------|-----|
@@ -310,6 +311,17 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
 | `subscriptions` | 订阅信息 | 本人读写 |
 | `social_relations` | 关注/好友关系 | 双方可读，发起方可写 |
 
+**CV 表（Phase 7d 启用 — 算法验证通过后切换）：**
+
+| 表名 | 用途 | RLS | 说明 |
+|------|------|-----|------|
+| `cv_sessions` | CV 录制 session | 本人读写 | id, user_id, started_at, ended_at, duration, venue, mode, total_strokes, model_version, device_model |
+| `stroke_records` | 单次击球检测记录 | 本人读写 | id, session_id, user_id, timestamp, stroke_type, confidence, is_confirmed, skeleton_data (JSONB) |
+| `player_cv_profiles` | 球员 CV 配置 + MAML 状态 | 本人读写 | id, user_id, handedness, is_calibrated, calibration_strokes, maml_model_version, last_calibration_at |
+| `annotation_feedback` | 用户分类修正反馈 | 本人读写 | id, stroke_id, user_id, original_type, corrected_type, submitted_at |
+
+> **数据策略**: Phase 7a-7c 算法测试阶段数据存 SwiftData 本地。Phase 7d 建表并切换到 Supabase，SwiftData 降级为离线缓存层。
+
 ### Server Actions
 
 | Action | 文件 | 功能 |
@@ -321,12 +333,218 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
 
 ---
 
+## 7. CV 子系统架构 (Phase 7)
+
+### 7.1 仓库关系与职责边界
+
+```
+┌─────────────────────────────────────────┐
+│  tennis-vision/training                 │ ← 独立 Git 仓库 (Python/PyTorch)
+│                                         │
+│  ├── data/          数据管线 + Label Studio 标注
+│  ├── models/        AimCLR 预训练 + CTR-GCN + BiLSTM
+│  ├── maml/          MAML 元学习 + 个人适配
+│  ├── export/        PyTorch → ONNX → CoreML 转换
+│  ├── audio/         音频哨兵 1D-CNN 训练
+│  └── configs/       训练超参数配置
+│                                         │
+│  输出: .mlpackage 文件                   │
+└──────────────┬──────────────────────────┘
+               │ 手动拷贝 / CI 自动化
+               ▼
+┌─────────────────────────────────────────┐
+│  ios/ACE/CV/                            │ ← 本仓库 (Phase 7 开发期)
+│  (Swift, 独立模块边界)                    │
+│                                         │
+│  ├── Pipeline/     5 级异步管线调度       │
+│  ├── Audio/        音频哨兵推理           │
+│  ├── Vision/       骨骼提取 + 轨迹验证    │
+│  ├── Classifier/   CTR-GCN + MAML 推理  │
+│  └── Models/       .mlpackage 文件       │
+│                                         │
+│  → Phase 7d: 提取为独立 Swift Package    │
+└──────────────┬──────────────────────────┘
+               │ 模块内部接口调用
+               ▼
+┌─────────────────────────────────────────┐
+│  ios/ACE/ (ACE App 消费端)               │
+│                                         │
+│  ├── ViewModels/RecordingViewModel.swift │    实现 TennisVisionDelegate
+│  ├── Views/Analysis/CalibrationView.swift│    MAML 校准引导 UI
+│  ├── Views/Data/DataCenterView.swift     │    CV 数据图表展示
+│  └── Services/DataService.swift          │    CV 数据持久化
+│                                         │
+│  Phase 7a-7c: 数据存 SwiftData 本地      │
+│  Phase 7d:    切换 Supabase 持久化       │
+└──────────────┬──────────────────────────┘
+               │ supabase-swift (Phase 7d)
+               ▼
+┌─────────────────────────────────────────┐
+│  Supabase                               │
+│  ├── cv_sessions                        │
+│  ├── stroke_records                     │
+│  ├── player_cv_profiles                 │
+│  └── annotation_feedback                │
+└─────────────────────────────────────────┘
+```
+
+### 7.2 两阶段数据策略
+
+| 阶段 | 存储 | 原因 |
+|------|------|------|
+| **Phase 7a-7c（开发期）** | SwiftData 本地 (`@Model: LocalCVSession, LocalStrokeRecord`) | 算法测试频繁调试，不依赖网络，降低复杂度 |
+| **Phase 7d（生产化）** | Supabase（建表 + DataService 切换）+ SwiftData 作离线缓存 | 算法验证通过后统一切换，SwiftData 降级为缓存层 |
+
+### 7.3 模型部署管线
+
+```
+Python 训练 (独立仓库)
+  → PyTorch .pth 权重
+  → ONNX (opset 17) 导出
+  → coremltools 5.x 转换 (compute_units=ALL)
+  → INT8 量化 (linear_quantize_weights)
+  → .mlpackage 文件
+  → 拷贝到 ios/ACE/CV/Models/
+  → Xcode 编译为 .mlmodelc
+```
+
+**CoreML 模型清单：**
+
+| 模型 | 输入 | 输出 | 量化 | 大小 | ANE |
+|------|------|------|------|------|-----|
+| `audio_sentinel.mlpackage` | Float32[1,40] (MFCC) | Float32[1,2] (概率) | INT8 | <1MB | 是 |
+| `ctrgcn_stroke.mlpackage` | Float32[1,3,45,17] (骨骼序列) | Float32[1,5] (类别概率) | INT8 | ~1.5MB | 是 |
+| `maml_delta_{uid}.mlpackage` | 同上 (个性化权重) | Float32[1,5] | FP16 | <500KB | 是 |
+
+### 7.4 Web CV vs iOS CV 技术对比
+
+| 维度 | Web (Phase 6, 已冻结) | iOS (Phase 7) |
+|------|----------------------|---------------|
+| 骨骼引擎 | MediaPipe 33-landmark | Apple Vision 17 COCO |
+| 分类方法 | 规则阈值策略 (环形缓存漏斗) | CTR-GCN 深度学习模型 |
+| 触发机制 | 逐帧分析 (always-on) | 音频哨兵事件驱动 (低功耗) |
+| 假阳性控制 | 冷却期 (500ms) | 三级防线 (5 类建模 + 音频/轨迹双信号 + Soft-NMS) |
+| 个人适配 | 无 | MAML 元学习 (40 次击球校准) |
+| 计算隔离 | Web Worker | 5 级 DispatchQueue |
+| 功耗 | N/A (浏览器) | 2h 耗电 ≤ 30% (音频哨兵 <0.5%) |
+| 数据目标 | Supabase | SwiftData 本地 → Supabase (Phase 7d) |
+| 代码位置 | 本仓库 `lib/cv/` | 本仓库 `ios/ACE/CV/`，后续提取 SDK |
+
+### 7.5 CV 模块内部接口设计
+
+> 以下为开发期模块内部接口，非最终 SDK API。SDK 提取时（Phase 7d）可能调整。
+
+```swift
+// ── Core Session ──
+public final class TennisVisionSession: ObservableObject {
+    @Published public var state: SessionState
+    @Published public var strokeCount: Int
+    @Published public var lastStroke: StrokeEvent?
+
+    public init(configuration: TennisVisionConfiguration)
+    public func start() async throws
+    public func stop() async -> SessionSummary
+    public func startCalibration(delegate: CalibrationDelegate) async
+}
+
+public struct TennisVisionConfiguration {
+    public var cameraPosition: AVCaptureDevice.Position   // .back
+    public var enableAudioSentinel: Bool                   // true
+    public var enableSkeletonOverlay: Bool                  // false
+    public var confidenceThreshold: Float                   // 0.6
+    public var personalModelURL: URL?                       // MAML delta
+}
+
+public enum SessionState {
+    case idle, starting, active, paused, stopped, error(Error)
+}
+
+// ── Events ──
+public struct StrokeEvent: Codable, Identifiable {
+    public let id: UUID
+    public let strokeType: StrokeType
+    public let confidence: Float         // 0.0-1.0
+    public let timestamp: Date
+    public let skeletonSnapshot: SkeletonSnapshot?
+}
+
+public enum StrokeType: String, Codable, CaseIterable {
+    case forehand, backhand, serve, volley, invalid
+}
+
+// ── Delegates ──
+public protocol TennisVisionDelegate: AnyObject {
+    func tennisVision(_ session: TennisVisionSession, didDetect event: StrokeEvent)
+    func tennisVision(_ session: TennisVisionSession, didUpdateState state: SessionState)
+    func tennisVision(_ session: TennisVisionSession, didUpdateSkeleton snapshot: SkeletonSnapshot)
+}
+
+public protocol CalibrationDelegate: AnyObject {
+    func calibration(didProgress count: Int, of total: Int, currentType: StrokeType)
+    func calibrationDidComplete(summary: CalibrationSummary)
+    func calibrationDidFail(error: Error)
+}
+
+// ── Summary ──
+public struct SessionSummary {
+    public let duration: TimeInterval
+    public let totalStrokes: Int
+    public let strokeBreakdown: [StrokeType: Int]
+    public let averageConfidence: Float
+    public let strokes: [StrokeEvent]
+}
+
+// ── SwiftUI View ──
+public struct TennisVisionCameraView: View {
+    // Drop-in: camera preview + optional skeleton overlay
+    public init(session: TennisVisionSession)
+}
+```
+
+### 7.6 SDK 提取计划 (Phase 7d)
+
+Phase 7 末期，当 CV 模块 API 稳定后：
+
+1. 将 `ios/ACE/CV/` 提取为独立 Swift Package 仓库
+2. 模型文件从 bundle 改为 Supabase Storage 动态下载（热更新，无需 App Store 审核）
+3. ACE App 通过 SPM URL 依赖引入 SDK
+4. SDK 只包含推理代码，不包含模型权重
+
+> 此步骤为可选，视 API 稳定度决定是否在 Phase 7d 执行或推迟到 Phase 8。
+
+### 7.7 iOS CV 5 级异步管线架构
+
+```
+Level 1 — 音频哨兵 (常驻, 低优先级后台队列)
+  │  AVAudioEngine 16kHz 采样 → MFCC 特征 → 1D-CNN CoreML
+  │  检测到击球声 → 发送 TriggerEvent(timestamp)
+  ▼
+Level 2 — 视频缓冲环 (常驻, 15fps 低功耗采集)
+  │  AVCaptureSession 维护 2s 滑动缓存
+  │  收到 TriggerEvent → 锁定当前 + 过去 1.5s 帧
+  ▼
+Level 3 — 轨迹验证 (触发后, 并发队列)
+  │  VNDetectTrajectoriesRequest 检测球轨迹折返
+  │  通过 → 继续; 未通过 → 丢弃, 重置
+  ▼
+Level 4 — 骨骼提取 + 分类 (验证通过, 高优先级队列)
+  │  VNDetectHumanBodyPoseRequest → 归一化 → CTR-GCN CoreML
+  │  输出: StrokeType + confidence + timestamp
+  ▼
+Level 5 — 结果写入 + UI 更新 (主队列)
+  │  → SwiftData / Supabase 持久化
+  │  → @Published 触发 SwiftUI 刷新
+  │  → confidence < 0.6 标记「待确认」
+```
+
+---
+
 ## 8. Build Configuration
 
 ### `next.config.ts` 关键配置
 - `reactStrictMode: true` — 严格模式
 - `typescript.ignoreBuildErrors: false` — **TypeScript 严格校验**
-- `eslint.ignoreDuringBuilds: false` — **严格检查 (Phase 1 已修复)**
+- `eslint.ignoreDuringBuilds: false` — **严格检查**
 - `output: 'standalone'` — Docker 部署就绪
 - `transpilePackages: ['motion']` — motion 库转译
 - `images.remotePatterns` — 允许 `picsum.photos` 外部图片
@@ -334,10 +552,8 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
 ### 已知技术债务
 | 项目 | 说明 | 优先级 |
 |------|------|--------|
-| 混合 Client/Server 服务调用 | `sessions.ts` / `media.ts` 因部分页面未完成 RSC 转换而使用浏览器客户端，待 Phase 4 RSC 完整化 | P2 |
-| Gemini 接入 | `getAIInsights()` 等 AI 函数当前仍返回 Mock，Phase 3.6 接入真实 Gemini 推理 | P2 |
-| 活动详情 RSC | `/data/this-week` 和 `/data/report/[id]` 页面仍为 CSR，可在 Phase 4 统一迁移 | P3 |
-| Node 版本警告 | Node v23.11.0 未被 `superstatic` 和 `eslint-visitor-keys` 支持 | P3 |
+| Gemini 接入 | `getAIInsights()` 等 AI 函数当前仍返回 Mock，Phase 8 接入真实 LLM | P2 |
+| Node 版本警告 | Node v23.11.0 未被部分包支持 | P3 |
 
 ---
 
@@ -360,9 +576,10 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
 | Phase | 名称 | 状态 | 关键交付物 |
 |-------|------|------|-----------|
 | **Phase 1** | Code Quality Foundation | ✅ 完成 | TypeScript 契约、组件复用、错误边界、Build 验证通过 |
-| **Phase 2** | Mock Contracts & UI State | ✅ 完成 | 11 个 Service 文件, useAsync Hook, Zustand store, 所有页面异步化, window event 反模式消除 |
-| **Phase 3** | Supabase & RSC (真数据切流) | ✅ 完成 | Supabase SSR 客户端封装, Auth Middleware, Google OAuth, 11 个 Service Mock→Supabase 切换, 3 个 RSC 页面, Server Actions |
-| **Phase 4** | Web 自适应架构完善 | ✅ 完成 | CSS-first 响应式布局，Sidebar + BottomNav 双模式，md: 断点全覆盖 |
-| **Phase 5** | SwiftUI iOS 原生开发 | ✅ 完成 | 26 个 Swift 文件, MVVM 架构, 40+ Codable 类型, HealthKit + APNs + Camera 集成 |
-| **Phase 6** | 面向 Web 的 CV 分析 | 🔲 待开始 | 独立线程 Web Worker, 隔离跑 MediaPipe 姿态引擎 |
-| **Phase 7** | 面向 iOS 的本地分析 | 🔲 待开始 | iOS Device 高性能原生 CV 算法端点 (Vision / CoreML) |
+| **Phase 2** | Mock Contracts & UI State | ✅ 完成 | 11 个 Service 文件, useAsync Hook, Zustand store |
+| **Phase 3** | Supabase & RSC | ✅ 完成 | Supabase SSR, Auth Middleware, Google OAuth, 3 个 RSC 页面 |
+| **Phase 4** | Web 自适应架构 | ✅ 完成 | CSS-first 响应式布局，Sidebar + BottomNav |
+| **Phase 5** | SwiftUI iOS 原生 | ✅ 完成 | 26 个 Swift 文件, MVVM, HealthKit + APNs + Camera |
+| **Phase 6** | Web CV Pipeline | ✅ 完成 (冻结) | MediaPipe + Web Worker, 33-landmark, 规则引擎 |
+| **Phase 7** | iOS CV Pipeline | 🔨 进行中 | Apple Vision + CTR-GCN CoreML + 音频哨兵, 事件驱动 |
+| **Phase 8** | AI Intelligence Layer | 🔲 待开始 | LLM 对话 + CV 数据洞察 + 高光剪辑 |

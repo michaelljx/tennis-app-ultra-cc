@@ -5,8 +5,9 @@
 - DB + Auth: **Supabase**
 - React State: **Zustand (UI Only)**
 - Native Mobile: **SwiftUI**
-- Web Vision: **MediaPipe + Web Worker**
-- iOS Vision: **Vision / CoreML**
+- Web Vision: **MediaPipe + Web Worker (已冻结)**
+- iOS Vision: **Apple Vision + CoreML + Audio Sentinel（CV 代码暂在本仓库 `ios/ACE/CV/`）**
+- CV Training: **独立 Git 仓库 `tennis-vision/training` (Python/PyTorch)**
 
 ---
 
@@ -50,12 +51,6 @@
   - [x] 4.3.2 手动断点验证：375px / 768px / 1024px / 1440px
   - [x] 4.3.3 暗色/亮色主题双模验证
 
-**⚠️ 风险验收清单**:
-- [x] R1: `activity/create` 底部固定提交栏在桌面端需 `md:ml-60` 偏移，否则被 Sidebar 遮挡
-- [x] R2: `AICompanion` 动画双轴切换（`translate-y` mobile / `translate-x` desktop）需无闪烁
-- [x] R3: `layout.tsx` 是 Server Component，引入 `'use client'` Sidebar 组件不会破坏 RSC 边界（Next.js 允许）
-- [x] R4: 移动端布局零回归——`max-w-md mx-auto` 在 mobile 断点完整保留
-
 ## Phase 5: Native SwiftUI iOS App
 
 ### Phase 5a: Foundation ✅ completed
@@ -66,7 +61,7 @@
 - [x] 5a.5 Swift 类型契约对齐 `types/index.ts` (`Models/Types.swift` — 40+ Codable structs)
 - [x] 5a.6 DataService 基础封装 Mock/Real 双模 (`DataService.swift`, `MockData.swift`)
 
-### Phase 5b: UI Parity
+### Phase 5b: UI Parity ✅ completed
 - [x] 5b.1 设计系统：暗色金棕 SwiftUI 主题 (`Utils/Theme.swift` — Color/Font extensions)
 - [x] 5b.2 TabView 5-tab 导航架构 (`MainTabView.swift`, `Utils/Navigation.swift`)
 - [x] 5b.3 首页 Social Feed (`HomeFeedView.swift` — 列表/点赞/下拉刷新)
@@ -90,14 +85,16 @@
 - [x] 5d.5 ProfileView SocialListModal: Unfollow/Remove/Follow back → Set toggle state
 - [x] 5d.6 SubscriptionView: Update Payment → info alert, Cancel Plan → confirmation alert
 
-### Phase 5 延后项 (Deferred)
-- [ ] **P3 视频播放器**: VideoGallery/PhotoGallery 仅 thumbnail，需 AVPlayer 集成 → Phase 7
-- [ ] **P3 海报分享编辑器**: 不存在，复杂功能 → Phase 8
-- [ ] **P3 通知导航 deep link**: ACEApp VIEW_EVENT/VIEW_REPORT 仅 print() → Phase 8
-- [ ] **P3 APNs token 存储**: registerTokenWithServer() 空函数 → Phase 8 (等 Supabase)
-- [ ] **P3 AI 动态回复**: AICompanionView 固定 4 条 mock 回复 → Phase 8
+### Phase 5 延后项 (已归入 Phase 7/8)
+- **视频播放器**: VideoGallery/PhotoGallery 需 AVPlayer → Phase 7b
+- **海报分享编辑器**: 复杂功能 → Phase 8c
+- **通知导航 deep link**: VIEW_EVENT/VIEW_REPORT → Phase 8c
+- **APNs token 存储**: registerTokenWithServer() → Phase 8c
+- **AI 动态回复**: 固定 mock 回复 → Phase 8b
 
-## Phase 6: Web CV Pipeline (MediaPipe + Web Worker) ✅ completed
+## Phase 6: Web CV Pipeline (MediaPipe + Web Worker) ✅ completed & frozen
+
+> **已冻结** — Web 端 CV 管线不再变更。Web 使用 MediaPipe 33-landmark + 规则引擎，与 iOS CV 完全独立。
 
 ### Group A: 基建
 - [x] 6.1 依赖安装 + Webpack Worker 配置 (`@mediapipe/tasks-vision`, `next.config.ts` workerChunkLoading)
@@ -123,39 +120,54 @@
 - [x] 6.15 Worker 集成 ActionRecognizer (端到端: ImageBitmap → landmarks + 动作检测)
 - [x] 6.16 构建验证 (`npm run build` 零错误, `npx tsc --noEmit` 通过)
 
-**范围决策**: 球体追踪 + 球场建模延后，截击检测标记实验性，StrokeQualityScore 标记 beta
-**MyTennis 迁移**: ~1,387 行 Swift → ~1,200 行 TypeScript (7 策略文件 + 管线)
+---
 
-## Phase 7: iOS Native Computer Vision (MediaPipe iOS)
+## Phase 7: iOS CV Pipeline — Apple Vision + CTR-GCN + Audio Sentinel
 
-> **决策**: 必须使用 MediaPipe (非 Vision/CoreML)，因为 Web 端策略层依赖 33-landmark 拓扑，iOS 端需保持一致以复用检测策略逻辑。
+> **技术路线**: 完全独立于 Web CV (Phase 6)。采用 Apple Vision 17 COCO keypoints + CTR-GCN 深度学习 + 音频哨兵事件驱动。
+> **代码位置**: `ios/ACE/CV/`（本仓库内，接口稳定后 Phase 7d 提取 SDK）
+> **数据策略**: Phase 7a-7c 本地 SwiftData → Phase 7d 切换 Supabase
+> **训练管线**: 独立仓库 `tennis-vision/training` (Python/PyTorch)
 
-### Group A: 基建
-- [ ] 7.1 MediaPipe iOS SDK 集成 (SPM: `MediaPipeTasksVision`)
-- [ ] 7.2 MediaPipe Pose Landmarker 模型文件托管 (`pose_landmarker_full.task` bundled)
-- [ ] 7.3 CV 类型契约对齐 Web 端 (`CVTypes.swift` — NormalizedLandmark, PoseLandmarkIndex 等)
+### Phase 7a: 基础管线 + 基线验证 (~3 周, Vision Plan P1)
+- [ ] 7a.1 `ios/ACE/CV/` 目录结构搭建 (Pipeline/Audio/Vision/Classifier/Models)
+- [ ] 7a.2 CV 类型扩展: Types.swift 新增 StrokeEvent/StrokeType/CVSession/NormalizedKeypoint + SwiftData @Model
+- [ ] 7a.3 VNDetectHumanBodyPoseRequest 骨骼提取 + 归一化 + 可视化 overlay
+- [ ] 7a.4 BiLSTM 基线 CoreML 模型集成 (5 类分类, StrokeClassifier 协议)
+- [ ] 7a.5 RecordingViewModel (TennisVisionDelegate) + CameraCaptureView 集成
+- [ ] 7a.6 SwiftData 本地持久化 (LocalCVSession, LocalStrokeRecord @Model)
+- [ ] 7a.7 真机基线测试: 延迟 ≤ 200ms, Xcode build 通过, 精度 ≥ 80%
 
-### Group B: 核心管线
-- [ ] 7.4 AVCaptureSession → CMSampleBuffer → MediaPipe 推理管线
-- [ ] 7.5 PoseContext + EMA 平滑 Swift 移植 (`PoseContext.swift`, `PoseMath.swift`)
-- [ ] 7.6 策略迁移: Forehand/Backhand/Serve/Volley (`Strategies/` — 复用 Web 端阈值)
-- [ ] 7.7 ActionRecognizer 并行竞争 + 冷却期 (`ActionRecognizer.swift`)
+### Phase 7b: CTR-GCN + 音频哨兵 + 事件驱动管线 (~4 周, Vision Plan P2)
+- [ ] 7b.1 CTR-GCN CoreML INT8 模型替换 BiLSTM (~1.5MB, 输入 1×3×45×17)
+- [ ] 7b.2 音频哨兵: AVAudioEngine + MFCC + 1D-CNN CoreML (<1MB, 阈值 0.85)
+- [ ] 7b.3 5 级异步管线: Audio → Buffer → Trajectory → Skeleton+Classify → UI
+- [ ] 7b.4 假阳性三级防线: 5 类建模 + 双信号锁定 + 时序 Soft-NMS
+- [ ] 7b.5 DataCenterView 本地 CV 数据图表 (Swift Charts: 击球类型/置信度)
+- [ ] 7b.6 性能调优: 30fps + 2h 续航 ≤ 30% + Instruments profiling
+- [ ] 7b.7 AVPlayer 视频回放 + 骨骼 overlay (Phase 5 延后项)
 
-### Group C: 渲染 + 集成
-- [ ] 7.8 骨骼 overlay 渲染层 (`PoseOverlayView.swift` — CALayer or SwiftUI Canvas)
-- [ ] 7.9 CameraCaptureView 集成实时推理 + overlay
-- [ ] 7.10 AVPlayer 视频回放 + 逐帧分析入口
-- [ ] 7.11 StrokeQualityScore 评分 Swift 移植
+### Phase 7c: MAML 校准 + 生产就绪 (~4 周, Vision Plan P3)
+- [ ] 7c.1 CalibrationView: 40 次标准击球引导 UI (各类 10 次 + 进度指示)
+- [ ] 7c.2 MAML 个性化: 骨骼序列上传 → 服务端微调 → delta 模型下发 (<500KB)
+- [ ] 7c.3 PlayerCVProfile 管理: 校准状态 + 模型版本 + 重置功能
+- [ ] 7c.4 击球记录修正: 长按修改分类 + AnnotationFeedback 记录
+- [ ] 7c.5 Session 训练报告: 各类占比/时间分布/连击记录
+- [ ] 7c.6 App Store 更新: Info.plist 麦克风权限 + 隐私说明
+- [ ] 7c.7 TestFlight build + Beta 测试 (5-10 名球员, 边缘案例覆盖)
 
-### Group D: 质量
-- [ ] 7.12 性能调优 (30fps 目标, GPU delegate, 后台线程推理)
-- [ ] 7.13 Xcode build 验证 + 真机测试
+### Phase 7d: 生产化切换 (~1 周, Phase 7 尾部)
+- [ ] 7d.1 Supabase 建表: cv_sessions, stroke_records, player_cv_profiles, annotation_feedback + RLS
+- [ ] 7d.2 DataService CV 扩展: createCVSession/endCVSession/batchUploadStrokes/getCVSessions
+- [ ] 7d.3 SwiftData → Supabase 切换: 离线队列 + 网络恢复批量同步
+- [ ] 7d.4 (可选) SDK 提取: `ios/ACE/CV/` → 独立 Swift Package
+- [ ] 7d.5 (可选) 模型动态下载: Supabase Storage + 版本检查 + 本地缓存
 
-## Phase 8: AI 智能层 + 后端联调
+## Phase 8: AI Intelligence Layer + Backend Integration
 
 ### Group A: AI 动态回复
-- [ ] 8.1 AI Companion 接入 LLM API (Claude/Gemini) — 替换 mock 固定回复
-- [ ] 8.2 对话上下文管理 + 训练数据注入
+- [ ] 8.1 AI Companion 接入 LLM API (Claude/Gemini) — 替换 mock 回复
+- [ ] 8.2 对话上下文管理 + CV 训练数据 (stroke_records) 注入 RAG
 
 ### Group B: 通知 + Deep Link
 - [ ] 8.3 通知导航 deep link 架构 (MainTabView 状态管理 + URL scheme)
@@ -163,4 +175,6 @@
 
 ### Group C: 高级功能
 - [ ] 8.5 海报分享编辑器 (训练成绩海报生成 + 社交分享)
-- [ ] 8.6 视频回放中的 AI Insights overlay (基于 CV 检测结果)
+- [ ] 8.6 视频回放 AI Insights overlay (基于 CV stroke_records)
+- [ ] 8.7 高光剪辑: stroke_records 评分排序 + AVAssetExportSession
+- [ ] 8.8 自动匹配系统 (NTRP + CV 数据画像 + 加权评分)
