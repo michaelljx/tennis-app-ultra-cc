@@ -130,12 +130,12 @@
 > **训练管线**: 独立仓库 `tennis-vision/training` (Python/PyTorch)
 
 ### Phase 7a: 基础管线 + 基线验证 (~3 周, Vision Plan P1)
-- [ ] 7a.1 `ios/ACE/CV/` 目录结构搭建 (Pipeline/Audio/Vision/Classifier/Models)
-- [ ] 7a.2 CV 类型扩展: Types.swift 新增 StrokeEvent/StrokeType/CVSession/NormalizedKeypoint + SwiftData @Model
-- [ ] 7a.3 VNDetectHumanBodyPoseRequest 骨骼提取 + 归一化 + 可视化 overlay
-- [ ] 7a.4 BiLSTM 基线 CoreML 模型集成 (5 类分类, StrokeClassifier 协议)
-- [ ] 7a.5 RecordingViewModel (TennisVisionDelegate) + CameraCaptureView 集成
-- [ ] 7a.6 SwiftData 本地持久化 (LocalCVSession, LocalStrokeRecord @Model)
+- [x] 7a.1 `ios/ACE/CV/` 目录结构搭建 (Pipeline/Audio/Vision/Classifier/Models)
+- [x] 7a.2 CV 类型定义: `CV/Types/CVTypes.swift` 新增 StrokeEvent/StrokeType/CVSession/NormalizedKeypoint + SwiftData @Model（模块自包含，利于 7d SDK 提取）
+- [x] 7a.3 VNDetectHumanBodyPoseRequest 骨骼提取 + 归一化 + 可视化 overlay
+- [x] 7a.4 BiLSTM 基线 CoreML 模型集成 (5 类分类, StrokeClassifier 协议)
+- [x] 7a.5 RecordingViewModel (TennisVisionDelegate) + CameraCaptureView 集成
+- [x] 7a.6 SwiftData 本地持久化 (LocalCVSession, LocalStrokeRecord @Model)
 - [ ] 7a.7 真机基线测试: 延迟 ≤ 200ms, Xcode build 通过, 精度 ≥ 80%
 
 ### Phase 7b: CTR-GCN + 音频哨兵 + 事件驱动管线 (~4 周, Vision Plan P2)

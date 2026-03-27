@@ -131,7 +131,7 @@ struct AnalysisView: View {
             }
             .background(Color.aceBase)
             .fullScreenCover(isPresented: $showRecord) {
-                CameraCaptureView()
+                CVRecordingView()
             }
             .sheet(isPresented: $showUpload) {
                 UploadVideoView()

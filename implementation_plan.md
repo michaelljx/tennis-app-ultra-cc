@@ -152,8 +152,8 @@
 - 保持清晰的模块边界，所有 CV 代码不散落到 Services/ 或 ViewModels/
 
 #### 7a.2 新增 CV 相关 Swift 类型
-- `Types.swift` 扩展：`StrokeEvent`, `StrokeType`, `CVSession`, `NormalizedKeypoint`, `SessionSummary`
-- SwiftData 本地模型：`@Model LocalCVSession`, `@Model LocalStrokeRecord`
+- `CV/Types/CVTypes.swift` 定义：`StrokeEvent`, `StrokeType`, `CVSession`, `NormalizedKeypoint`, `SessionSummary`, `PlayerCVProfile`, `CalibrationProgress`（模块自包含，利于 7d SDK 提取）
+- SwiftData 本地模型：`CV/Persistence/LocalCVSession.swift`, `CV/Persistence/LocalStrokeRecord.swift`
 
 #### 7a.3 VNDetectHumanBodyPoseRequest 骨骼提取
 - 实现 `PoseExtractor`：AVCaptureSession → CMSampleBuffer → VNDetectHumanBodyPoseRequest

@@ -84,10 +84,12 @@ ios/ACE/ViewModels/           # MVVM ViewModels
 ios/ACE/Views/                # SwiftUI Views (按功能分组)
 
 # iOS CV (Phase 7 — 开发期在本仓库，后续提取 SDK)
-ios/ACE/CV/Pipeline/          # 5 级异步管线调度
-ios/ACE/CV/Audio/             # 音频哨兵 (AVAudioEngine + MFCC + CoreML)
-ios/ACE/CV/Vision/            # VNDetectHumanBodyPoseRequest + 轨迹验证
-ios/ACE/CV/Classifier/        # CTR-GCN CoreML 推理 + MAML delta 加载
+ios/ACE/CV/Types/             # CV 类型定义 (CVTypes.swift — StrokeEvent/StrokeType/CVSession 等)
+ios/ACE/CV/Pipeline/          # 5 级异步管线调度 (CVPipelineCoordinator, FrameBuffer, CVCaptureSession)
+ios/ACE/CV/Audio/             # 音频哨兵 (AVAudioEngine + MFCC + CoreML) — Phase 7b
+ios/ACE/CV/Vision/            # VNDetectHumanBodyPoseRequest + 骨骼归一化 + 可视化 overlay
+ios/ACE/CV/Classifier/        # CTR-GCN CoreML 推理 + MAML delta 加载 (StrokeClassifier 协议)
+ios/ACE/CV/Persistence/       # SwiftData 本地模型 (LocalCVSession, LocalStrokeRecord @Model)
 ios/ACE/CV/Models/            # .mlpackage 模型文件 (从训练仓库导入)
 ios/ACE/ViewModels/RecordingViewModel.swift   # TennisVisionDelegate 实现
 ios/ACE/Views/Analysis/CalibrationView.swift  # MAML 校准引导 UI
@@ -99,7 +101,7 @@ ios/ACE/Views/Analysis/CalibrationView.swift  # MAML 校准引导 UI
 - **Never add `any` types** — use proper typing from `types/index.ts`
 - **Never hardcode mock data in page components** — extract to `lib/services/`
 - **Never store business data in Zustand** — Zustand is for UI state only
-- **Never hardcode colors** — use `@theme` tokens from `globals.css`
+- **Never hardcode colors** — Web: use `@theme` tokens from `globals.css`; iOS SwiftUI: use ACE design system tokens from `Theme.swift` (aceBase, aceSurface, acePrimary, aceContrast, aceAccent, acePremium, aceBlack, aceError, aceSuccess)
 - **Always use TypeScript strict mode**
 - **Always verify with `npm run build`** before claiming Web task completion
 - **Always wrap page content** in `PageTransition` + `StaggerItem`

@@ -352,10 +352,6 @@ struct EventMapView: View {
     }
 }
 
-// MARK: - TennisEvent Identifiable conformance for sheet(item:)
-
-extension TennisEvent: @retroactive Identifiable {}
-
 // MARK: - My Events Modal
 
 struct MyEventsModal: View {

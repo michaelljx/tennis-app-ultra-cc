@@ -190,7 +190,7 @@ types/index.ts (439 行, 55+ 接口)
 │   └── SocialUser, ActivityCalendarData
 ```
 
-**Phase 7 新增 CV 类型** (iOS `Models/Types.swift`)：
+**Phase 7 新增 CV 类型** (iOS `CV/Types/CVTypes.swift` — 模块自包含，利于 7d SDK 提取)：
 
 ```
 ├── CV Types (Phase 7 新增)
@@ -356,10 +356,12 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
 │  ios/ACE/CV/                            │ ← 本仓库 (Phase 7 开发期)
 │  (Swift, 独立模块边界)                    │
 │                                         │
+│  ├── Types/        CV 类型定义 (CVTypes.swift)
 │  ├── Pipeline/     5 级异步管线调度       │
-│  ├── Audio/        音频哨兵推理           │
+│  ├── Audio/        音频哨兵推理 (Phase 7b)│
 │  ├── Vision/       骨骼提取 + 轨迹验证    │
 │  ├── Classifier/   CTR-GCN + MAML 推理  │
+│  ├── Persistence/  SwiftData 本地模型    │
 │  └── Models/       .mlpackage 文件       │
 │                                         │
 │  → Phase 7d: 提取为独立 Swift Package    │
