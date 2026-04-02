@@ -83,8 +83,11 @@ struct DataCenterView: View {
             }
             .background(Color.aceBase)
         }
-        .task {
-            await viewModel.loadData()
+        .onAppear {
+            Task { await viewModel.loadData() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .cvSessionDidUpdate)) { _ in
+            Task { await viewModel.loadData() }
         }
     }
 }

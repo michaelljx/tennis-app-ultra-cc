@@ -143,76 +143,123 @@ struct AnalysisView: View {
 // MARK: - Video Gallery
 
 private struct VideoGallerySection: View {
-    private let mockVideos: [(date: String, videos: [(id: String, time: String, duration: String, thumbnail: String, clips: Int, rally: Int, over5: Int, perfect: Int)])] = [
-        ("Today", [
-            ("v1", "10:30 AM", "1:23:45", "https://picsum.photos/seed/tennis-v1/200/200", 8, 32, 5, 12),
-            ("v2", "2:15 PM", "0:45:12", "https://picsum.photos/seed/tennis-v2/200/200", 5, 18, 3, 8),
-        ]),
-        ("Yesterday", [
-            ("v3", "4:00 PM", "2:01:30", "https://picsum.photos/seed/tennis-v3/200/200", 12, 45, 8, 18),
-        ]),
-    ]
+    @State private var groupedSessions: [(date: String, sessions: [LocalCVSession])] = []
 
     var body: some View {
         LazyVStack(spacing: 16) {
-            ForEach(mockVideos, id: \.date) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(group.date)
-                        .font(.aceBody(13, weight: .medium))
+            if groupedSessions.isEmpty {
+                VStack(spacing: 12) {
+                    Image(systemName: "video.slash")
+                        .font(.system(size: 32))
                         .foregroundColor(.aceSecondary)
-                        .padding(.horizontal)
+                    Text("No recordings yet")
+                        .font(.aceBody(15))
+                        .foregroundColor(.aceSecondary)
+                    Text("Start a recording session to see your videos here")
+                        .font(.aceBody(13))
+                        .foregroundColor(.aceSecondary.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.vertical, 40)
+            } else {
+                ForEach(groupedSessions, id: \.date) { group in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(group.date)
+                            .font(.aceBody(13, weight: .medium))
+                            .foregroundColor(.aceSecondary)
+                            .padding(.horizontal)
 
-                    ForEach(group.videos, id: \.id) { video in
-                        HStack(spacing: 12) {
-                            // Thumbnail 96×96
-                            ZStack(alignment: .bottomTrailing) {
-                                AsyncImage(url: URL(string: video.thumbnail)) { image in
-                                    image.resizable().scaledToFill()
-                                } placeholder: {
-                                    Color.aceSurface
-                                }
-                                .frame(width: 96, height: 96)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    Image(systemName: "play.circle.fill")
-                                        .font(.system(size: 28))
-                                        .foregroundColor(.white.opacity(0.9))
-                                )
-
-                                // Duration badge
-                                Text(video.duration)
-                                    .font(.aceMono(10, weight: .medium))
-                                    .foregroundColor(.aceBase)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.acePrimary.opacity(0.8))
-                                    .clipShape(Capsule())
-                                    .padding(4)
-                            }
-
-                            // 2×2 stat grid
-                            VStack(spacing: 6) {
-                                Text(video.time)
-                                    .font(.aceMono(13, weight: .medium))
-                                    .foregroundColor(.acePrimary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                                    VideoStatCell(label: "Clips", value: "\(video.clips)", icon: "film")
-                                    VideoStatCell(label: "Rally", value: "\(video.rally)", icon: "arrow.triangle.2.circlepath")
-                                    VideoStatCell(label: "Over 5", value: "\(video.over5)", icon: "flame")
-                                    VideoStatCell(label: "Perfect", value: "\(video.perfect)", icon: "star.fill")
-                                }
-                            }
+                        ForEach(group.sessions, id: \.id) { session in
+                            SessionVideoCard(session: session)
+                                .padding(.horizontal)
                         }
-                        .padding(12)
-                        .aceCard()
-                        .padding(.horizontal)
                     }
                 }
             }
         }
         .frame(maxWidth: 768)
+        .onAppear { loadSessions() }
+        .onReceive(NotificationCenter.default.publisher(for: .cvSessionDidUpdate)) { _ in
+            loadSessions()
+        }
+    }
+
+    private func loadSessions() {
+        let sessions = CVPersistenceManager.shared.fetchSessions()
+        let formatter = DateFormatter()
+        formatter.doesRelativeDateFormatting = true
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+
+        let grouped = Dictionary(grouping: sessions) { session in
+            formatter.string(from: session.startedAt)
+        }
+        groupedSessions = grouped
+            .sorted { ($0.value.first?.startedAt ?? .distantPast) > ($1.value.first?.startedAt ?? .distantPast) }
+            .map { (date: $0.key, sessions: $0.value) }
+    }
+}
+
+private struct SessionVideoCard: View {
+    let session: LocalCVSession
+
+    private var timeString: String {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        return formatter.string(from: session.startedAt)
+    }
+
+    private var durationString: String {
+        guard let ended = session.endedAt else { return "--:--" }
+        let interval = ended.timeIntervalSince(session.startedAt)
+        let h = Int(interval) / 3600
+        let m = (Int(interval) % 3600) / 60
+        let s = Int(interval) % 60
+        return String(format: "%d:%02d:%02d", h, m, s)
+    }
+
+    private func countStroke(_ type: StrokeType) -> Int {
+        session.strokes.filter { $0.strokeType == type.rawValue }.count
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ZStack(alignment: .bottomTrailing) {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.aceSurface)
+                    .frame(width: 96, height: 96)
+                    .overlay(
+                        Image(systemName: "figure.tennis")
+                            .font(.system(size: 28))
+                            .foregroundColor(.acePrimary.opacity(0.4))
+                    )
+
+                Text(durationString)
+                    .font(.aceMono(10, weight: .medium))
+                    .foregroundColor(.aceBase)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.acePrimary.opacity(0.8))
+                    .clipShape(Capsule())
+                    .padding(4)
+            }
+
+            VStack(spacing: 6) {
+                Text(timeString)
+                    .font(.aceMono(13, weight: .medium))
+                    .foregroundColor(.acePrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                    VideoStatCell(label: "Strokes", value: "\(session.totalStrokes)", icon: "figure.tennis")
+                    VideoStatCell(label: "Type", value: session.mode, icon: "tag")
+                    VideoStatCell(label: "FH", value: "\(countStroke(.forehand))", icon: "arrow.right")
+                    VideoStatCell(label: "BH", value: "\(countStroke(.backhand))", icon: "arrow.left")
+                }
+            }
+        }
+        .padding(12)
+        .aceCard()
     }
 }
 

@@ -131,11 +131,19 @@ struct CalibrationProgress: Codable {
 
 // MARK: - Session Summary
 
-struct SessionSummary: Codable {
+struct SessionSummary: Codable, Identifiable {
+    var id: UUID { sessionId }
     let sessionId: UUID
     let duration: TimeInterval
     let totalStrokes: Int
     let strokeBreakdown: [StrokeType: Int]
     let averageConfidence: Float
     let modelVersion: String
+}
+
+// MARK: - Notification Names
+
+extension Notification.Name {
+    /// Posted after any CV session is saved (recording or upload). Views subscribe to refresh data.
+    static let cvSessionDidUpdate = Notification.Name("com.ace.cvSessionDidUpdate")
 }

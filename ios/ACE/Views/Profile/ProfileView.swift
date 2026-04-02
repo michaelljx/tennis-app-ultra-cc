@@ -366,82 +366,25 @@ struct PostsGridView: View {
 // MARK: - Records List (MediaFeedCard style)
 
 struct RecordsListView: View {
-    private let mockRecords: [(id: String, date: String, duration: String, type: String, shots: Int)] = [
-        ("r1", "Mar 18, 2026", "1h 20m", "Singles Match", 342),
-        ("r2", "Mar 16, 2026", "45m", "Training", 186),
-        ("r3", "Mar 14, 2026", "1h 45m", "Doubles Match", 428),
-    ]
+    @State private var sessions: [LocalCVSession] = []
 
     var body: some View {
         LazyVStack(spacing: 12) {
-            ForEach(mockRecords, id: \.id) { record in
-                VStack(alignment: .leading, spacing: 10) {
-                    // Header
-                    HStack {
-                        Text(record.date)
-                            .font(.aceMono(12, weight: .medium))
-                            .foregroundColor(.aceSecondary)
-                            .textCase(.uppercase)
-                            .tracking(1)
-                        Spacer()
-                        Text(record.duration)
-                            .font(.aceMono(12))
-                            .foregroundColor(.aceSecondary)
-                        Text("·")
-                            .foregroundColor(.aceSecondary)
-                        Text(record.type)
-                            .font(.aceMono(12))
-                            .foregroundColor(.aceSecondary)
-                            .textCase(.uppercase)
-                    }
-
-                    // Player Info
-                    HStack(spacing: 10) {
-                        Text("ML")
-                            .font(.aceMono(14, weight: .bold))
-                            .foregroundColor(.acePrimary)
-                            .frame(width: 36, height: 36)
-                            .background(Color.aceSurface)
-                            .clipShape(Circle())
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Michael Liu")
-                                .font(.aceBody(14, weight: .medium))
-                                .foregroundColor(.acePrimary)
-                            HStack(spacing: 8) {
-                                Label("4.2 km", systemImage: "figure.run")
-                                Label("580 cal", systemImage: "flame")
-                            }
-                            .font(.aceBody(11))
-                            .foregroundColor(.aceSecondary)
-                        }
-
-                        Spacer()
-
-                        Text("\(record.shots) shots")
-                            .font(.aceMono(13, weight: .semibold))
-                            .foregroundColor(.acePremiumText)
-                    }
-
-                    // Mock video clips row
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(0..<3, id: \.self) { _ in
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(Color.aceSurface)
-                                    .frame(width: 140, height: 80)
-                                    .overlay(
-                                        Image(systemName: "play.circle.fill")
-                                            .font(.system(size: 20))
-                                            .foregroundColor(.acePrimary.opacity(0.6))
-                                    )
-                            }
-                        }
-                    }
+            if sessions.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "tray")
+                        .font(.system(size: 24))
+                        .foregroundColor(.aceSecondary)
+                    Text("No records yet")
+                        .font(.aceBody(14))
+                        .foregroundColor(.aceSecondary)
                 }
-                .padding(14)
-                .aceCard()
-                .padding(.horizontal)
+                .padding(.vertical, 30)
+            } else {
+                ForEach(sessions, id: \.id) { session in
+                    RecordCard(session: session)
+                        .padding(.horizontal)
+                }
             }
 
             // View All Media button
@@ -466,6 +409,82 @@ struct RecordsListView: View {
             }
         }
         .frame(maxWidth: 768)
+        .onAppear {
+            sessions = CVPersistenceManager.shared.fetchSessions()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .cvSessionDidUpdate)) { _ in
+            sessions = CVPersistenceManager.shared.fetchSessions()
+        }
+    }
+}
+
+private struct RecordCard: View {
+    let session: LocalCVSession
+
+    private var dateString: String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        return formatter.string(from: session.startedAt)
+    }
+
+    private var durationString: String {
+        guard let ended = session.endedAt else { return "In Progress" }
+        let interval = ended.timeIntervalSince(session.startedAt)
+        let h = Int(interval) / 3600
+        let m = (Int(interval) % 3600) / 60
+        return h > 0 ? "\(h)h \(m)m" : "\(m)m"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            // Header
+            HStack {
+                Text(dateString)
+                    .font(.aceMono(12, weight: .medium))
+                    .foregroundColor(.aceSecondary)
+                    .textCase(.uppercase)
+                    .tracking(1)
+                Spacer()
+                Text(durationString)
+                    .font(.aceMono(12))
+                    .foregroundColor(.aceSecondary)
+                Text("·")
+                    .foregroundColor(.aceSecondary)
+                Text(session.mode)
+                    .font(.aceMono(12))
+                    .foregroundColor(.aceSecondary)
+                    .textCase(.uppercase)
+            }
+
+            // Session Info
+            HStack(spacing: 10) {
+                Image(systemName: "figure.tennis")
+                    .font(.system(size: 16))
+                    .foregroundColor(.acePrimary)
+                    .frame(width: 36, height: 36)
+                    .background(Color.aceSurface)
+                    .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(session.mode)
+                        .font(.aceBody(14, weight: .medium))
+                        .foregroundColor(.acePrimary)
+                    HStack(spacing: 8) {
+                        Label(session.modelVersion, systemImage: "cpu")
+                    }
+                    .font(.aceBody(11))
+                    .foregroundColor(.aceSecondary)
+                }
+
+                Spacer()
+
+                Text("\(session.totalStrokes) shots")
+                    .font(.aceMono(13, weight: .semibold))
+                    .foregroundColor(.acePremiumText)
+            }
+        }
+        .padding(14)
+        .aceCard()
     }
 }
 

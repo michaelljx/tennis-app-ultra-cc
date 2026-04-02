@@ -10,6 +10,7 @@ import UIKit
 struct CVRecordingView: View {
     @StateObject private var viewModel = RecordingViewModel()
     @Environment(\.dismiss) private var dismiss
+    @State private var sessionSummary: SessionSummary?
 
     var body: some View {
         ZStack {
@@ -54,6 +55,12 @@ struct CVRecordingView: View {
             .padding()
         }
         .preferredColorScheme(.dark)
+        .sheet(item: $sessionSummary) { summary in
+            SessionSummarySheet(summary: summary) {
+                sessionSummary = nil
+                dismiss()
+            }
+        }
         .alert("Error", isPresented: .constant(viewModel.errorMessage != nil)) {
             Button("OK") {
                 viewModel.errorMessage = nil
@@ -87,6 +94,22 @@ struct CVRecordingView: View {
             }
 
             Spacer()
+
+            // Demo Mode badge — shown when real model failed to load
+            if viewModel.isUsingMockClassifier {
+                HStack(spacing: 4) {
+                    Image(systemName: "waveform.slash")
+                        .font(.system(size: 11))
+                    Text("DEMO MODE")
+                        .font(.aceMono(11, weight: .semibold))
+                        .tracking(0.5)
+                }
+                .foregroundColor(.aceContrast.opacity(0.7))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.aceBlack.opacity(0.5))
+                .clipShape(Capsule())
+            }
 
             // Timer
             if viewModel.isRecording {
@@ -190,8 +213,9 @@ struct CVRecordingView: View {
                 Task {
                     if viewModel.isRecording {
                         let summary = await viewModel.stopRecording()
-                        if let summary = summary {
-                            print("Session ended: \(summary.totalStrokes) strokes, \(summary.duration)s")
+                        if let summary {
+                            NotificationCenter.default.post(name: .cvSessionDidUpdate, object: nil)
+                            sessionSummary = summary
                         }
                     } else {
                         await viewModel.startRecording()
@@ -220,6 +244,117 @@ struct CVRecordingView: View {
         let minutes = Int(duration) / 60
         let seconds = Int(duration) % 60
         return String(format: "%02d:%02d", minutes, seconds)
+    }
+}
+
+// MARK: - Session Summary Sheet
+
+struct SessionSummarySheet: View {
+    let summary: SessionSummary
+    let onDone: () -> Void
+
+    private func formatDuration(_ t: TimeInterval) -> String {
+        let m = Int(t) / 60; let s = Int(t) % 60
+        return String(format: "%02d:%02d", m, s)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    // Hero stat
+                    VStack(spacing: 4) {
+                        Text("\(summary.totalStrokes)")
+                            .font(.aceMono(56, weight: .bold))
+                            .foregroundColor(.acePrimary)
+                        Text("Total Strokes")
+                            .font(.aceBody(15))
+                            .foregroundColor(.aceSecondary)
+                    }
+                    .padding(.top, 8)
+
+                    // Duration + Confidence row
+                    HStack(spacing: 0) {
+                        VStack(spacing: 4) {
+                            Text(formatDuration(summary.duration))
+                                .font(.aceMono(22, weight: .semibold))
+                                .foregroundColor(.acePrimary)
+                            Text("Duration")
+                                .font(.aceBody(12))
+                                .foregroundColor(.aceSecondary)
+                        }
+                        .frame(maxWidth: .infinity)
+
+                        Divider().frame(height: 36)
+
+                        VStack(spacing: 4) {
+                            Text("\(Int(summary.averageConfidence * 100))%")
+                                .font(.aceMono(22, weight: .semibold))
+                                .foregroundColor(.acePremiumText)
+                            Text("Avg Confidence")
+                                .font(.aceBody(12))
+                                .foregroundColor(.aceSecondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .padding(16)
+                    .aceCard()
+                    .padding(.horizontal)
+
+                    // Stroke breakdown
+                    if !summary.strokeBreakdown.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Stroke Breakdown")
+                                .font(.aceBody(15, weight: .semibold))
+                                .foregroundColor(.acePrimary)
+
+                            ForEach(StrokeType.allCases.filter { $0 != .invalid }, id: \.self) { type in
+                                let count = summary.strokeBreakdown[type] ?? 0
+                                let total = max(summary.totalStrokes, 1)
+                                HStack(spacing: 10) {
+                                    Text(type.rawValue.capitalized)
+                                        .font(.aceBody(14))
+                                        .foregroundColor(.acePrimary)
+                                        .frame(width: 80, alignment: .leading)
+                                    GeometryReader { geo in
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .fill(Color.acePremium.opacity(0.3))
+                                            .overlay(alignment: .leading) {
+                                                RoundedRectangle(cornerRadius: 4)
+                                                    .fill(Color.acePremium)
+                                                    .frame(width: geo.size.width * CGFloat(count) / CGFloat(total))
+                                            }
+                                    }
+                                    .frame(height: 8)
+                                    Text("\(count)")
+                                        .font(.aceMono(13, weight: .semibold))
+                                        .foregroundColor(.aceSecondary)
+                                        .frame(width: 28, alignment: .trailing)
+                                }
+                            }
+                        }
+                        .padding(16)
+                        .aceCard()
+                        .padding(.horizontal)
+                    }
+
+                    Text("Model: \(summary.modelVersion)")
+                        .font(.aceMono(11))
+                        .foregroundColor(.aceSecondary.opacity(0.6))
+                }
+                .padding(.bottom, 40)
+            }
+            .background(Color.aceBase)
+            .navigationTitle("Session Complete")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { onDone() }
+                        .font(.aceBody(15, weight: .semibold))
+                        .foregroundColor(.acePremiumText)
+                }
+            }
+        }
     }
 }
 

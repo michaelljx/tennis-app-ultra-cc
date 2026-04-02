@@ -28,6 +28,7 @@ final class CVPipelineCoordinator: ObservableObject {
     @Published var strokeCount: Int = 0
     @Published var sessionDuration: TimeInterval = 0
     @Published var averageLatencyMs: Double = 0
+    @Published var isUsingMockClassifier: Bool = false
 
     // MARK: Delegate
 
@@ -38,7 +39,7 @@ final class CVPipelineCoordinator: ObservableObject {
     let captureSession: CVCaptureSession
     private let skeletonExtractor: SkeletonExtractor
     private let normalizer: KeypointNormalizer
-    private let classifier: any StrokeClassifier
+    private var classifier: any StrokeClassifier
     private let frameBuffer: FrameBuffer
     private let persistenceManager: CVPersistenceManager
 
@@ -68,10 +69,23 @@ final class CVPipelineCoordinator: ObservableObject {
 
     // MARK: - Session Lifecycle
 
+    var classifierModelVersion: String {
+        classifier.modelVersion
+    }
+
     func configure() async throws {
         try captureSession.configure()
         captureSession.delegate = self
-        try await classifier.warmup()
+        do {
+            try await classifier.warmup()
+            isUsingMockClassifier = (classifier is MockStrokeClassifier)
+        } catch {
+            print("[ACE CV] Classifier warmup failed, falling back to MockStrokeClassifier: \(error.localizedDescription)")
+            let fallback = MockStrokeClassifier()
+            try? await fallback.warmup()
+            classifier = fallback
+            isUsingMockClassifier = true
+        }
     }
 
     func startSession(config: CVSessionConfig) async {

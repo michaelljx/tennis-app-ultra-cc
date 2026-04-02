@@ -23,6 +23,7 @@ final class RecordingViewModel: ObservableObject, TennisVisionDelegate {
     @Published var showSkeletonOverlay = true
     @Published var errorMessage: String?
     @Published var isConfigured = false
+    @Published var isUsingMockClassifier = false
 
     // MARK: - Private
 
@@ -47,7 +48,7 @@ final class RecordingViewModel: ObservableObject, TennisVisionDelegate {
             do {
                 try await pipeline.configure()
                 isConfigured = true
-                // Start camera preview immediately after configuration
+                isUsingMockClassifier = pipeline.isUsingMockClassifier
                 pipeline.captureSession.start()
             } catch {
                 errorMessage = error.localizedDescription
@@ -62,7 +63,7 @@ final class RecordingViewModel: ObservableObject, TennisVisionDelegate {
 
         let config = CVSessionConfig(
             mode: recordingMode.rawValue,
-            modelVersion: pipeline.captureSession.delegate != nil ? "mock-v0.0.1" : "none",
+            modelVersion: pipeline.classifierModelVersion,
             userId: "local"  // Phase 7a: local storage, userId is placeholder
         )
 

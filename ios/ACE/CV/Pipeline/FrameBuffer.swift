@@ -2,14 +2,14 @@ import Foundation
 
 // ============================================================
 // FrameBuffer — ACE Tennis App (iOS)
-// Thread-safe ring buffer for 45-frame temporal window
+// Thread-safe ring buffer for 20-frame temporal window
 // ============================================================
 
 actor FrameBuffer {
     private var buffer: [[NormalizedKeypoint]] = []
     private let capacity: Int
 
-    init(capacity: Int = 45) {
+    init(capacity: Int = 20) {
         self.capacity = capacity
     }
 

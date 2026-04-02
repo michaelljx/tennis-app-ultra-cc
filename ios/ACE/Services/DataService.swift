@@ -192,6 +192,10 @@ final class DataService {
     // MARK: - Sessions
 
     func getSessions() async throws -> [SessionCardData] {
+        let localSessions = CVPersistenceManager.shared.fetchSessions()
+        if !localSessions.isEmpty {
+            return localSessions.map { $0.toSessionCardData() }
+        }
         if isMock {
             return await MockData.simulateNetwork(MockData.sessions)
         }
