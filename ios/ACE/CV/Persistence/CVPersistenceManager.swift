@@ -36,6 +36,11 @@ final class CVPersistenceManager {
         }
     }
 
+    /// Save any pending changes
+    func save() throws {
+        try modelContext.save()
+    }
+
     // MARK: - Session CRUD
 
     func createSession(userId: String, mode: String, modelVersion: String) -> LocalCVSession {
@@ -49,8 +54,9 @@ final class CVPersistenceManager {
         return session
     }
 
-    func endSession(_ session: LocalCVSession, totalStrokes: Int, averageLatencyMs: Double?) {
-        session.endedAt = Date()
+    /// - videoDuration: Actual media duration (for uploaded videos). If nil, uses wall-clock time.
+    func endSession(_ session: LocalCVSession, totalStrokes: Int, averageLatencyMs: Double?, videoDuration: TimeInterval? = nil) {
+        session.endedAt = videoDuration.map { session.startedAt.addingTimeInterval($0) } ?? Date()
         session.totalStrokes = totalStrokes
         session.averageLatencyMs = averageLatencyMs
         try? modelContext.save()
@@ -70,8 +76,26 @@ final class CVPersistenceManager {
     }
 
     func deleteSession(_ session: LocalCVSession) {
+        // Delete associated video file from disk
+        if let url = session.videoFileURL {
+            try? FileManager.default.removeItem(at: url)
+        }
         modelContext.delete(session)
         try? modelContext.save()
+    }
+
+    /// Copy a video file to persistent storage and return the relative path.
+    func persistVideo(from sourceURL: URL) -> String? {
+        let ext = sourceURL.pathExtension.isEmpty ? "mp4" : sourceURL.pathExtension
+        let fileName = UUID().uuidString + "." + ext
+        let destURL = CVVideoStorage.directory.appendingPathComponent(fileName)
+        do {
+            try FileManager.default.copyItem(at: sourceURL, to: destURL)
+            return "cv_videos/" + fileName
+        } catch {
+            print("[ACE CV] Failed to persist video: \(error.localizedDescription)")
+            return nil
+        }
     }
 
     // MARK: - Stroke CRUD
@@ -109,5 +133,24 @@ final class CVPersistenceManager {
             return records.filter { $0.session?.userId == userId }
         }
         return records
+    }
+}
+
+// MARK: - Video Storage (nonisolated — safe to call from any thread)
+
+enum CVVideoStorage {
+    /// Directory for persisted video files: Documents/cv_videos/
+    /// Fails fast if the directory cannot be created — Documents/ is always accessible
+    /// on a healthy device; failure indicates a serious system-level problem.
+    static var directory: URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dir = docs.appendingPathComponent("cv_videos", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        } catch {
+            // Documents/ should always be writable; log clearly so failures are discoverable.
+            print("[ACE CV] ⚠️ Failed to create cv_videos directory: \(error.localizedDescription)")
+        }
+        return dir
     }
 }

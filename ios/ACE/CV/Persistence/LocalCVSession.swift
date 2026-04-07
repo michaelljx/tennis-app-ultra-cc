@@ -16,9 +16,17 @@ final class LocalCVSession {
     var mode: String  // RecordingMode.rawValue
     var modelVersion: String
     var averageLatencyMs: Double?
+    var videoFilePath: String?  // Relative path under Documents/cv_videos/
 
     @Relationship(deleteRule: .cascade)
     var strokes: [LocalStrokeRecord] = []
+
+    /// Resolved absolute URL from relative videoFilePath
+    var videoFileURL: URL? {
+        guard let path = videoFilePath else { return nil }
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return docs.appendingPathComponent(path)
+    }
 
     init(
         id: String = UUID().uuidString,
@@ -28,7 +36,8 @@ final class LocalCVSession {
         totalStrokes: Int = 0,
         mode: String,
         modelVersion: String,
-        averageLatencyMs: Double? = nil
+        averageLatencyMs: Double? = nil,
+        videoFilePath: String? = nil
     ) {
         self.id = id
         self.userId = userId
@@ -38,6 +47,7 @@ final class LocalCVSession {
         self.mode = mode
         self.modelVersion = modelVersion
         self.averageLatencyMs = averageLatencyMs
+        self.videoFilePath = videoFilePath
     }
 }
 

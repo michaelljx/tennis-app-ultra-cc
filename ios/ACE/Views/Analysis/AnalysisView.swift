@@ -170,8 +170,23 @@ private struct VideoGallerySection: View {
                             .padding(.horizontal)
 
                         ForEach(group.sessions, id: \.id) { session in
-                            SessionVideoCard(session: session)
-                                .padding(.horizontal)
+                            NavigationLink {
+                                TrainingReportView(
+                                    session: session.toSessionCardData(),
+                                    cvSession: session
+                                )
+                            } label: {
+                                SessionVideoCard(session: session)
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    deleteSession(session)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
+                            .padding(.horizontal)
                         }
                     }
                 }
@@ -182,6 +197,12 @@ private struct VideoGallerySection: View {
         .onReceive(NotificationCenter.default.publisher(for: .cvSessionDidUpdate)) { _ in
             loadSessions()
         }
+    }
+
+    private func deleteSession(_ session: LocalCVSession) {
+        CVPersistenceManager.shared.deleteSession(session)
+        NotificationCenter.default.post(name: .cvSessionDidUpdate, object: nil)
+        loadSessions()
     }
 
     private func loadSessions() {
@@ -245,10 +266,15 @@ private struct SessionVideoCard: View {
             }
 
             VStack(spacing: 6) {
-                Text(timeString)
-                    .font(.aceMono(13, weight: .medium))
-                    .foregroundColor(.acePrimary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack {
+                    Text(timeString)
+                        .font(.aceMono(13, weight: .medium))
+                        .foregroundColor(.acePrimary)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
+                        .foregroundColor(.aceSecondary)
+                }
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                     VideoStatCell(label: "Strokes", value: "\(session.totalStrokes)", icon: "figure.tennis")

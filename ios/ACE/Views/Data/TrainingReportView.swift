@@ -1,14 +1,18 @@
 import SwiftUI
 import Charts
+import AVKit
 
 struct TrainingReportView: View {
     let session: SessionCardData
+    var cvSession: LocalCVSession? = nil
+    @Environment(\.dismiss) private var dismiss
+    @State private var showDeleteConfirmation = false
 
-    // Mock report data
-    private let metrics = ReportMetrics(duration: "1h 20m", swings: 342, calories: "580", distance: "4.2 km")
+    // Mock report data (fallback when no cvSession)
+    private let mockMetrics = ReportMetrics(duration: "1h 20m", swings: 342, calories: "580", distance: "4.2 km")
     private let performance = ReportPerformance(avgSpeed: "85 km/h", maxSpeed: "142 km/h", sweetSpot: "72%", consistency: "78%")
 
-    private let shotDistribution: [(name: String, value: Int, color: Color)] = [
+    private let mockShotDistribution: [(name: String, value: Int, color: Color)] = [
         ("Forehand", 142, .acePremium),
         ("Backhand", 98, .aceAccent),
         ("Serve", 62, .aceSuccess),
@@ -25,6 +29,56 @@ struct TrainingReportView: View {
         ("Endurance Drop", "Performance decreased after 45 minutes — consider interval training", "exclamationmark.triangle"),
         ("Footwork Improved", "Lateral movement speed up 8% from last session", "figure.run"),
     ]
+
+    // MARK: - Computed Real Data
+
+    private var hasRealData: Bool { cvSession != nil && (cvSession?.totalStrokes ?? 0) > 0 }
+
+    private var realMetrics: ReportMetrics? {
+        guard let cv = cvSession else { return nil }
+        let interval = cv.endedAt?.timeIntervalSince(cv.startedAt) ?? 0
+        let m = Int(interval) / 60
+        let s = Int(interval) % 60
+        let durationStr = m > 0 ? "\(m)m \(s)s" : "\(s)s"
+        let hoursPlayed = interval / 3600.0
+        let caloriesVal = Int(round(7.3 * 70.0 * hoursPlayed * 1.05))
+        let distance = String(format: "%.1f km", 2.5 * hoursPlayed)
+        return ReportMetrics(
+            duration: durationStr,
+            swings: cv.totalStrokes,
+            calories: "\(caloriesVal)",
+            distance: distance
+        )
+    }
+
+    private var realShotDistribution: [(name: String, value: Int, color: Color)]? {
+        guard let cv = cvSession, !cv.strokes.isEmpty else { return nil }
+        let colorMap: [String: Color] = [
+            "forehand": .acePremium,
+            "backhand": .aceAccent,
+            "serve": .aceSuccess,
+            "volley": .aceSecondary,
+        ]
+        var counts: [String: Int] = [:]
+        for stroke in cv.strokes {
+            counts[stroke.strokeType, default: 0] += 1
+        }
+        return counts.sorted { $0.value > $1.value }.compactMap { key, value in
+            guard value > 0 else { return nil }
+            return (name: key.capitalized, value: value, color: colorMap[key] ?? .aceSecondary)
+        }
+    }
+
+    private var avgConfidence: Int {
+        guard let cv = cvSession, !cv.strokes.isEmpty else { return 0 }
+        let avg = cv.strokes.reduce(Float(0)) { $0 + $1.confidence } / Float(cv.strokes.count)
+        return Int(avg * 100)
+    }
+
+    private var effectiveMetrics: ReportMetrics { realMetrics ?? mockMetrics }
+    private var effectiveShotDistribution: [(name: String, value: Int, color: Color)] {
+        realShotDistribution ?? mockShotDistribution
+    }
 
     var body: some View {
         ScrollView {
@@ -63,18 +117,46 @@ struct TrainingReportView: View {
                 .padding(.horizontal)
 
                 // Video Display Section
-                VideoDisplaySection(session: session)
+                VideoDisplaySection(session: session, videoFileURL: cvSession?.videoFileURL)
                     .padding(.horizontal)
+
+                // Real data badge
+                if hasRealData {
+                    HStack(spacing: 6) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(.aceSuccess)
+                        Text("CV Analysis")
+                            .font(.aceMono(11, weight: .semibold))
+                            .foregroundColor(.aceSuccess)
+                        Text("·")
+                            .foregroundColor(.aceSecondary)
+                        Text(cvSession?.modelVersion ?? "")
+                            .font(.aceMono(11))
+                            .foregroundColor(.aceSecondary)
+                        if avgConfidence > 0 {
+                            Text("·")
+                                .foregroundColor(.aceSecondary)
+                            Text("\(avgConfidence)% conf")
+                                .font(.aceMono(11))
+                                .foregroundColor(.acePremiumText)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.aceSuccess.opacity(0.1))
+                    .clipShape(Capsule())
+                }
 
                 // Key Metrics
                 LazyVGrid(columns: [
                     GridItem(.flexible(), spacing: 12),
                     GridItem(.flexible(), spacing: 12),
                 ], spacing: 12) {
-                    MetricCard(label: "Duration", value: metrics.duration, icon: "clock")
-                    MetricCard(label: "Swings", value: "\(metrics.swings)", icon: "figure.tennis")
-                    MetricCard(label: "Calories", value: metrics.calories, icon: "flame")
-                    MetricCard(label: "Distance", value: metrics.distance, icon: "figure.run")
+                    MetricCard(label: "Duration", value: effectiveMetrics.duration, icon: "clock")
+                    MetricCard(label: "Swings", value: "\(effectiveMetrics.swings)", icon: "figure.tennis")
+                    MetricCard(label: "Calories", value: effectiveMetrics.calories, icon: "flame")
+                    MetricCard(label: "Distance", value: effectiveMetrics.distance, icon: "figure.run")
                 }
                 .padding(.horizontal)
 
@@ -98,13 +180,48 @@ struct TrainingReportView: View {
                 .aceCard()
                 .padding(.horizontal)
 
-                // Shot Distribution
+                // Stroke Breakdown (real CV data)
+                if hasRealData, let dist = realShotDistribution, !dist.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Stroke Breakdown")
+                            .font(.aceBody(16, weight: .semibold))
+                            .foregroundColor(.acePrimary)
+
+                        ForEach(dist, id: \.name) { item in
+                            HStack(spacing: 10) {
+                                Text(item.name)
+                                    .font(.aceBody(14))
+                                    .foregroundColor(.acePrimary)
+                                    .frame(width: 80, alignment: .leading)
+                                GeometryReader { geo in
+                                    RoundedRectangle(cornerRadius: 4)
+                                        .fill(item.color.opacity(0.2))
+                                        .overlay(alignment: .leading) {
+                                            RoundedRectangle(cornerRadius: 4)
+                                                .fill(item.color)
+                                                .frame(width: geo.size.width * CGFloat(item.value) / CGFloat(max(effectiveMetrics.swings, 1)))
+                                        }
+                                }
+                                .frame(height: 8)
+                                Text("\(item.value)")
+                                    .font(.aceMono(13, weight: .semibold))
+                                    .foregroundColor(.aceSecondary)
+                                    .frame(width: 28, alignment: .trailing)
+                            }
+                        }
+                    }
+                    .padding(16)
+                    .aceCard()
+                    .padding(.horizontal)
+                }
+
+                // Shot Distribution (chart)
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Shot Distribution")
                         .font(.aceBody(16, weight: .semibold))
                         .foregroundColor(.acePrimary)
 
-                    Chart(shotDistribution, id: \.name) { item in
+                    Chart(effectiveShotDistribution, id: \.name) { item in
                         BarMark(
                             x: .value("Count", item.value),
                             y: .value("Type", item.name)
@@ -221,12 +338,40 @@ struct TrainingReportView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: "ACE Session Report: \(session.type) — Score \(session.score)") {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 16))
-                        .foregroundColor(.acePrimary)
+                HStack(spacing: 12) {
+                    ShareLink(item: "ACE Session Report: \(session.type) — Score \(session.score)") {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 16))
+                            .foregroundColor(.acePrimary)
+                    }
+
+                    if cvSession != nil {
+                        Button {
+                            showDeleteConfirmation = true
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.system(size: 16))
+                                .foregroundColor(.aceError)
+                        }
+                    }
                 }
             }
+        }
+        .confirmationDialog(
+            "Delete Session",
+            isPresented: $showDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                if let cv = cvSession {
+                    CVPersistenceManager.shared.deleteSession(cv)
+                    NotificationCenter.default.post(name: .cvSessionDidUpdate, object: nil)
+                    dismiss()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This will permanently delete this session and all its stroke data.")
         }
     }
 }
@@ -235,23 +380,41 @@ struct TrainingReportView: View {
 
 private struct VideoDisplaySection: View {
     let session: SessionCardData
+    var videoFileURL: URL? = nil
+    @State private var showVideoPlayer = false
+
+    private var hasVideo: Bool {
+        guard let url = videoFileURL else { return false }
+        return FileManager.default.fileExists(atPath: url.path)
+    }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            AsyncImage(url: URL(string: session.image)) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                RoundedRectangle(cornerRadius: 16).fill(Color.aceSurface)
-            }
-            .frame(height: 180)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(
-                // Play button overlay
-                Image(systemName: "play.circle.fill")
-                    .font(.system(size: 48))
-                    .foregroundColor(.white.opacity(0.9))
-                    .shadow(color: .black.opacity(0.3), radius: 8)
-            )
+            RoundedRectangle(cornerRadius: 16)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.acePremium.opacity(0.15), Color.aceAccent.opacity(0.1)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(height: 160)
+                .overlay(
+                    VStack(spacing: 8) {
+                        Image(systemName: hasVideo ? "play.circle.fill" : "figure.tennis")
+                            .font(.system(size: hasVideo ? 48 : 36))
+                            .foregroundColor(hasVideo ? .white.opacity(0.9) : .acePrimary.opacity(0.4))
+                            .shadow(color: hasVideo ? .black.opacity(0.3) : .clear, radius: 8)
+                        if !hasVideo {
+                            Text(session.type)
+                                .font(.aceBody(14, weight: .medium))
+                                .foregroundColor(.aceSecondary)
+                        }
+                    }
+                )
+                .onTapGesture {
+                    if hasVideo { showVideoPlayer = true }
+                }
 
             // Duration badge
             Text(session.duration)
@@ -262,6 +425,12 @@ private struct VideoDisplaySection: View {
                 .background(Color.acePrimary.opacity(0.8))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .padding(12)
+        }
+        .sheet(isPresented: $showVideoPlayer) {
+            if let url = videoFileURL {
+                VideoPlayer(player: AVPlayer(url: url))
+                    .ignoresSafeArea()
+            }
         }
     }
 }

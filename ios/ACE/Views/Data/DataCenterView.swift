@@ -71,9 +71,24 @@ struct DataCenterView: View {
 
                         ForEach(viewModel.sessions, id: \.id) { session in
                             NavigationLink {
-                                TrainingReportView(session: session)
+                                TrainingReportView(
+                                    session: session,
+                                    cvSession: session.id.flatMap { viewModel.cvSessionMap[$0] }
+                                )
                             } label: {
                                 SessionRow(session: session)
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    if let id = session.id, let cv = viewModel.cvSessionMap[id] {
+                                        CVPersistenceManager.shared.deleteSession(cv)
+                                        NotificationCenter.default.post(name: .cvSessionDidUpdate, object: nil)
+                                        Task { await viewModel.loadData() }
+                                    }
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
                             }
                             .padding(.horizontal)
                         }

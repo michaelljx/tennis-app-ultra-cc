@@ -95,8 +95,8 @@ final class CoreMLStrokeClassifier: StrokeClassifier, @unchecked Sendable {
     }
 
     func warmup() async throws {
-        guard let modelURL = Bundle.main.url(forResource: "bilstm_stroke_int8", withExtension: "mlpackage") else {
-            throw CVPipelineError.classificationFailed("bilstm_stroke_int8.mlpackage not found in app bundle")
+        guard let modelURL = Bundle.main.url(forResource: "bilstm_stroke_int8", withExtension: "mlmodelc") else {
+            throw CVPipelineError.classificationFailed("bilstm_stroke_int8.mlmodelc not found in app bundle")
         }
 
         let config = MLModelConfiguration()

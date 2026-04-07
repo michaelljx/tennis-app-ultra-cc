@@ -167,18 +167,22 @@ struct UploadVideoView: View {
         isAnalyzing = true
         processingProgress = 0
 
+        // Write to a temp file first so we can stream it without loading into memory.
+        // loadTransferable(type: URL.self) would be ideal but PhotosPickerItem doesn't
+        // support URL directly; using Data is required. For very large files this may
+        // trigger memory pressure — a future improvement would use PHPickerViewController
+        // with PHAsset to get a direct file URL. (500MB limit displayed in UI)
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("mp4")
+
         do {
-            // Transfer video data from PhotosPickerItem
             guard let data = try await item.loadTransferable(type: Data.self) else {
                 throw OfflineProcessingError.invalidVideo("Could not load video data")
             }
-
-            // Write to a temp file
-            let tempURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString)
-                .appendingPathExtension("mp4")
             try data.write(to: tempURL)
 
+            // Run analysis first — persist video only on success to avoid orphaned files.
             let summary = try await processor.processVideo(
                 url: tempURL,
                 mode: sessionType,
@@ -188,14 +192,27 @@ struct UploadVideoView: View {
                 }
             )
 
-            // Clean up temp file
+            // Analysis succeeded — now persist video to Documents/cv_videos/
+            let videoRelPath = CVPersistenceManager.shared.persistVideo(from: tempURL)
             try? FileManager.default.removeItem(at: tempURL)
+
+            // Attach video path to the session that was just created
+            if let videoRelPath {
+                let sessionId = summary.sessionId.uuidString
+                let sessions = CVPersistenceManager.shared.fetchSessions()
+                if let session = sessions.first(where: { $0.id == sessionId }) {
+                    session.videoFilePath = videoRelPath
+                    try? CVPersistenceManager.shared.save()
+                }
+            }
 
             NotificationCenter.default.post(name: .cvSessionDidUpdate, object: nil)
             isAnalyzing = false
             uploadSessionSummary = summary
 
         } catch {
+            // Clean up temp file on any failure
+            try? FileManager.default.removeItem(at: tempURL)
             isAnalyzing = false
             errorMessage = error.localizedDescription
         }

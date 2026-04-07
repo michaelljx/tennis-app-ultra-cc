@@ -11,12 +11,16 @@ final class MockStrokeClassifier: StrokeClassifier, @unchecked Sendable {
     private let validStrokes: [StrokeType] = [.forehand, .backhand, .serve, .volley]
 
     func classify(keypoints: [[NormalizedKeypoint]]) async throws -> ClassificationResult {
-        // Simulate inference latency (50-150ms)
-        let delayMs = Int.random(in: 50...150)
+        // Simulate inference latency (30-80ms)
+        let delayMs = Int.random(in: 30...80)
         try await Task.sleep(nanoseconds: UInt64(delayMs) * 1_000_000)
 
-        let strokeType = validStrokes.randomElement() ?? .forehand
-        let confidence = Float.random(in: 0.60...0.95)
+        // ~60% of windows are "no stroke" (invalid/low-confidence),
+        // matching real-world where most frames aren't a stroke moment
+        let isStroke = Int.random(in: 0...9) >= 6  // 40% chance of stroke
+
+        let strokeType: StrokeType = isStroke ? (validStrokes.randomElement() ?? .forehand) : .invalid
+        let confidence: Float = isStroke ? Float.random(in: 0.55...0.92) : Float.random(in: 0.10...0.45)
 
         var probs: [StrokeType: Float] = [:]
         var remaining: Float = 1.0 - confidence

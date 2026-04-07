@@ -73,14 +73,16 @@ final class SkeletonExtractor {
     /// Extract raw keypoints from a camera sample buffer.
     /// Returns nil if no person is detected in the frame.
     /// Must NOT be called on the main thread.
-    func extract(from sampleBuffer: CMSampleBuffer) -> [RawKeypoint]? {
+    /// - Parameter orientation: Image orientation hint for Vision. Default `.right` suits
+    ///   live camera (landscape sensor). For uploaded videos, derive from track transform.
+    func extract(from sampleBuffer: CMSampleBuffer, orientation: CGImagePropertyOrientation = .right) -> [RawKeypoint]? {
         guard let imageBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else {
             return nil
         }
 
         let handler = VNImageRequestHandler(
             cvPixelBuffer: imageBuffer,
-            orientation: .right,  // Landscape camera orientation
+            orientation: orientation,
             options: [:]
         )
 

@@ -29,6 +29,26 @@ actor FrameBuffer {
         return buffer
     }
 
+    /// Get the window AND clear the buffer so a new window must be accumulated.
+    /// Use this for classification to prevent every-frame triggering.
+    func consumeWindow() -> [[NormalizedKeypoint]]? {
+        guard buffer.count >= capacity else {
+            return nil
+        }
+        let window = buffer
+        buffer.removeAll()
+        return window
+    }
+
+    /// Return the window if full, then drop only `stride` oldest frames (sliding window).
+    /// Produces overlapping windows for offline processing where every stroke must be caught.
+    func slideWindow(stride: Int = 5) -> [[NormalizedKeypoint]]? {
+        guard buffer.count >= capacity else { return nil }
+        let window = Array(buffer)
+        buffer.removeFirst(stride)
+        return window
+    }
+
     /// Clear all frames
     func clear() {
         buffer.removeAll()

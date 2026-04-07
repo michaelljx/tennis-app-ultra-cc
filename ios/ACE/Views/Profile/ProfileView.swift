@@ -382,8 +382,23 @@ struct RecordsListView: View {
                 .padding(.vertical, 30)
             } else {
                 ForEach(sessions, id: \.id) { session in
-                    RecordCard(session: session)
-                        .padding(.horizontal)
+                    NavigationLink {
+                        TrainingReportView(
+                            session: session.toSessionCardData(),
+                            cvSession: session
+                        )
+                    } label: {
+                        RecordCard(session: session)
+                    }
+                    .buttonStyle(.plain)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            deleteSession(session)
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+                    .padding(.horizontal)
                 }
             }
 
@@ -415,6 +430,12 @@ struct RecordsListView: View {
         .onReceive(NotificationCenter.default.publisher(for: .cvSessionDidUpdate)) { _ in
             sessions = CVPersistenceManager.shared.fetchSessions()
         }
+    }
+
+    private func deleteSession(_ session: LocalCVSession) {
+        CVPersistenceManager.shared.deleteSession(session)
+        NotificationCenter.default.post(name: .cvSessionDidUpdate, object: nil)
+        sessions.removeAll { $0.id == session.id }
     }
 }
 
@@ -481,6 +502,10 @@ private struct RecordCard: View {
                 Text("\(session.totalStrokes) shots")
                     .font(.aceMono(13, weight: .semibold))
                     .foregroundColor(.acePremiumText)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12))
+                    .foregroundColor(.aceSecondary)
             }
         }
         .padding(14)
