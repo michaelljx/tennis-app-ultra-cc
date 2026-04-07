@@ -1,6 +1,6 @@
 # Tennis App — System Architecture Document
 
-> **Last Updated**: 2026-03-27 | **Phase**: 6 Complete ✅, Phase 7 In Progress | **Build Status**: ✅ Passing
+> **Last Updated**: 2026-04-07 | **Phase**: 7a Complete ✅, Phase 7b Next | **Build Status**: ✅ Passing (iOS + Web)
 
 ---
 
@@ -412,11 +412,12 @@ Python 训练 (独立仓库)
 
 **CoreML 模型清单：**
 
-| 模型 | 输入 | 输出 | 量化 | 大小 | ANE |
-|------|------|------|------|------|-----|
-| `audio_sentinel.mlpackage` | Float32[1,40] (MFCC) | Float32[1,2] (概率) | INT8 | <1MB | 是 |
-| `ctrgcn_stroke.mlpackage` | Float32[1,3,45,17] (骨骼序列) | Float32[1,5] (类别概率) | INT8 | ~1.5MB | 是 |
-| `maml_delta_{uid}.mlpackage` | 同上 (个性化权重) | Float32[1,5] | FP16 | <500KB | 是 |
+| 模型 | 输入 | 输出 | 量化 | 大小 | ANE | 状态 |
+|------|------|------|------|------|-----|------|
+| `bilstm_stroke_int8.mlpackage` | Float32[1,20,51] (20帧×17关节×3通道) | Float32[1,5] (类别概率) | INT8 | ~169KB | 是 | ✅ Phase 7a 基线 |
+| `audio_sentinel.mlpackage` | Float32[1,40] (MFCC) | Float32[1,2] (概率) | INT8 | <1MB | 是 | 🔲 Phase 7b |
+| `ctrgcn_stroke.mlpackage` | Float32[1,3,45,17] (骨骼序列) | Float32[1,5] (类别概率) | INT8 | ~1.5MB | 是 | 🔲 Phase 7b 替换 BiLSTM |
+| `maml_delta_{uid}.mlpackage` | 同上 (个性化权重) | Float32[1,5] | FP16 | <500KB | 是 | 🔲 Phase 7c |
 
 ### 7.4 Web CV vs iOS CV 技术对比
 
@@ -539,6 +540,65 @@ Level 5 — 结果写入 + UI 更新 (主队列)
   │  → confidence < 0.6 标记「待确认」
 ```
 
+### 7.8 Phase 7a 实际实现详情 (基线管线)
+
+> Phase 7a 采用简化管线（无音频哨兵、无轨迹验证），专注验证端到端数据流。
+
+**实际管线 (Phase 7a — 简化版):**
+
+```
+Camera (30fps, 720p) → CVCaptureSession
+  │  AVCaptureVideoDataOutput → processingQueue
+  ▼
+SkeletonExtractor (每帧, nonisolated)
+  │  VNDetectHumanBodyPoseRequest → 17 COCO RawKeypoints
+  │  orientation: .right (实时相机) / .up (离线视频)
+  ▼
+Frame Stride (主线程, 每 5 帧处理 1 次 → 6fps 分类)
+  │  坐标变换: x↔y swap + Y flip 匹配训练数据
+  │  骨骼 overlay 每帧更新 (无节流, 保持视觉平滑)
+  ▼
+FrameBuffer (actor, 20 帧环形缓冲)
+  │  实时: consumeWindow() 清空后重新积累
+  │  离线: slideWindow(stride:5) 滑动覆盖
+  ▼
+CoreMLStrokeClassifier / MockStrokeClassifier
+  │  BiLSTM: input [1,20,51] → softmax [1,5]
+  │  置信度 > 0.5 且非 invalid → StrokeEvent
+  │  冷却期 1.0s (实时) / 2.5s 去重 (离线)
+  ▼
+CVPersistenceManager (SwiftData @MainActor)
+  │  LocalCVSession + LocalStrokeRecord
+  │  视频文件: Documents/cv_videos/*.mp4
+  ▼
+UI 更新 (@Published → SwiftUI)
+  │  CVRecordingView: 骨骼 overlay + 击球 badge + 计时器
+  │  SessionSummarySheet: 击球统计 + 类型分布
+```
+
+**关键实现文件清单 (Phase 7a 新增):**
+
+| 文件 | 行数 | 职责 |
+|------|------|------|
+| `CV/Types/CVTypes.swift` | 150 | 全部 CV 类型定义（模块自包含） |
+| `CV/Pipeline/CVPipelineCoordinator.swift` | 355 | 管线编排 + 帧处理 + session 生命周期 |
+| `CV/Pipeline/CVCaptureSession.swift` | 201 | AVCaptureSession + AVAssetWriter 录制 |
+| `CV/Pipeline/FrameBuffer.swift` | 66 | actor 隔离环形缓冲 |
+| `CV/Pipeline/OfflineVideoProcessor.swift` | 263 | AVAssetReader → 滑动窗口分析 |
+| `CV/Vision/SkeletonExtractor.swift` | 120 | VNDetectHumanBodyPoseRequest 封装 |
+| `CV/Vision/KeypointNormalizer.swift` | 75 | 髋关节中心化 + 骨骼长度归一化 (仅显示用) |
+| `CV/Vision/SkeletonOverlayView.swift` | 114 | SwiftUI Canvas 骨骼渲染 |
+| `CV/Classifier/StrokeClassifier.swift` | 18 | 分类器协议 |
+| `CV/Classifier/CoreMLStrokeClassifier.swift` | 124 | BiLSTM CoreML 推理 |
+| `CV/Classifier/MockStrokeClassifier.swift` | 45 | 随机分类占位 (降级用) |
+| `CV/Persistence/CVPersistenceManager.swift` | 156 | SwiftData CRUD + 视频文件管理 |
+| `CV/Persistence/LocalCVSession.swift` | 91 | @Model session |
+| `CV/Persistence/LocalStrokeRecord.swift` | 50 | @Model stroke record |
+| `CV/Models/bilstm_stroke_int8.mlpackage/` | — | INT8 量化 BiLSTM 模型 (~169KB) |
+| `ViewModels/RecordingViewModel.swift` | 117 | TennisVisionDelegate MVVM 桥 |
+| `Views/Analysis/CVRecordingView.swift` | 394 | 全屏录制 UI + 摘要页 |
+| `Views/Analysis/UploadVideoView.swift` | 257 | 视频上传 + 离线分析 |
+
 ---
 
 ## 8. Build Configuration
@@ -552,10 +612,15 @@ Level 5 — 结果写入 + UI 更新 (主队列)
 - `images.remotePatterns` — 允许 `picsum.photos` 外部图片
 
 ### 已知技术债务
-| 项目 | 说明 | 优先级 |
-|------|------|--------|
-| Gemini 接入 | `getAIInsights()` 等 AI 函数当前仍返回 Mock，Phase 8 接入真实 LLM | P2 |
-| Node 版本警告 | Node v23.11.0 未被部分包支持 | P3 |
+| 项目 | 说明 | 优先级 | 归属 |
+|------|------|--------|------|
+| Gemini 接入 | `getAIInsights()` 等 AI 函数当前仍返回 Mock，Phase 8 接入真实 LLM | P2 | Phase 8 |
+| Node 版本警告 | Node v23.11.0 未被部分包支持 | P3 | — |
+| CV 坐标变换脆弱 | 实时/离线/横屏/竖屏四条变换路径，x↔y swap 逻辑分散在 Coordinator + OfflineProcessor，替换 CTR-GCN 必须全路径重新验证 | **P0** | Phase 7b |
+| 暂停恢复丢失视频 | pauseSession() 终止 AVAssetWriter，resumeSession() 新开文件，仅保留最后一段视频 | P2 | Phase 7b |
+| 大视频内存压力 | UploadVideoView 通过 `Data` 全量加载视频到内存（标注 500MB 限制），应改用 PHAsset 直接 URL | P2 | Phase 7b |
+| 视频文件无清理 | Documents/cv_videos/ 累积无上限，无自动清理机制 | P2 | Phase 7d |
+| StrokeClassifier 注释偏差 | 协议注释写"45 frames"(CTR-GCN)，实际 BiLSTM 用 20 frames | P3 | Phase 7b 替换时修正 |
 
 ---
 
@@ -583,5 +648,6 @@ Level 5 — 结果写入 + UI 更新 (主队列)
 | **Phase 4** | Web 自适应架构 | ✅ 完成 | CSS-first 响应式布局，Sidebar + BottomNav |
 | **Phase 5** | SwiftUI iOS 原生 | ✅ 完成 | 26 个 Swift 文件, MVVM, HealthKit + APNs + Camera |
 | **Phase 6** | Web CV Pipeline | ✅ 完成 (冻结) | MediaPipe + Web Worker, 33-landmark, 规则引擎 |
-| **Phase 7** | iOS CV Pipeline | 🔨 进行中 | Apple Vision + CTR-GCN CoreML + 音频哨兵, 事件驱动 |
+| **Phase 7a** | iOS CV 基线管线 | ✅ 完成 | BiLSTM 基线 + Apple Vision 骨骼 + SwiftData + AVAssetWriter 录制 + 离线分析 |
+| **Phase 7b-d** | iOS CV 生产化 | 🔨 下一步 | CTR-GCN 替换 + 音频哨兵 + MAML + Supabase 迁移 |
 | **Phase 8** | AI Intelligence Layer | 🔲 待开始 | LLM 对话 + CV 数据洞察 + 高光剪辑 |

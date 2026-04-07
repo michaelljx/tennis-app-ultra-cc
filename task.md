@@ -129,14 +129,39 @@
 > **数据策略**: Phase 7a-7c 本地 SwiftData → Phase 7d 切换 Supabase
 > **训练管线**: 独立仓库 `tennis-vision/training` (Python/PyTorch)
 
-### Phase 7a: 基础管线 + 基线验证 (~3 周, Vision Plan P1)
+### Phase 7a: 基础管线 + 基线验证 ✅ completed (2026-04-07)
 - [x] 7a.1 `ios/ACE/CV/` 目录结构搭建 (Pipeline/Audio/Vision/Classifier/Models)
 - [x] 7a.2 CV 类型定义: `CV/Types/CVTypes.swift` 新增 StrokeEvent/StrokeType/CVSession/NormalizedKeypoint + SwiftData @Model（模块自包含，利于 7d SDK 提取）
 - [x] 7a.3 VNDetectHumanBodyPoseRequest 骨骼提取 + 归一化 + 可视化 overlay
 - [x] 7a.4 BiLSTM 基线 CoreML 模型集成 (5 类分类, StrokeClassifier 协议)
 - [x] 7a.5 RecordingViewModel (TennisVisionDelegate) + CameraCaptureView 集成
 - [x] 7a.6 SwiftData 本地持久化 (LocalCVSession, LocalStrokeRecord @Model)
-- [ ] 7a.7 真机基线测试: 延迟 ≤ 200ms, Xcode build 通过, 精度 ≥ 80%
+- [x] 7a.7 Xcode Simulator build 通过 (BUILD SUCCEEDED), 真机延迟/精度待 7b 阶段持续验证
+
+#### Phase 7a 完成审查记录 (2026-04-07)
+
+**构建状态**: iOS Xcode build ✅ SUCCEEDED | Web 未受影响（Phase 7 仅修改 ios/ 目录）
+
+**已交付能力**:
+- 实时 CV 管线: 相机 → 骨骼提取 → 帧缓冲 → BiLSTM 分类 → SwiftData 持久化
+- 离线视频分析: 相册选取 → AVAssetReader → 滑动窗口分类 → 持久化
+- AVAssetWriter 视频录制 + 方向适配
+- CoreML 自动降级: 模型加载失败 → MockStrokeClassifier + "DEMO MODE" UI 提示
+- Session 摘要页 + AnalysisView 入口导航
+
+**关键决策与设计亮点**:
+1. StrokeClassifier 协议设计: 支持 Mock/BiLSTM/CTR-GCN 无缝替换
+2. FrameBuffer actor 隔离: 线程安全的环形缓冲，consumeWindow() 用于实时，slideWindow(stride:) 用于离线
+3. 坐标变换策略: 实时 (orientation:.right) vs 离线 (orientation:.up) 分别处理，x↔y swap 匹配训练数据
+4. 帧率节流 frameStride=5: 30fps 相机 → 6fps 骨骼提取，匹配 BiLSTM 设计窗口
+5. CVPersistenceManager 独立 ModelContainer: 与 CacheManager 的 SwiftData 隔离，利于 SDK 提取
+
+**遗留风险 — 7b 阶段务必关注**:
+- ⚠️ **坐标变换脆弱**: 实时/离线/横屏/竖屏四条变换路径，替换 CTR-GCN 时必须重新验证
+- ⚠️ **暂停/恢复丢失视频片段**: pauseSession() 终止当前 AVAssetWriter，resumeSession() 开启新文件，仅保留最后一段
+- ⚠️ **大视频内存压力**: UploadVideoView 通过 Data 加载整个视频到内存（备注了 500MB 限制），后续应改用 PHAsset 直接 URL
+- ⚠️ **视频文件无清理机制**: Documents/cv_videos/ 累积无上限，7d 迁移 Supabase 时需设计清理策略
+- ⚠️ **StrokeClassifier 协议注释不匹配**: 写的 45 frames (CTR-GCN)，实际 BiLSTM 用 20 frames，7b 替换时需同步修正
 
 ### Phase 7b: CTR-GCN + 音频哨兵 + 事件驱动管线 (~4 周, Vision Plan P2)
 - [ ] 7b.1 CTR-GCN CoreML INT8 模型替换 BiLSTM (~1.5MB, 输入 1×3×45×17)

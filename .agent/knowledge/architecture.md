@@ -1,6 +1,6 @@
 # Tennis App — System Architecture Document
 
-> **Last Updated**: 2026-03-19 | **Phase**: 6 Complete ✅ | **Build Status**: ✅ Passing
+> **Last Updated**: 2026-04-07 | **Phase**: 7a Complete ✅, 7b Next | **Build Status**: ✅ Passing
 
 ---
 
@@ -55,10 +55,14 @@
 | **CV Rendering** | Canvas 2D overlay | 骨骼+关节实时渲染 |
 | **CV Strategies** | Strategy Pattern (4 策略) | 从 MyTennis 迁移 |
 
-**Planned (Phase 7+):**
+**Phase 7a 新增 (iOS CV — 基线管线 ✅):**
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| **iOS CV** | Vision / CoreML | Phase 7 |
+| **骨骼提取** | VNDetectHumanBodyPoseRequest | 17 COCO keypoints, ANE 加速 |
+| **分类模型** | BiLSTM CoreML INT8 (~169KB) | 基线, Phase 7b 替换为 CTR-GCN |
+| **CV 持久化** | SwiftData (@Model) | LocalCVSession + LocalStrokeRecord |
+| **视频录制** | AVAssetWriter | H.264, 720p, 方向自适应 |
+| **离线分析** | OfflineVideoProcessor | AVAssetReader + 滑动窗口分类 |
 
 ---
 
@@ -162,15 +166,42 @@ tennis-app-redesign/
         │   ├── EventsViewModel.swift
         │   ├── DataViewModel.swift
         │   └── ProfileViewModel.swift
-        └── Views/              # SwiftUI 视图层
-            ├── MainTabView.swift      # 5-Tab 主导航
-            ├── Auth/LoginView.swift
-            ├── Home/HomeFeedView.swift
-            ├── Activity/ActivityListView.swift
-            ├── Activity/CreateActivityView.swift
-            ├── Data/DataCenterView.swift
-            ├── AI/AICompanionView.swift
-            └── Profile/ProfileView.swift
+        ├── ViewModels/
+        │   └── RecordingViewModel.swift  # ⬅ Phase 7a: TennisVisionDelegate
+        ├── Views/              # SwiftUI 视图层
+        │   ├── MainTabView.swift      # 5-Tab 主导航
+        │   ├── Auth/LoginView.swift
+        │   ├── Home/HomeFeedView.swift
+        │   ├── Activity/ActivityListView.swift
+        │   ├── Activity/CreateActivityView.swift
+        │   ├── Analysis/
+        │   │   ├── AnalysisView.swift       # Record + Upload 入口
+        │   │   ├── CVRecordingView.swift     # ⬅ Phase 7a: 全屏录制 + 骨骼 overlay
+        │   │   └── UploadVideoView.swift     # ⬅ Phase 7a: 视频上传 + 离线分析
+        │   ├── Data/DataCenterView.swift
+        │   ├── AI/AICompanionView.swift
+        │   └── Profile/ProfileView.swift
+        └── CV/                 # ⬅ Phase 7a 新增 — iOS CV 管线模块
+            ├── Types/CVTypes.swift           # CV 类型定义 (模块自包含)
+            ├── Pipeline/
+            │   ├── CVPipelineCoordinator.swift  # 管线编排
+            │   ├── CVCaptureSession.swift       # AVCapture + AVAssetWriter
+            │   ├── FrameBuffer.swift            # actor 环形缓冲
+            │   └── OfflineVideoProcessor.swift  # 离线视频分析
+            ├── Vision/
+            │   ├── SkeletonExtractor.swift       # VN 骨骼提取
+            │   ├── KeypointNormalizer.swift      # 归一化 (仅显示用)
+            │   └── SkeletonOverlayView.swift     # Canvas 骨骼渲染
+            ├── Classifier/
+            │   ├── StrokeClassifier.swift        # 协议
+            │   ├── CoreMLStrokeClassifier.swift  # BiLSTM 推理
+            │   └── MockStrokeClassifier.swift    # 降级用
+            ├── Persistence/
+            │   ├── CVPersistenceManager.swift    # SwiftData CRUD
+            │   ├── LocalCVSession.swift          # @Model
+            │   └── LocalStrokeRecord.swift       # @Model
+            └── Models/
+                └── bilstm_stroke_int8.mlpackage/ # INT8 BiLSTM (~169KB)
 ```
 
 ---

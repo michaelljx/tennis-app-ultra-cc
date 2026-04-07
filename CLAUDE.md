@@ -2,11 +2,11 @@
 
 ## Project Status
 
-- **Current Phase**: Phase 7 (iOS CV Pipeline — Apple Vision + CoreML)
+- **Current Phase**: Phase 7b (CTR-GCN + 音频哨兵) | Phase 7a ✅ 完成 (2026-04-07)
 - **Active Branch**: `feature-CV-model`
-- **Phase Tracker**: `task.md` (check before any work)
-- **Full Roadmap**: `implementation_plan.md` (8 phases)
-- **Architecture Doc**: `architecture.md`
+- **Phase Tracker**: `task.md` (check before any work — 含 7a 完成审查记录)
+- **Full Roadmap**: `implementation_plan.md` (8 phases — 含 7a 教训总结)
+- **Architecture Doc**: `architecture.md` (含 7.8 节 Phase 7a 实际管线详情)
 - **CV 技术方案**: `tennis_vision_plan.docx.md`（完整的模型训练与 iOS 端架构设计）
 - **Python 训练仓库**: 独立 Git 仓库（`tennis-vision/training`），不在本仓库内
 - **iOS CV 代码**: Phase 7 期间在本仓库 `ios/ACE/CV/`，接口稳定后提取为独立 Swift Package
@@ -108,3 +108,6 @@ ios/ACE/Views/Analysis/CalibrationView.swift  # MAML 校准引导 UI
 - **Never write Python training code in this repo** — 训练管线（AimCLR/CTR-GCN/MAML）在独立仓库 `tennis-vision/training`
 - **Phase 7 data stays local** — 算法测试阶段用 SwiftData 本地持久化，不写 Supabase。Phase 7d 尾部统一切换
 - **Keep CV module boundary clean** — 所有 CV 代码在 `ios/ACE/CV/` 下，不散落到其他目录，方便后续可选提取 SDK
+- **CV 坐标变换必须全路径验证** — 替换模型时 (BiLSTM→CTR-GCN)，先用已知视频验证坐标对齐（实时 .right / 离线 .up / 横屏 / 竖屏 四条路径），再接入管线。这是 Phase 7a 最大教训
+- **模型前处理必须与训练一致** — KeypointNormalizer 仅用于显示 overlay，模型输入使用 raw coords + x↔y swap。确保 iOS 推理前处理与 Python 训练前处理完全一致
+- **frameStride 与模型窗口紧耦合** — BiLSTM: 20 帧窗口, stride=5 (30fps→6fps→3.3s 窗口)。CTR-GCN 改 45 帧时必须同步调整
